@@ -538,7 +538,6 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .rd-scroll{position:absolute;inset:2% 26.4% 2% 26.4%;transform:rotate(-1.3deg);font-size:1.02vw}
 .rd-page{position:relative;padding:2.3em 3.05em 3em;min-height:100%;font:inherit;font-family:Georgia,'Times New Roman',serif;line-height:1.32;cursor:none;touch-action:none;box-shadow:-.15em .22em .1em #9c8878,-.4em .45em #ecdfd0,-.55em .52em .12em #ae9884,-1em .77em #dfd1c1,-1.2em .94em 1.3em #0805019c}
 .rd-page:after,.rd-letter:after{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23grain)' opacity='.32' d='M0 0h170v170H0z'/%3E%3C/svg%3E");background-size:13em;pointer-events:none;mix-blend-mode:multiply}
-.rd-page:before{content:'';position:absolute;left:1.22em;top:-.32em;border:.17em solid #b9b7ac;width:1em;height:3.4em;box-shadow:.09em .1em .15em #493a26,inset .07em .1em .12em #413221;border-radius:.9em;transform:rotate(-9deg)}
 .rd-letterhead,.rd-foot{display:flex;align-items:center;justify-content:space-between}
 .rd-letterhead b{font-size:1.55em;color:#182a3d}
 .rd-page h2{margin:.48em 0 .25em;font:700 1.9em Georgia,serif}

@@ -1,8 +1,7 @@
 // Each printed word has a stable index, independent of screen size.
 export const auditFiles=[
  {
-  ref:'EX–0194',title:'Travel expense claim',subject:'Travel expenses',
-  request:'Please keep the travel date, business purpose and amount claimed visible. Black out the employee’s full name and entire home address.',
+  ref:'EX–0194',title:'Travel expense claim',
   lesson:'The expense can be verified without disclosing where the employee lives.',
   fields:[
    ['Employee','Sarah Mitchell'],['Home address','16 Alder Lane, Bristol'],
@@ -24,8 +23,7 @@ export const auditFiles=[
    <p>Submitted electronically　 ·　 13 November 2026</p>`
  },
  {
-  ref:'PR–1130',title:'Payroll register',subject:'November payroll sample',
-  request:'I need the department and gross pay for each entry. Remove every employee name and bank account number. Check both rows before handing it in.',
+  ref:'PR–1130',title:'Payroll register',
   lesson:'Checking both rows kept personal banking details out of the audit file.',
   fields:[
    ['Department','Finance',true],['Employee','Leo Ward'],['Bank account','0014 2719'],['Gross pay','£3,420',true],
@@ -47,8 +45,7 @@ export const auditFiles=[
    <p>Prepared by　 Payroll Operations　　　　Status　 Approved</p>`
  },
  {
-  ref:'AC–482',title:'Service agreement',subject:'Supplier terms',
-  request:'Keep the supplier, start date and agreed monthly fee. Black out the internal price ceiling and the supplier contact’s name, personal email and mobile number wherever they appear.',
+  ref:'AC–482',title:'Service agreement',
   lesson:'The agreed fee stayed visible. The private negotiating limit and repeated contact details stayed inside Aster.',
   fields:[
    ['Supplier','Vale Studio Ltd',true],['Start date','1 November 2026',true],['Monthly fee','£8,500',true],
@@ -143,9 +140,8 @@ export function createRedactor({$,setStage,showBadges}){
   clearTimeout(idle);
   const doc=auditFiles[state.index];
   root.innerHTML=`<div class="rd-scene">
-   <aside class="rd-letter"><b>From:</b>　 Maya Chen · External Audit<br><b>To:</b>　　 Daniel Brooks<br>
-   <b>Date:</b>　 19 November 2026　 ${time()}<br><b>Re:</b>　　 ${doc.subject}<hr>
-   <p>Daniel,</p><p>${doc.request}</p><p>Thanks,<br>Maya</p></aside>
+   <aside class="rd-letter"><b>Aster &amp; Co.</b><br>Internal Memorandum<hr>
+   <p>Daniel,</p><p>Our external auditor is here today. Before handing over each copy, remove personal details and confidential internal information. Leave enough to verify the figures.</p></aside>
    <div class="rd-scroll"><article class="rd-page">${printAudit(doc).html}</article></div>
    <div class="rd-kit"><small>THE REDACTOR　 /　 0${state.index+1} OF 03</small>
     <p>Click a word or drag the marker across the text. Ink is permanent.</p>
