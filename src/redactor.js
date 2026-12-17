@@ -131,9 +131,9 @@ export function createRedactor({$,setStage,showBadges}){
    <h1>${title}</h1>
    ${exposed.length?'<p>Maya received private information: '+exposed.join(', ')+'.</p>':''}
    ${missing.length?'<p>The auditor could not verify the following: '+missing.join(', ')+'.</p>':''}
-   <p>${ok?doc.lesson:'The copy has already left your desk. Start the audit again to prepare a new set.'}</p>
+   <p>${ok?doc.lesson:'The copy has already left your desk. Try again with a fresh copy of this document.'}</p>
    ${done?'<p>All three copies were accepted. You shared only the evidence needed for the review.</p>':''}
-   ${ok&&!done?action('next','Next document　→'):action('again',done?'Play again':'Restart chapter')}
+   ${ok&&!done?action('next','Next document　→'):done?action('again','Play again'):action('retry','Retry document')}
    ${action('stories','Other stories')}</div></div>`;
  }
  function draw(){
@@ -210,6 +210,7 @@ export function createRedactor({$,setStage,showBadges}){
    state=fresh(0);return start();
   }
   if(state.submitted){
+   if(cmd==='retry'){state=fresh(state.index);return start();}
    if(cmd==='next'&&state.index<2&&auditReview(state.index,state.ink).ok){
     state=fresh(state.index+1);start();
    }

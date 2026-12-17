@@ -232,3 +232,21 @@ test('IT can be called from Phone or Contacts throughout the incident, including
   }
  }
 });
+
+test('retry clears only the rejected copy and saves the same document number',()=>{
+ for(const index of [0,1,2]){
+  const run=session();
+  run(`
+   let saved={index:${index},ink:[0],submitted:false};
+   localStorage.getItem=()=>JSON.stringify(saved);
+   localStorage.setItem=(_,value)=>saved=JSON.parse(value);
+   const audit=createRedactor({$,setStage,showBadges});
+   const clickRed=red=>$('#redactor').onclick({target:{closest:()=>({dataset:{red}})}});
+   audit.start();
+   clickRed('submit');
+  `);
+  assert.match(run("$('#redactor').innerHTML"),/data-red="retry">Retry document/);
+  run("clickRed('retry')");
+  assert.deepEqual(JSON.parse(run('JSON.stringify(saved)')),{index,ink:[],submitted:false});
+ }
+});
