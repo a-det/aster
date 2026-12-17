@@ -8,7 +8,7 @@ function session(){
  const element=()=>({style:{},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false;}},setAttribute(){},addEventListener(){},insertAdjacentHTML(){},append(){},focus(){},remove(){},querySelector(){return element();},querySelectorAll(){return []},innerHTML:'',textContent:'',hidden:false});
  const document={hidden:false,activeElement:null,querySelector(s){if(!elements.has(s))elements.set(s,element());return elements.get(s);},querySelectorAll(){return []},createElement:element,addEventListener(){},body:element()};
  const context=vm.createContext({document,window:{},innerWidth:1440,innerHeight:1000,localStorage:{getItem(){return null},setItem(){}},setTimeout(){},clearTimeout(){},setInterval(){},Date,console,location:{reload(){}}});
- const code=['engine','night','redactor','pickup'].map(n=>readFileSync('src/'+n+'.js','utf8')).join('\n').replace(/^export /gm,'')+'\n'+readFileSync('src/app.js','utf8').replace(/^import .*?;\n/gm,'');
+ const code=['engine','night','redactor'].map(n=>readFileSync('src/'+n+'.js','utf8')).join('\n').replace(/^export /gm,'')+'\n'+readFileSync('src/app.js','utf8').replace(/^import .*?;\n/gm,'');
  vm.runInContext(code,context);
  return expression=>vm.runInContext(expression,context);
 }
@@ -231,24 +231,4 @@ test('IT can be called from Phone or Contacts throughout the incident, including
    assert.match(run("$('#night-end').innerHTML"),/Account protected.*You called the IT Service Desk/);
   }
  }
-});
-test('the initial pickup gates Authenticator and later prompts use the held still',()=>{
- const run=session();
- run(`let lift, arrive;
- const demo=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>arrive=fn,
-  createPickup:()=>({clear(){},play(animate,current,finish,time){lift={animate,current,finish,time}}})});
- const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
- demo.start();tap('portal');tap('signin');arrive();`);
- assert.equal(run('lift.animate && lift.current() && !demo.phoneOpen()'),true);
- assert.equal(run("lift.time"),'21:43');
- assert.equal(run("tap('stories');lift.current()"),false);
- run("demo.start();arrive();lift.finish()");
- assert.equal(run('demo.phoneOpen()'),true);
- run("tap('approve');tap('badge0');tap('print');tap('badge1');arrive()");
- assert.equal(run('lift.animate'),false);
-});
-test('the offline pickup includes both stills and all cropped frames',()=>{
- const html=readFileSync('dist/index.html','utf8');
- assert.equal(html.match(/data:image\/webp;base64,/g).length,75);
- assert.ok(!html.includes('src/pickup/'));
 });

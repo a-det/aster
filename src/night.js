@@ -83,7 +83,7 @@ export function nightMove(s, action) {
     }
     return s;
 }
-export function createAfterHours({ $, icon, setStage, showBadges, later, createPickup, reduceMotion }) {
+export function createAfterHours({ $, icon, setStage, showBadges, later }) {
     let state = null, phoneUp = false, page = '', hint = '';
     try {
         const saved = JSON.parse(localStorage.getItem(nightKey));
@@ -105,26 +105,14 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, createP
     const note = (who, body) => `<div class="ah-message"><strong>${who}</strong><p>${body}</p></div>`;
     const title = (k, t) => `<small>${k}</small><h1>${t}</h1>`;
     const incoming = () => auth() || ['contact', 'decision'].includes(state.step);
-    let notification = 0, pickup, lifting = false;
-    function raisePhone() {
-        const ticket = ++notification;
-        const current = () => ticket === notification && !root.hidden;
-        const finish = () => {
-            lifting = false;
-            phoneUp = true;
-            draw();
-        };
-        if (!pickup) return finish();
-        lifting = true;
-        $('#handset').disabled = true;
-        pickup.play(state.step === 'verify' && !reduceMotion, current, finish, time());
-    }
+    let notification = 0;
     function liftOnArrival() {
         const ticket = ++notification;
         if (!incoming()) return;
         later(state.step === 'again' ? 1150 : 750, () => {
             if (ticket !== notification || root.hidden || phoneUp) return;
-            raisePhone();
+            phoneUp = true;
+            draw();
         });
     }
     const hasRequest = () => ['verify', 'push', 'again', 'contact', 'decision'].includes(state.step);
@@ -299,8 +287,6 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, createP
     function draw(animateReply = false) {
         const s = state, done = closedSteps.includes(s.step);
         const end = $('#night-end');
-        if (!phoneUp || done) pickup?.clear();
-        root.dataset.step = s.step;
         end.hidden = !done;
         $('#night-stories').inert = phoneUp || done;
         $('#handset').inert = phoneUp;
@@ -319,9 +305,10 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, createP
             (signingIn ? '<article>' + monitor() + '</article>' : monitor());
         $('#night-tray').innerHTML = '<span>' + icon('drive') + icon('mail') + icon('chat') + '</span><time>' + time() + '</time>';
         const pending = incoming();
-        $('#handset').innerHTML = chatting || signingIn ? '' : '<span>' + time() + '<small>Friday, 20 November</small></span>';
+        $('#handset').innerHTML = '<span>' + time() + '</span>' + icon(auth() ? 'authenticator' : pending ? 'messages' : 'phone');
         $('#handset').disabled = !pending;
         $('#handset').setAttribute('aria-label', pending ? 'Open company phone' : 'Company phone');
+        $('#handset').classList.toggle('notify', pending);
         screen.inert = phoneUp;
         root.dataset.device = ['spring', 'calling'].includes(page) ? page : phoneTabs.includes(page) ? 'tel' : auth() ? 'auth' : 'sms';
         root.dataset.match = String(auth());
@@ -416,12 +403,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, createP
         if (action === 'directory' && incidentSteps.includes(state.step)) {
             return callIT();
         }
-        if (action === 'stories' && !phoneUp) {
-            notification++;
-            pickup?.clear();
-            return showBadges();
-        }
-        if (lifting) return;
+        if (action === 'stories' && !phoneUp) return showBadges();
         if (action === 'phone' && $('#handset').disabled) return;
         if (action === 'spring' && page === 'spring') return;
         if (action === 'request' && state.step === 'contact') {
@@ -456,7 +438,8 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, createP
             digits = '';
             page = action;
         } else if (action === 'phone') {
-            return raisePhone();
+            notification++;
+            phoneUp = true;
         } else if (state.step === 'contact' && Object.hasOwn(replies, action)) {
             state = nightMove(state, action);
             page = '';
@@ -534,8 +517,6 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, createP
         }, start() {
             state ??= newShift();
             setStage('night');
-            lifting = false;
-            pickup ??= createPickup?.($('#pickup'));
             phoneUp = false; page = ''; hint = ''; digits = '';
             saveNight(); draw(); liftOnArrival();
         }

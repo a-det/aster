@@ -1,4 +1,3 @@
-import {createPickup} from './pickup.js';
 import {createRedactor} from './redactor.js';
 import {beats,setbacks,momentOf,checkpoint,resolveAction} from './engine.js';
 import {createAfterHours} from './night.js';
@@ -218,7 +217,7 @@ deck.onclick=e=>{
  if(action==='skip')return playBeat(checkpoint(timeline.scene));
  playBeat(resolveAction(action,selectedPages()));
 };
-const night=createAfterHours({$,icon,setStage,showBadges,later,createPickup,reduceMotion});
+const night=createAfterHours({$,icon,setStage,showBadges,later});
 $('#night-continue').onclick=night.start;
 const red=createRedactor({$,icon,setStage,showBadges});
 $('#red-continue').onclick=red.start;

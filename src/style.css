@@ -257,6 +257,12 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 [data-story="1"][data-stage=scan] #lobby{filter:brightness(.77) saturate(.8)}
 #night,#night-room,#phone-layer,#night-end{position:absolute;inset:0;overflow:hidden}
 #night{background:#010610;color:#edf6ff;font:clamp(14px,1.15vw,19px)/1.45 "Segoe UI",Arial,sans-serif;animation:reveal 1s both}
+#night-room{background:url(night.png) center/100% 100% no-repeat;animation:ah-arrive 1.45s both}
+@keyframes ah-arrive{from{transform:scale(1.07);filter:blur(8px)}}
+#night-monitor{position:absolute;top:7%;height:72%;width:68%;left:16%;background:linear-gradient(120deg,#1d2027,#040609 50%,#191e2a);border:1px solid #444651;border-bottom:1.55vh solid #0b0c10;padding:clamp(5px,.65vw,14px);border-radius:1vw;box-shadow:0 12px 38px #000b,inset 1px 0 2px #c7946b;display:grid;grid-template-rows:1fr 36px;transition:filter .35s}
+#night-monitor:before,#night-monitor:after{content:'';position:absolute;top:100%;left:44%;width:12%;height:14%;background:linear-gradient(100deg,#735646,#191a21 12%,#343336 75%,#0b0b10);box-shadow:0 -32px 32px #0007 inset;z-index:-1}
+#night-monitor{isolation:isolate}
+#night-monitor:after{width:37%;left:31.5%;top:113%;height:4%;border-bottom:5px solid #08090c;transform:perspective(100px) rotateX(38deg);box-shadow:0 12px 20px 4px #000c;border-radius:4px}
 #night-screen{min-height:0;overflow:auto;scrollbar-width:thin;background:radial-gradient(ellipse at 87% 122%,#227884,transparent 58%),linear-gradient(120deg,#253a50,#102339 35%,#101529);border-radius:3px 3px 0 0;display:flex;flex-direction:column;position:relative}
 .ah-brand,#night-tray,#phone-bar{display:flex;align-items:center;gap:12px}
 .ah-brand{margin:0 4%;padding:1.8vh 0;border-bottom:1px solid #ffffff24;font-size:.85em}
@@ -279,7 +285,13 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #night-tray .app-icon{width:22px;height:22px}
 #night-tray time{position:absolute;right:14px;font-size:12px}
 #night #night-stories{position:absolute;left:2%;top:3%;background:#0009;font-size:13px;border:1px solid #ffffff40}
-#phone{display:grid;grid-template-rows:48px minmax(0,1fr) 58px;overflow:hidden}
+#night #handset{position:absolute;display:flex;align-items:center;justify-content:center;gap:9px;flex-direction:column;bottom:2.2%;right:14%;width:clamp(116px,10vw,170px);height:18%;font-size:clamp(12px,.93vw,16px);background:linear-gradient(140deg,#172e4e,#071425);border:5px solid #03060a;border-radius:19px;box-shadow:0 0 0 2px #64626a,0 6px 0 2px #101016,0 14px 14px #000b;transform:perspective(500px) rotateX(48deg) rotateZ(-10deg);color:white;line-height:1.15}
+#night #handset span{font-size:1.6em;font-weight:400}
+#night #handset.notify{background:linear-gradient(135deg,#23778b,#173560);animation:incoming 2.2s ease-in-out infinite}
+@keyframes incoming{50%{box-shadow:0 0 0 2px #cfefff,0 6px 0 2px #101016,0 0 52px #81dcffaf}}
+#phone-layer{display:grid;align-items:center;justify-items:end;padding-right:15%;background:#02081156;backdrop-filter:blur(4px);animation:reveal .3s both}
+#phone{width:min(92vw,clamp(315px,43vh,405px));height:min(92dvh,820px);background:radial-gradient(ellipse at 110% 0%,#254e73,transparent 63%),linear-gradient(150deg,#122845,#0c1022);border:8px solid #050609;border-radius:44px;box-shadow:0 0 0 2px #888,0 0 0 5px #292a33,0 30px 80px #000e;display:grid;grid-template-rows:48px minmax(0,1fr) 58px;overflow:hidden;font-size:clamp(14px,1.85vh,17px);animation:lift .48s cubic-bezier(.15,.82,.22,1) both}
+@keyframes lift{from{transform:translate(24%,90%) rotateX(40deg) rotateZ(-8deg) scale(.5)}}
 #phone-bar{position:relative;justify-content:space-between;font-size:12px;font-weight:bold;padding:0 7%}
 #phone-bar:after{content:'';position:absolute;left:36%;width:28%;height:24px;border-radius:22px;background:#020307}
 #phone-app{padding:1.5em 6%;overflow:auto;scrollbar-width:thin}
@@ -290,11 +302,18 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #night-end>div{margin:auto;width:min(100%,740px);animation:welcome .7s .3s both}
 #night-end small{color:#ffcf95}
 @media(max-width:940px),(max-height:650px){
+ #night-monitor{top:10%;width:88%;left:6%;height:70%}
+ #night-room{background-size:cover}
  #night #night-stories{top:1%;padding:7px}
+ #night #handset{right:6%;gap:3px}
  #night-screen article{width:90%}
+ #phone-layer{justify-items:center;padding:0}
  .ah-brand{padding:8px 0}
 }
 @media(max-width:520px){
+ #night-monitor{width:96%;left:2%;height:73%;top:8%;grid-template-rows:1fr 28px}
+ #night #handset{height:15%;right:4%}
+ #night #handset span{font-size:1.2em}
  #night article>button{font-size:.95em}
  #night-end{padding-top:10vh}
 }
@@ -356,6 +375,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #night .tm-options button{font-size:.9em;margin:4px;padding:.7em 1em}
 #night .tm-options .ah-primary{background:#6264b9;color:white}
 .match-code{background:#fff;color:#182132;border-radius:8px;width:fit-content;font:bold 40px "Segoe UI",sans-serif;padding:10px 22px}
+#night[data-match=true] #phone-layer{backdrop-filter:none;padding-right:6%}
 #night[data-match=true] article{margin-left:7%;width:48%}
 #phone{background:#050506;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 #phone-app{padding:6px 5% 16px}
@@ -393,6 +413,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
  .tm-rail,.tm-head .fluent,.tm-top span:not(.brand){display:none}
  .tm-head{padding:8px 5%}
  .tm-history{padding:0}
+ #night[data-match=true] #phone-layer{padding-right:0}
  #night[data-match=true] article{width:90%}
 }
 /* HR portal */
@@ -424,6 +445,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #night[data-device=auth] .auth-box{padding:12px 15px}
 #night[data-device=auth] .auth-box p{margin:10px 0}
 #night[data-device=auth] .auth-box button{margin-bottom:6px;padding:.68em}
+@media(min-width:761px){#night[data-match=true] #night-screen article{width:min(48%,calc(86vw - 385px))}}
 .sms-choices{font-size:.8em;color:#bbb;margin:1.3em 0 .65em}
 #phone-app .sms-reply{font-size:.93em;border-color:#42765a;padding:.7em .8em}
 /* A compact home indicator keeps conversations and decisions unobstructed. */
@@ -471,7 +493,9 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .sms-thread:has(.signin-banner){padding-top:10px}
 #phone-app .sms-person{padding:0 0 10px;border-bottom:1px solid #ffffff24;font-size:13px}
 #phone-app .sms-person i{background:linear-gradient(#b1bbcc,#757e91)}
+#night #handset:disabled{cursor:default;filter:brightness(.65)}
 @media(max-width:760px){
+ #night[data-match=true] #phone-layer{align-items:end;padding-bottom:1vh}
  #night[data-match=true] #phone{height:min(78dvh,820px)}
  #night[data-match=true] .match-code{position:absolute;top:8px;right:10px;font-size:23px;padding:4px 10px}
  #night[data-match=true] .ah-brand .photo,#night[data-match=true] .ah-brand>span{display:none}
@@ -554,50 +578,6 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .rd-result{width:34em;padding:2.6em;background:#14221fee;border:1px solid #eee3;box-shadow:0 2em 6em #0007;color:#fff6e8;font:1.15vw/1.55 Arial,sans-serif;border-radius:.6em}
 .rd-result h1{font:2.55em Georgia,serif;margin:.45em 0}
 .rd-result button{margin:1em .5em 0 0}
-
-/* After Hours pickup experiment. Layout coordinates match the 1678 × 937 stills. */
-#night-room{
- inset:50% auto auto 50%;width:1678px;height:937px;
- transform:translate(-50%,-50%) scale(tan(atan2(100vw,1678px)),tan(atan2(100vh,937px)));
- background:url(pickup/0.webp) center/cover;animation:none;font-size:17px
-}
-#night-monitor{
- position:absolute;display:grid;left:380px;top:64px;width:902px;height:510px;
- grid-template-rows:1fr 40px;
- clip-path:polygon(0 0,100% 0,99.6% 100%,.5% 100%)
-}
-#night-screen.teams{font-size:16px}
-#night .hr-list{padding-top:3%}
-#night .hr-list button{padding:.52em .8em}
-#night .hr-date{margin-bottom:1em}
-#night .hr-preview{padding-top:7%}
-#night .hr-card{margin:1.6em 0}
-#night .tm-head{padding:9px 5%}
-#night .tm-history{padding:4px 0}
-#night .tm-out{margin:10px 0 10px auto}
-#night .tm-options{margin-top:8px}
-#night .ah-brand{padding:12px 0}
-#night #night-screen article{width:80%;padding:14px 0}
-#night #night-screen h1{font-size:38px}
-#night #night-screen .hr-list h1{font-size:1.8em}
-#night[data-step=verify] #night-screen article{margin-left:7%;width:58%}
-#pickup{position:absolute;inset:0;pointer-events:none}
-#night #handset{
- position:absolute;left:1360px;top:505px;width:184px;height:192px;transform-origin:top left;transform:skewX(29deg);
- border:0;background:transparent;box-shadow:none;animation:none
-}
-#night #handset:disabled{cursor:default}
-#handset span{
- position:absolute;left:30px;top:35px;width:116px;transform-origin:top;transform:scaleY(.6);
- background:#0a0c19;color:white;font:30px/1 Arial;box-shadow:0 -6px 0 3px #0a0c19,0 0 8px 3px #0a0c19
-}
-#night #handset small{font:9px/1.3 Arial;letter-spacing:0;text-transform:none;color:white}
-#night #phone-layer{display:block;backdrop-filter:none;background:none;padding:0;animation:none}
-#night #phone{
- position:absolute;left:1050px;top:178px;width:340px;height:700px;
- transform-origin:top left;transform:matrix(.89,-.03,.047,.899,0,0);
- border:0;border-radius:43px;box-shadow:none;font-size:17px;animation:reveal .25s both
-}
 
 /* A Messages notification over the pending Authenticator request. */
 #night #phone #sms-alert{
