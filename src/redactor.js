@@ -196,12 +196,10 @@ export function createRedactor({$,setStage,showBadges}){
   page.onpointerdown=e=>{
    if(e.button!==0||stroke)return;
    page.setPointerCapture(e.pointerId);
-   hand.classList.add('contact');
    stroke={id:e.pointerId,x:e.clientX,y:e.clientY};
    move(e);
   };
   page.onlostpointercapture=()=>{
-   hand.classList.remove('contact');
    stroke=null;
    clearTimeout(idle);
    idle=setTimeout(()=>hand.classList.add('idle'),1100);
