@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 146 146">
+ <defs>
+  <linearGradient id="paper" x2=".24" y2="1">
+   <stop stop-color="#dfae51"/><stop offset=".22" stop-color="#ffdc79"/>
+   <stop offset=".82" stop-color="#ffe89a"/><stop offset="1" stop-color="#fff3c9"/>
+  </linearGradient>
+  <linearGradient id="curl"><stop stop-color="#fff9dd"/><stop offset="1" stop-color="#deb564"/></linearGradient>
+  <filter id="fibres"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3"/></filter>
+  <clipPath id="sheet"><path d="M2 3L142 2Q141 93 145 135Q118 143 7 143Q2 115 2 3Z"/></clipPath>
+ </defs>
+ <g clip-path="url(#sheet)">
+  <rect width="146" height="146" fill="url(#paper)"/>
+  <rect width="146" height="146" opacity=".115" filter="url(#fibres)"/>
+  <path d="M118 140Q139 137 144 123L145 135Z" fill="url(#curl)"/>
+  <path d="M3 4L142 3" stroke="#ffe8ad"/>
+ </g>
+ <g fill="none" stroke="#16448e" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" transform="translate(6 0) skewX(-5)">
+  <path d="M13 57L14 30Q17 44 26 57L28 29M37 42C29 46 30 60 37 56S42 36 36 44Q40 48 45 45M46 42V56Q48 42 54 42M60 34L59 52Q59 60 65 54M55 43L65 41M68 56L70 29L69 51Q76 34 77 48T82 54M92 42Q85 41 85 46Q85 48 90 50T88 56L84 55M99 35L98 53Q99 59 104 54M95 43L104 41M116 44Q111 38 107 49T111 55L116 43Q114 60 120 54M122 43L122 56Q124 41 131 43"/>
+  <path d="M40 89L47 82L47 109M60 82C53 81 50 108 57 108C66 110 68 80 60 82M72 91L72 92M71 103L71 104M86 82C78 79 75 108 82 108C90 109 93 81 86 82M94 82L109 82Q101 95 98 110"/>
+  <path stroke-width="1.5" d="M98 71C61 60 24 74 25 96C26 117 54 129 88 122C123 116 134 76 90 70Q74 67 62 70"/>
+ </g>
+</svg>

@@ -1,0 +1,12 @@
+{
+  "name": "business-as-usual",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 5173 --bind 0.0.0.0",
+    "test": "node --test --test-isolation=none tests/*.test.mjs",
+    "check": "node --check src/app.js && node --check src/engine.js && node --check src/night.js && node --check src/pickup.js && node --check src/redactor.js",
+    "build": "node scripts/build.mjs"
+  }
+}
