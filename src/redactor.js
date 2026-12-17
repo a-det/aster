@@ -148,7 +148,7 @@ export function createRedactor({$,setStage,showBadges}){
     ${action('submit','Hand in　→')}
     <small>Delivery is final.</small>
    </div>
-   <div class="rd-nav">${action('stories','←　Stories')} ${action('restart','Restart chapter')}</div>
+   <div class="rd-nav">${action('stories','←　Stories')}</div>
    <div class="rd-hand" hidden></div></div>
    ${state.submitted?result(doc):''}`;
   page=root.querySelector('.rd-page');
@@ -206,7 +206,7 @@ export function createRedactor({$,setStage,showBadges}){
   if(!button||stroke)return;
   const cmd=button.dataset.red;
   if(cmd==='stories')return showBadges();
-  if(cmd==='again'||(cmd==='restart'&&window.confirm('Restart The Redactor from the first document? All three copies will be reset.'))){
+  if(cmd==='again'){
    state=fresh(0);return start();
   }
   if(state.submitted){
