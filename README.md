@@ -1,7 +1,5 @@
 # Business as Usual
 
-[Play online](https://a-det.github.io/business-as-usual/) · [Download for offline play](https://github.com/a-det/business-as-usual/releases/latest/download/index.html)
-
 A first-person cybersecurity game set at Aster & Co. Three employees face decisions about confidential information, unexpected sign-in requests and document redaction.
 
 | Story | Your task |
