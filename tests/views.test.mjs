@@ -26,7 +26,17 @@ test('the offline build includes the three-sided monitor and handwritten reminde
   assert.ok(html.includes(readFileSync('src/'+name).toString('base64')));
  }
 });
-test('badge previews keep the case paused and Daniel can start his chapter',()=>{
+test('badge previews and minigame titles omit chapter labels',()=>{
+ const run=session();
+ for(const i of [0,1,2]){
+  run(`showBadges();preview(${i});scanBadge(${i})`);
+  assert.doesNotMatch(run("$('#case-status').textContent"),/chapter/i);
+  const title=run("$('#chapter div').innerHTML");
+  assert.doesNotMatch(title,/chapter/i);
+  assert.ok(title.includes(run(`stories[${i}].title`)));
+ }
+});
+test('badge previews keep the case paused and Daniel can start his minigame',()=>{
  const run=session();
  assert.equal(run('showBadges();stage'),'lobby');
  for(const i of [2]){

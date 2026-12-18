@@ -132,9 +132,9 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .plastic small{font:.72em monospace;letter-spacing:.22em}
 .employee[aria-pressed=false] .plastic{filter:brightness(.77) saturate(.65) blur(.6px)}
 .employee[aria-pressed=true] .plastic{transform:translateY(-.65em) scale(1.045)}
-.availability,#case-status,#chapter small{text-transform:uppercase;letter-spacing:.2em;font:600 max(.74em,10px) Arial;letter-spacing:.2em}
+.availability,#case-status{text-transform:uppercase;letter-spacing:.2em;font:600 max(.74em,10px) Arial;letter-spacing:.2em}
 .availability{position:absolute;top:108%;left:0;width:100%;text-shadow:0 1px 5px black}
-.employee .availability,#case-status,#chapter small{color:#ffcf95}
+.employee .availability,#case-status{color:#ffcf95}
 #synopsis{top:76%;padding:0 6vw;pointer-events:none;font-size:clamp(13px,1.8dvh,19px)}
 #story-title,#chapter h2{font:normal 2.4em Georgia,serif;letter-spacing:-.035em;margin:.24em 0}
 #premise{margin:0 auto;line-height:1.45;max-width:42em;color:#e3e7ed}
@@ -147,7 +147,6 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #chapter,#boot{display:grid;place-items:center;text-align:center}
 #chapter div{font-size:min(3vw,4dvh);animation:chapter 2.35s both}
 #chapter span{font-size:.68em;color:#d9e0e6}
-#chapter small{font-size:.48em}
 @keyframes chapter{0%,100%{opacity:0}22%,76%{opacity:1}to{transform:scale(1.04)}}
 #boot{background:#060c14;color:white;font-size:6vw;z-index:13000}
 [data-stage=boot] #boot div{animation:reveal .6s both}

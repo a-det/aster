@@ -252,7 +252,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
         const s = state;
         if (s.step === 'protected' && s.calledAt) {
             const sawText = ['contact', 'decision'].includes(s.calledDuring);
-            return title(`After Hours　 /　 Friday ${time()}　 /　 Chapter complete`, 'Account protected') +
+            return title(`After Hours　 /　 Friday ${time()}　 /　 Minigame complete`, 'Account protected') +
                 note('You called the IT Service Desk', 'You reached IT using the number saved in Contacts. The team blocked the sign-in attempt and confirmed your account is safe.') +
                 (sawText ? '<p>IT confirmed they never sent that text. By calling a number you already knew, you uncovered the impersonation.</p>'
                     : '<p>You spotted a sign-in you didn’t start and reported it before anyone got in.</p>') +
@@ -260,7 +260,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
                 primary('stories', 'Other stories') + button('again-play', 'Play again');
         }
         if (s.step === 'protected') {
-            return title(`After Hours　 /　 Friday ${time()}　 /　 Chapter complete`, 'Account protected') +
+            return title(`After Hours　 /　 Friday ${time()}　 /　 Minigame complete`, 'Account protected') +
                 note('IT alerted automatically', 'Denying the repeated sign-in request triggered an alert at Aster. The IT Service Desk confirmed that no one else accessed your account.') +
                 '<p>“Michael” was impersonating IT. The repeated requests were meant to wear you down. That’s called MFA fatigue.</p>' +
                 (s.round ? '<p>Guessing could have let someone in. ' : '<p>') +

@@ -68,13 +68,13 @@ const stories=[
 function preview(i){
  if(stage!=='lobby')return;
  stories.forEach((_,n)=>$('#pass'+n).setAttribute('aria-pressed',String(n===i)));
- $('#case-status').textContent='Chapter 0'+(i+1)+'   /   '+(i===2?red.saved()?'Resume The Redactor':'Scan badge to begin':i===1?night.saved()?'Resume After Hours':'Scan badge to begin':timeline?timeline.scene==='won'?'Review ending':'Resume Rewind':'Scan badge to begin');
+ $('#case-status').textContent=(i===2?red.saved()?'Resume The Redactor':'Scan badge to begin':i===1?night.saved()?'Resume After Hours':'Scan badge to begin':timeline?timeline.scene==='won'?'Review ending':'Resume Rewind':'Scan badge to begin');
  $('#story-title').textContent=stories[i].title;
  $('#premise').textContent=stories[i].text;
 }
 function scanBadge(i=0){
  if(stage!=='lobby')return;
- $('#chapter div').innerHTML=`<small>Chapter 0${i+1}</small><h2>${stories[i].title}</h2><span>${stories[i].name}　·　${i===2?red.time():i?night.time():momentOf(timeline?.scene)}</span>`;
+ $('#chapter div').innerHTML=`<h2>${stories[i].title}</h2><span>${stories[i].name}　·　${i===2?red.time():i?night.time():momentOf(timeline?.scene)}</span>`;
  document.body.dataset.story=String(i);
  setStage('scan');
  later(1850,()=>{
