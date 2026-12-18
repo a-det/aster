@@ -41,7 +41,7 @@ test('any number on the first unexpected prompt ends the shift at the time of th
   assert.deepEqual(nightMove(lost,'again-play'),newShift());
  }
 });
-test('the second prompt waits for Sarah to open the message',()=>{
+test('the second prompt waits for Alex to open the message',()=>{
  const waiting=play(interrupted,'deny');
  for(const action of ['deny','approve','miss','directory','ask','dismiss']) assert.equal(nightMove(waiting,action),waiting);
  assert.equal(play(waiting,'read').step,'contact');
@@ -78,7 +78,7 @@ test('login and Michael each allow three attempts independent of earlier prompts
  assert.equal(play(last,'miss').step,'suspended');
 });
 
-test('denying the pending request protects Sarah even without a reply',()=>{
+test('denying the pending request protects Alex even without a reply',()=>{
  for(const route of ['ask','channel','dismiss']){
   let prompt=play(interrupted,'deny','read',route);
   for(const time of ['21:50','21:51','21:52']){

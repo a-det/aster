@@ -97,7 +97,7 @@ test('the offline chapter embeds every app icon and uses the simulated number ma
  }
  const run=session();
  run("let showPhone; const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>showPhone=fn});sim.start()");
- assert.match(run("$('#night-screen').innerHTML"),/Microsoft Teams.*Everyone else has gone home. I’m still here if you need anything.*ID badges.*Open company portal/s);
+ assert.match(run("$('#night-screen').innerHTML"),/Microsoft Teams.*Everyone else has gone home. I’m still here if you need anything.*so late, Alex.*ID badges.*Open company portal/s);
  run("const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');showPhone()");
  assert.match(run("$('#night-screen').innerHTML"),/match-code">42/);
  assert.match(run("$('#phone-app').innerHTML"),/Microsoft Authenticator/);
@@ -107,7 +107,7 @@ test('the offline chapter embeds every app icon and uses the simulated number ma
  assert.match(run("$('#night-end').innerHTML"),/21:43.*Account locked.*IT alerted.*42/);
  assert.equal(run("$('#phone-layer').hidden"),true);
 });
-test('all three HR Portal requests show number selection, only Sarah’s own request has a PC number',()=>{
+test('all three HR Portal requests show number selection, only Alex’s own request has a PC number',()=>{
  const run=session();
  run("let show; const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>show=fn});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin')");
  for(const [index,actions] of [[],['approve','badge0','print','badge1'],['deny']].entries()){
@@ -115,7 +115,7 @@ test('all three HR Portal requests show number selection, only Sarah’s own req
   run('show()');
   assert.equal(run("$('#night-screen').innerHTML.includes('match-code')"),index===0);
   const phone=run("$('#phone-app').innerHTML");
-  assert.match(phone,/HR Portal/);
+  assert.match(phone,/AM<.*Alex Morgan.*HR Portal/s);
   assert.equal(phone.match(/>\d\d<\/button>/g).length,3);
   assert.match(phone,/No, it’s not me/);
   assert.doesNotMatch(phone,/Let it expire|data-ah=.ignore/);

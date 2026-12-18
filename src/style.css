@@ -125,7 +125,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .plastic strong{width:100%;font-size:1.35em;letter-spacing:-.045em;color:white;background:var(--tone);padding:1.6em 0 .65em}
 .plastic strong:before{content:'';position:absolute;top:.59em;left:40%;width:20%;height:.34em;background:#0a1018;box-shadow:0 1px #fff8;border-radius:1em}
 .photo{margin:1em 0 .7em;width:8em;height:10em;background:url(team.png) 0 10%/300% auto}
-#pass1 .photo{background-position:50% 10%}
+#pass0 .photo{background-position:50% 10%}
 #pass2 .photo{background-position:100% 10%}
 .plastic b{font-size:1.41em;letter-spacing:-.04em;margin-bottom:.17em}
 .bars{width:72%;height:1.6em;background:repeating-linear-gradient(90deg,#172539 0 2px,transparent 2px 4px,#172539 4px 5px,transparent 5px 8px,#172539 8px 12px,transparent 12px 14px);margin:1.25em 0 .44em}
@@ -264,7 +264,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .ah-brand{margin:0 4%;padding:1.8vh 0;border-bottom:1px solid #ffffff24;font-size:.85em}
 .ah-brand strong{font-size:1.4em;letter-spacing:-.04em;margin-right:auto}
 .ah-brand .star{color:#8ce9dc}
-.ah-brand .photo{width:2.6em;height:2.6em;border-radius:50%;background-position:50% 10%;margin:0}
+.ah-brand .photo{width:2.6em;height:2.6em;border-radius:50%;margin:0}
 #night-screen article{width:min(88%,590px);margin:auto;padding:2.4vh 0;animation:welcome .34s both}
 #night small{display:block;text-transform:uppercase;letter-spacing:.15em;font-size:.74em;font-weight:600;color:#89e3d3}
 #night h1{font:normal clamp(27px,3.15vw,58px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:.27em 0 .55em}
@@ -341,7 +341,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #night-screen.teams{background:#1f1f1f;color:#f5f5f5;font-size:clamp(13px,.96vw,17px)}
 .tm-top,.tm-top span,.tm-head,.tm-list div{display:flex;align-items:center;gap:10px}
 .tm-top{background:#292929;padding:8px 14px;font-size:.88em}
-.tm-top .photo{width:30px;height:30px;margin:0 0 0 auto;border-radius:50%;background-position:50% 10%}
+.tm-top .photo{width:30px;height:30px;margin:0 0 0 auto;border-radius:50%}
 .tm-top span:not(.brand){width:44%;margin-left:auto;background:#414141;border-radius:5px;padding:5px 12px;color:#ddd}
 .tm-top .fluent{width:16px;height:16px}
 .tm-body{flex:1;display:grid;grid-template-columns:66px 24% 1fr}
@@ -459,7 +459,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
  .sms-stamp{margin:8px 0}
  .sms-person i{height:44px;width:44px}
 }
-/* Sarah's phone */
+/* Alex's phone */
 #phone-indicator{touch-action:none;cursor:pointer}
 #phone-bar span{display:flex;align-items:center;gap:4px;font-size:10px}
 .ios-signal{width:17px;height:11px;background:white;clip-path:polygon(0 100%,0 72%,17% 72%,17% 100%,28% 100%,28% 48%,45% 48%,45% 100%,56% 100%,56% 24%,73% 24%,73% 100%,84% 100%,84% 0,100% 0,100% 100%)}

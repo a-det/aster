@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {beats,setbacks,checkpoint,momentOf,resolveAction} from '../src/engine.js';
 
-test('the opening takes Alex back to the first decision',()=>{
+test('the opening takes Sarah back to the first decision',()=>{
  assert.equal(momentOf('opening'),'10:07');
  assert.equal(momentOf(checkpoint('opening')),'08:53');
 });

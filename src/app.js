@@ -61,8 +61,8 @@ function showBadges(){
  preview(0);
 }
 const stories=[
- {name:'Alex Morgan',role:'Commercial lead',id:'00482',title:'The Information Leak',text:'Northstar knows your secret discount. Turn back time and get the offer signed without exposing your limit.'},
- {name:'Sarah Mitchell',role:'HR specialist',id:'00715',title:'After Hours',text:'Three ID badges to print before the weekend. Your phone lights up. Someone wants to sign in.'},
+ {name:'Sarah Mitchell',role:'Commercial lead',id:'00715',title:'The Information Leak',text:'Northstar knows your secret discount. Turn back time and get the offer signed without exposing your limit.'},
+ {name:'Alex Morgan',role:'HR specialist',id:'00482',title:'After Hours',text:'Three ID badges to print before the weekend. Your phone lights up. Someone wants to sign in.'},
  {name:'Daniel Brooks',role:'Financial analyst',id:'00396',title:'The Redactor',text:'An external auditor needs three documents. Black out private details while keeping the evidence intact.'}
 ];
 function preview(i){
@@ -130,7 +130,7 @@ function resultScene(scene){
  const won=scene==='won', opening=scene==='opening';
  const [,name,body,lesson]=setbacks[scene]||[];
  const email=won?'Signed. €184,000 for the agreed scope and schedule. Looking forward to working together!':opening?'I reopened the proposal this morning. Your note says you can go down 12%. We’ll sign at €161,920.':body;
- const response=won?'You kept the limit in a team file, closed the old link and sent only the two client pages.':opening?'Alex, that was our private limit. We just lost €22,080 of negotiating room.':lesson;
+ const response=won?'You kept the limit in a team file, closed the old link and sent only the two client pages.':opening?'Sarah, that was our private limit. We just lost €22,080 of negotiating room.':lesson;
  return `<div class="rw-stack">
  ${pane('mail','Outlook　 /　 Northstar',`<div class="rw-letter"><small>${momentOf(scene)} AM　 /　 INBOX</small><h2>${won?'Agreement signed':opening?'About that 12%…':'Re: Northstar proposal'}</h2>${message(name||'Elena Rossi',email)}</div>`)}
  <div class="rw-toast">${icon('chat')}<div><strong>${opening?'Priya Shah · Teams':won?'What changed':'What happened'}</strong><p>${response}</p></div></div>
@@ -148,10 +148,10 @@ function taskScene(scene){
  <blockquote>“Maximum discount for Northstar: 12%.”</blockquote>
  <h3>Where should this note go?</h3>
  ${choice('shared','Northstar proposal.docx','Commercial team + Elena Rossi · Live link')}
- ${choice('private','Negotiation notes.docx','Commercial team · Alex and Priya')}`);
+ ${choice('private','Negotiation notes.docx','Commercial team · Sarah and Priya')}`);
  if(scene==='access')work=pane('drive','Northstar proposal.docx　 /　 Manage access',`
  <h3>Who should have access?</h3>
- ${choice('lock','Only me','Remove everyone except Alex','folder')}
+ ${choice('lock','Only me','Remove everyone except Sarah','folder')}
  ${choice('view','Team + Elena','Team can edit · Elena can view','folder')}
  ${choice('team','Commercial team only','Keep team editors · Remove Elena','folder')}`);
  if(scene==='send')work=pane('mail','Outlook　 /　 New message',`
@@ -223,26 +223,26 @@ const red=createRedactor({$,icon,setStage,showBadges});
 $('#red-continue').onclick=red.start;
 const danielBox=$('#reset-daniel');
 const resetDialog=$('#reset-dialog');
-const alexBox=$('#reset-alex'), sarahBox=$('#reset-sarah');
+const rewindBox=$('#reset-rewind'), nightBox=$('#reset-night');
 $('#reset-open').onclick=()=>{
- alexBox.checked=!!timeline;
- sarahBox.checked=night.saved();
+ rewindBox.checked=!!timeline;
+ nightBox.checked=night.saved();
  danielBox.checked=red.saved();
- for(const box of [alexBox,sarahBox,danielBox])box.parentElement.hidden=!box.checked;
+ for(const box of [rewindBox,nightBox,danielBox])box.parentElement.hidden=!box.checked;
  $('#reset-confirm').disabled=false;
  resetDialog.showModal();
 };
-resetDialog.onchange=()=>$('#reset-confirm').disabled=!alexBox.checked&&!sarahBox.checked&&!danielBox.checked;
+resetDialog.onchange=()=>$('#reset-confirm').disabled=!rewindBox.checked&&!nightBox.checked&&!danielBox.checked;
 $('#reset-cancel').onclick=()=>resetDialog.close();
 $('#reset-confirm').onclick=()=>{
- if(!alexBox.checked&&!sarahBox.checked&&!danielBox.checked)return;
+ if(!rewindBox.checked&&!nightBox.checked&&!danielBox.checked)return;
  let failed=false;
- if(alexBox.checked){
+ if(rewindBox.checked){
   timeline=null;
   try{localStorage.removeItem(rewindKey);}catch{failed=true;}
  }
  if(danielBox.checked&&!red.reset())failed=true;
- if(sarahBox.checked&&!night.reset())failed=true;
+ if(nightBox.checked&&!night.reset())failed=true;
  resetDialog.close();
  playIntro();
  $('#reset-status').textContent=failed?'Reset for this session only. Browser storage unavailable.':'Progress reset. Choose Play to start again.';

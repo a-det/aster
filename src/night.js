@@ -15,7 +15,7 @@ const finalNumber = rounds[0].number;
 const incidentSteps = ['push', 'again', 'contact', 'decision'];
 const closedSteps = ['protected', 'suspended', 'lost'];
 const sender = '+1 (202) 555-0148';
-const firstText = 'Hi Sarah, Michael from IT here. Are you seeing another sign-in request for the HR portal?';
+const firstText = 'Hi Alex, Michael from IT here. Are you seeing another sign-in request for the HR portal?';
 const replies = {
     ask: ['Yes, but I’m not trying to sign in. Why is this happening?',
         `A lot of users are reporting the same issue. Try selecting ${finalNumber} in the request on your screen so we can investigate.`],
@@ -152,7 +152,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
     function teams() {
         const person = 'Rachel Foster';
         const names = ['Rachel Foster', 'Laura Bennett', 'People Operations'];
-        const msg = 'Sorry to keep you so late, Sarah. We’ve got three new starters on Monday. Could you send their ID badges to print through the HR portal before you leave? Reception will need them first thing.';
+        const msg = 'Sorry to keep you so late, Alex. We’ve got three new starters on Monday. Could you send their ID badges to print through the HR portal before you leave? Reception will need them first thing.';
         const avatar = name => `<i class="tm-avatar">${name.split(' ').map(w => w[0]).join('')}</i>`;
         return `<div class="tm-top">${icon('chat')}<strong>Microsoft Teams</strong><span>${fluent('search')} Search</span><i class="photo"></i></div>
   <div class="tm-body"><div class="tm-rail" aria-hidden="true">${['Activity', 'Chat', 'Calendar', 'Calls', 'People'].map((v, i) => `<div>${fluent(['alert', 'chat', 'calendar', 'call', 'people'][i])}${v}</div>`).join('')}</div>
@@ -167,9 +167,9 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
         const s = state;
         switch (s.step) {
             case 'login': return title('Aster &amp; Co.　 /　 HR Portal', 'Sign in to your workspace') +
-                '<p>Use your Aster account to access employee badges.</p>' + primary('signin', 'Sign in as Sarah Mitchell');
+                '<p>Use your Aster account to access employee badges.</p>' + primary('signin', 'Sign in as Alex Morgan');
             case 'verify': return title('HR Portal　 /　 Sign in', 'Waiting for approval') +
-                '<p>Sign-in requested at 21:43　 ·　 Sarah Mitchell</p><div class="match-code">42</div><p>Match this number in Authenticator.</p>';
+                '<p>Sign-in requested at 21:43　 ·　 Alex Morgan</p><div class="match-code">42</div><p>Match this number in Authenticator.</p>';
             default: return badges();
         }
     }
@@ -220,13 +220,13 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
                 contact('RF', 'Rachel Foster', 'HR Director · Ext. 204');
             return '<div class="phone-pane">' + content + '</div>' + phoneNavigation();
         }
-        if (page === 'request' && !hasRequest()) return heading('authenticator', 'Microsoft Authenticator') + contact('SM', 'Sarah Mitchell', 'Aster &amp; Co.') + '<p>No pending requests.</p>';
+        if (page === 'request' && !hasRequest()) return heading('authenticator', 'Microsoft Authenticator') + contact('AM', 'Alex Morgan', 'Aster &amp; Co.') + '<p>No pending requests.</p>';
         if (auth()) {
             const options = { verify: [27, 42, 68], push: [53, 86, 14], again: rounds[0].choices, decision: currentRound(s).choices }[s.step];
             const match = { verify: 42, push: 14, again: finalNumber, decision: currentRound(s).number }[s.step];
             return heading('authenticator', 'Microsoft Authenticator') +
                 '<div class="auth-box"><h1>Approve sign-in?</h1>' +
-                contact('SM', 'Sarah Mitchell', 'Aster &amp; Co. · ' + time()) + '<p>App　<strong>HR Portal</strong></p>' +
+                contact('AM', 'Alex Morgan', 'Aster &amp; Co. · ' + time()) + '<p>App　<strong>HR Portal</strong></p>' +
                 '<p>Select the number shown on your PC.</p><div class="match-options">' +
                 options.map(n => button(n === match ? 'approve' : s.step === 'verify' ? 'mismatch' : 'miss', n)).join('') + '</div>' +
                 (hint ? '<p role="status">' + hint + '</p>' : '') + button('deny', 'No, it’s not me') + '</div>';
@@ -278,8 +278,8 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
         }
         if (s.step === 'lost') return title(`After Hours　 /　 Friday ${time()}　 /　 Game over`, 'Account compromised') +
             note('HR Portal　 ·　 Sign-in approved', s.lostAt ?
-                'You selected a number for a sign-in you didn’t start. Someone else gained access to Sarah’s account.' :
-                `You selected ${currentRound(s).number} in Authenticator. That gave someone else access to Sarah’s account.`) +
+                'You selected a number for a sign-in you didn’t start. Someone else gained access to Alex’s account.' :
+                `You selected ${currentRound(s).number} in Authenticator. That gave someone else access to Alex’s account.`) +
             '<p>Earlier, the portal showed you a number when you signed in. This time, you were already working in the portal and your PC showed no number.</p>' +
             '<p>Choose “No, it’s not me” for unexpected requests. If you’ve already approved one, contact the IT Service Desk immediately using the number in Contacts.</p>' +
             primary('again-play', 'Try again') + button('stories', 'Other stories');
@@ -301,7 +301,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
         screen.classList.toggle('teams', chatting);
         const signingIn = ['login', 'verify'].includes(s.step);
         screen.innerHTML = chatting ? teams() :
-            '<div class="ah-brand"><strong><i class="star"></i> Aster &amp; Co.　 /　 HR Portal</strong><span>Sarah Mitchell</span><i class="photo"></i></div>' +
+            '<div class="ah-brand"><strong><i class="star"></i> Aster &amp; Co.　 /　 HR Portal</strong><span>Alex Morgan</span><i class="photo"></i></div>' +
             (signingIn ? '<article>' + monitor() + '</article>' : monitor());
         $('#night-tray').innerHTML = '<span>' + icon('drive') + icon('mail') + icon('chat') + '</span><time>' + time() + '</time>';
         const pending = incoming();
