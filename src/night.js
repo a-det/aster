@@ -227,7 +227,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
     function monitor() {
         const s = state;
         switch (s.step) {
-            case 'login': return '<h1>Sign in</h1>' +
+            case 'login': return '<strong class="login-brand"><i class="star"></i> Aster &amp; Co.</strong><h1>HR Portal</h1>' +
                 '<p>Use your Aster account to open the HR calendar.</p>' + primary('signin', 'Sign in as Alex Morgan');
             case 'verify': return '<h1>Waiting for approval</h1>' +
                 '<p>Alex Morgan · Sign-in requested at 21:43</p><div class="match-code">42</div><p>Match this number in Authenticator.</p>';
@@ -378,10 +378,11 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         }
         const chatting = s.step === 'intro';
         screen.classList.toggle('teams', chatting);
-        const signingIn = ['login', 'verify'].includes(s.step);
+        const login = s.step === 'login';
+        $('#night-tray').hidden = login;
         const nextLaptopHTML = chatting ? teams() :
-            '<div class="ah-brand"><strong><i class="star"></i> Aster &amp; Co.</strong><b>HR Portal</b><span>Alex Morgan</span><i class="photo"></i></div>' +
-            (signingIn ? '<article>' + monitor() + '</article>' : monitor());
+            (login ? '' : '<div class="ah-brand"><strong><i class="star"></i> Aster &amp; Co.</strong><b>HR Portal</b><span>Alex Morgan</span><i class="photo"></i></div>') +
+            (login || s.step === 'verify' ? '<article>' + monitor() + '</article>' : monitor());
         // Replacing the login panel restarts its entrance animation during phone interactions.
         if (nextLaptopHTML !== laptopHTML) {
             screen.innerHTML = nextLaptopHTML;
