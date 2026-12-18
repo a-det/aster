@@ -257,8 +257,8 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #night,#night-room,#phone-layer,#night-end{position:absolute;inset:0;overflow:hidden}
 #night{background:#010610;color:#edf6ff;font:clamp(14px,1.15vw,19px)/1.45 "Segoe UI",Arial,sans-serif;animation:reveal 1s both}
 #night-room{background:url(night.png) center/100% 100% no-repeat}
-/* Align the desktop to the display in the 1678 × 937 room artwork. */
-#night-monitor{position:absolute;inset:6.6% 23.55% 39.45% 22.7%;display:grid;grid-template-rows:minmax(0,1fr) 3.4vh;font-size:clamp(13px,1vw,18px);background:#101529}
+/* Align the desktop to the display in the 1733 × 968 room artwork. */
+#night-monitor{position:absolute;inset:6.7% 23.45% 39.65% 22.65%;display:grid;grid-template-rows:minmax(0,1fr) 3.4vh;font-size:clamp(13px,1vw,18px);background:#101529}
 #night-screen{min-height:0;overflow:auto;scrollbar-width:thin;background:radial-gradient(ellipse at 87% 122%,#227884,transparent 58%),linear-gradient(120deg,#253a50,#102339 35%,#101529);border-radius:3px 3px 0 0;display:flex;flex-direction:column;position:relative}
 .ah-brand,#night-tray,#phone-bar{display:flex;align-items:center;gap:12px}
 .ah-brand{margin:0 4%;padding:1.8vh 0;border-bottom:1px solid #ffffff24;font-size:.85em}
