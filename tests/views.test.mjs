@@ -316,5 +316,8 @@ test('the submission stamp matches the review for each document',()=>{
    $('#redactor').onclick({target:{closest:()=>({dataset:{red:'submit'}})}});
   `);
   assert.match(run("$('#redactor').innerHTML"),/rd-stamp accepted.*SUBMITTED[\s\S]+rd-result"[\s\S]+(Copy accepted|Audit complete)/);
+  const result=run("$('#redactor').innerHTML").split('role="status"').at(-1);
+  const buttons=Array.from(result.matchAll(/data-red="(.*?)"/g),match=>match[1]);
+  assert.deepEqual(buttons,index===2?['stories','again']:['next','stories']);
  }
 });

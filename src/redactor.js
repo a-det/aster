@@ -139,6 +139,8 @@ export function createRedactor({$,setStage,showBadges}){
  const action=(id,label)=>`<button data-red="${id}">${label}</button>`;
  function result(doc,{ok,exposed,missing}){
   const done=ok&&state.index===2;
+  const stories=action('stories','Other stories');
+  const primary=done?stories:ok?action('next','Next document　→'):action('retry','Retry document');
   const title=done?'Audit complete':ok?'Copy accepted':exposed.length?'Private data disclosed':'Evidence missing';
   return `<div class="rd-shade"><div class="rd-result${ok?'':' rejected'}" role="status">
    <small>EXTERNAL AUDIT　 /　 ${doc.ref}　 ·　 DELIVERED</small>
@@ -147,8 +149,8 @@ export function createRedactor({$,setStage,showBadges}){
    ${missing.length?'<p>The auditor could not verify the following: '+missing.join(', ')+'.</p>':''}
    <p>${ok?doc.lesson:'The copy has already left your desk. Try again with a fresh copy of this document.'}</p>
    ${done?'<p>All three copies were accepted. You shared only the evidence needed for the review.</p>':''}
-   ${ok&&!done?action('next','Next document　→'):done?action('again','Play again'):action('retry','Retry document')}
-   ${action('stories','Other stories')}</div></div>`;
+   ${primary}
+   ${done?action('again','Play again'):stories}</div></div>`;
  }
  function draw(stamp=false){
   clearTimeout(idle);
