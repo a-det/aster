@@ -377,6 +377,26 @@ test('login clips surround number matching and leave later requests alone',()=>{
  assert.ok(run("plays.length===2 && !$('#phone-layer').hidden"));
 });
 
+test('sign-in blends the ready video over the login card and back to the calendar',()=>{
+ const run=session();
+ run(`let lift;
+ const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
+ const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
+ const up=$('#login-pickup'), down=$('#login-putdown');
+ for(const clip of [up,down]){
+   clip.readyState=2;
+   clip.play=()=>Promise.resolve();
+   clip.animate=(frames,options)=>clip.blend={frames,options,cancel(){}};
+ }
+ sim.start();tap('portal');tap('signin');`);
+ assert.match(run("$('#night-screen').innerHTML"),/login-brand/);
+ assert.equal(run("up.blend.options.direction"),'normal');
+ run("up.blend.onfinish();lift();up.onended();tap('approve');down.onended()");
+ assert.ok(run("!down.hidden && down.blend.options.direction==='reverse'"));
+ assert.match(run("$('#night-screen').innerHTML"),/hr-calendar/);
+ assert.ok(run("down.blend.onfinish();down.hidden && !$('#night').inert"));
+});
+
 test('a failed login video still allows the player to finish signing in',()=>{
  const run=session();
  run(`const up=$('#login-pickup');

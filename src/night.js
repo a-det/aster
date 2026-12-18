@@ -131,6 +131,23 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
     const pickup = $('#login-pickup'), putdown = $('#login-putdown');
     let moving = false;
     const canPlay = clip => !reduceMotion && clip.play && !clip.error;
+    function blendLoginClip(clip) {
+        const leaving = clip === putdown;
+        const blend = clip.animate?.([
+            { opacity: 0, filter: 'blur(0px)' },
+            { opacity: 0.5, filter: 'blur(1px)' },
+            { opacity: 1, filter: 'blur(0px)' }
+        ], { duration: 180, easing: 'ease-in-out', direction: leaving ? 'reverse' : 'normal', fill: 'both' });
+        if (!blend) {
+            clip.hidden = leaving;
+            return;
+        }
+        blend.onfinish = blend.oncancel = () => {
+            if (leaving) clip.hidden = true;
+            blend.oncancel = null;
+            blend.cancel();
+        };
+    }
     function playLoginClip(clip, complete) {
         if (!canPlay(clip)) {
             clip.hidden = true;
@@ -144,7 +161,9 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
             clip.onended = clip.onerror = null;
             moving = root.inert = false;
             if (!success) clip.pause();
-            clip.hidden = !success || clip === putdown;
+            clip.hidden = !success;
+            // Keep the last frame above the calendar as it becomes interactive.
+            if (success && clip === putdown) blendLoginClip(clip);
             complete(success);
         }
         clip.onended = () => finish(true);
@@ -170,6 +189,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         if (state.step === 'verify' && canPlay(pickup)) {
             if (pickup.currentTime) pickup.currentTime = 0;
             pickup.hidden = false;
+            if (pickup.readyState >= 2) blendLoginClip(pickup);
         }
         later(750, () => {
             if (ticket !== notification || root.hidden || phoneUp) return;
@@ -378,12 +398,15 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         }
         const chatting = s.step === 'intro';
         screen.classList.toggle('teams', chatting);
+        // Keep the sign-in card in place under the first frame during the dissolve.
         const login = s.step === 'login';
+        const keepLogin = s.step === 'verify' && !phoneUp &&
+            canPlay(pickup) && pickup.readyState >= 2 && !!screen.querySelector('.login-brand');
         const nextLaptopHTML = chatting ? teams() :
             (login ? '' : '<div class="ah-brand"><strong><i class="star"></i> Aster &amp; Co.</strong><b>HR Portal</b><span>Alex Morgan</span><i class="photo"></i></div>') +
             (login || s.step === 'verify' ? '<article>' + monitor() + '</article>' : monitor());
         // Replacing the login panel restarts its entrance animation during phone interactions.
-        if (nextLaptopHTML !== laptopHTML) {
+        if (!keepLogin && nextLaptopHTML !== laptopHTML) {
             screen.innerHTML = nextLaptopHTML;
             laptopHTML = nextLaptopHTML;
         }
@@ -393,9 +416,9 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         const pending = phoneAvailable();
         $('#handset').disabled = !pending;
         $('#handset').setAttribute('aria-label', pending ? 'Open company phone' : 'Company phone');
-        screen.inert = phoneUp || s.step === 'push';
+        screen.inert = keepLogin || phoneUp || s.step === 'push';
         root.dataset.device = ['spring', 'calling'].includes(page) ? page : phoneTabs.includes(page) ? 'tel' : auth() || denied() ? 'auth' : 'sms';
-        root.dataset.match = String(s.step === 'verify');
+        root.dataset.match = String(s.step === 'verify' && !keepLogin);
         if (phoneUp) {
             $('#phone-bar').innerHTML = time() + '<span><i class="ios-signal"></i> 5G <i class="ios-battery"></i></span>';
             app.innerHTML = phoneContent();
