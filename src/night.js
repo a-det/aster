@@ -305,10 +305,8 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
             (signingIn ? '<article>' + monitor() + '</article>' : monitor());
         $('#night-tray').innerHTML = '<span>' + icon('drive') + icon('mail') + icon('chat') + '</span><time>' + time() + '</time>';
         const pending = incoming();
-        $('#handset').innerHTML = '<span>' + time() + '</span>' + icon(auth() ? 'authenticator' : pending ? 'messages' : 'phone');
         $('#handset').disabled = !pending;
         $('#handset').setAttribute('aria-label', pending ? 'Open company phone' : 'Company phone');
-        $('#handset').classList.toggle('notify', pending);
         screen.inert = phoneUp;
         root.dataset.device = ['spring', 'calling'].includes(page) ? page : phoneTabs.includes(page) ? 'tel' : auth() ? 'auth' : 'sms';
         root.dataset.match = String(auth());
