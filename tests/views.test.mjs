@@ -349,7 +349,10 @@ test('login clips surround number matching and leave later requests alone',()=>{
  const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
  const up=$('#login-pickup'), down=$('#login-putdown');
  for(const clip of [up,down]) clip.play=()=>{plays.push(clip);return Promise.resolve()};
- sim.start();tap('portal');tap('signin');tap('phone');lift();tap('approve');`);
+ up.hidden=true;up.currentTime=0;
+ sim.start();tap('portal');tap('signin');`);
+ assert.ok(run("!up.hidden && up.currentTime===0 && plays.length===0"));
+ run("tap('phone');lift();tap('approve')");
  assert.ok(run("plays.length===1 && plays[0]===up && $('#phone-layer').hidden"));
  run("up.onended();tap('mismatch')");
  assert.ok(run("!$('#phone-layer').hidden && !up.hidden && plays.length===1"));

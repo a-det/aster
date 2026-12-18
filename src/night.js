@@ -130,8 +130,12 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
     let notification = 0;
     const pickup = $('#login-pickup'), putdown = $('#login-putdown');
     let moving = false;
+    const canPlay = clip => !reduceMotion && clip.play && !clip.error;
     function playLoginClip(clip, complete) {
-        if (reduceMotion || !clip.play || clip.error) return complete(false);
+        if (!canPlay(clip)) {
+            clip.hidden = true;
+            return complete(false);
+        }
         moving = root.inert = true;
         const timeout = setTimeout(() => finish(false), 7000);
         function finish(success) {
@@ -145,7 +149,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         }
         clip.onended = () => finish(true);
         clip.onerror = () => finish(false);
-        clip.currentTime = 0;
+        if (clip.currentTime) clip.currentTime = 0;
         clip.hidden = false;
         clip.play().catch(() => finish(false));
     }
@@ -162,6 +166,11 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
     function liftOnArrival() {
         const ticket = ++notification;
         if (!phoneAvailable()) return;
+        // Hold the opening frame during the delay, then play the same video in place.
+        if (state.step === 'verify' && canPlay(pickup)) {
+            if (pickup.currentTime) pickup.currentTime = 0;
+            pickup.hidden = false;
+        }
         later(750, () => {
             if (ticket !== notification || root.hidden || phoneUp) return;
             openPhone();
@@ -355,6 +364,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         const ticket = ++notification;
 
         const s = state, done = closedSteps.includes(s.step);
+        if (s.step !== 'verify') pickup.hidden = true;
         const end = $('#night-end');
         end.hidden = !done;
         $('#night-stories').inert = phoneUp || done;
@@ -571,6 +581,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
                 layer.hidden = true;
                 return playLoginClip(putdown, () => {
                     pickup.hidden = true;
+                    pickup.currentTime = 0;
                     root.dataset.held = 'false';
                     phoneUp = false;
                     draw();

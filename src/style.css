@@ -678,7 +678,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 @media(prefers-reduced-motion:reduce){#night #phone #sms-alert{animation:none}}
 
 /* The login clips end and begin with the same centered, unlit display. */
-#night video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+#night video{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
 #night[data-held=true] #phone-layer{background:none;padding:0;place-items:center;animation:none}
 #night[data-held=true] #phone{
  width:14.5%;height:53.8%;position:relative;top:-.35%;
