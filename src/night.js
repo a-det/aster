@@ -309,7 +309,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
         $('#handset').setAttribute('aria-label', pending ? 'Open company phone' : 'Company phone');
         screen.inert = phoneUp;
         root.dataset.device = ['spring', 'calling'].includes(page) ? page : phoneTabs.includes(page) ? 'tel' : auth() ? 'auth' : 'sms';
-        root.dataset.match = String(auth());
+        root.dataset.match = String(s.step === 'verify');
         if (phoneUp) {
             $('#phone-bar').innerHTML = time() + '<span><i class="ios-signal"></i> 5G <i class="ios-battery"></i></span>';
             app.innerHTML = phoneContent();
