@@ -303,7 +303,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
         screen.innerHTML = chatting ? teams() :
             '<div class="ah-brand"><strong><i class="star"></i> Aster &amp; Co.　 /　 HR Portal</strong><span>Alex Morgan</span><i class="photo"></i></div>' +
             (signingIn ? '<article>' + monitor() + '</article>' : monitor());
-        $('#night-tray').innerHTML = '<span>' + icon('drive') + icon('mail') + icon('chat') + '</span><time>' + time() + '</time>';
+        $('#night-tray').innerHTML = '<span>' + icon('drive') + icon('mail') + icon('chat') + '</span>';
         const pending = incoming();
         $('#handset').disabled = !pending;
         $('#handset').setAttribute('aria-label', pending ? 'Open company phone' : 'Company phone');

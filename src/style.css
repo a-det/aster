@@ -257,8 +257,11 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #night,#night-room,#phone-layer,#night-end{position:absolute;inset:0;overflow:hidden}
 #night{background:#010610;color:#edf6ff;font:clamp(14px,1.15vw,19px)/1.45 "Segoe UI",Arial,sans-serif;animation:reveal 1s both}
 #night-room{background:url(night.png) center/100% 100% no-repeat}
-/* Align the desktop to the display in the 1679 × 937 room artwork. */
-#night-monitor{position:absolute;inset:6.7% 23.5% 39.5% 22.7%;display:grid;grid-template-rows:minmax(0,1fr) 3.4vh;font-size:clamp(13px,1vw,18px);background:#101529}
+/* In night.png (1679 × 937), the display narrows from 900 to 889 px.
+   Anchor the top and allow extra height for perspective shortening. */
+#night-monitor{position:absolute;inset:6.7% 23.5% 38.85% 22.7%;
+ transform-origin:top center;transform:perspective(100vh) rotateX(-1.25deg);
+ display:grid;grid-template-rows:minmax(0,1fr) 3.4vh;font-size:clamp(13px,1vw,18px);background:#101529}
 #night-screen{min-height:0;overflow:auto;scrollbar-width:thin;background:radial-gradient(ellipse at 87% 122%,#227884,transparent 58%),linear-gradient(120deg,#253a50,#102339 35%,#101529);border-radius:3px 3px 0 0;display:flex;flex-direction:column;position:relative}
 .ah-brand,#night-tray,#phone-bar{display:flex;align-items:center;gap:12px}
 .ah-brand{margin:0 4%;padding:1.8vh 0;border-bottom:1px solid #ffffff24;font-size:.85em}
@@ -276,10 +279,9 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .ah-message{border:1px solid #dae7ff22;background:linear-gradient(115deg,#c7e4ff19,#d3e2ff0d);padding:1.2em;margin:1em 0;border-radius:13px;box-shadow:0 10px 24px #020e1926}
 .ah-message strong{font-size:.92em;color:#ffdaae}
 .ah-message p{margin:.4em 0 0}
-#night-tray{justify-content:center;position:relative;background:#141e2e}
+#night-tray{justify-content:center;background:#141e2e}
 #night-tray span{display:flex;gap:18px}
 #night-tray .app-icon{width:2.2vh;height:2.2vh}
-#night-tray time{position:absolute;right:14px;font-size:12px}
 #night #night-stories{position:absolute;left:2%;top:3%;background:#0009;font-size:13px;border:1px solid #ffffff40}
 /* Keep the photographed phone dark during the brief manual pickup window. */
 #night #handset,#night #handset:hover{position:absolute;inset:53.7% 1% 24% 81.6%;clip-path:polygon(0 0,58% 0,100% 100%,37% 100%);background:transparent;box-shadow:none}
