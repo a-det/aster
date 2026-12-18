@@ -295,7 +295,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 /* The 1928px pickup frame places the icons 44px apart, center to center.
    Compensate for the monitor's slight perspective narrowing. */
 #night-tray{justify-content:center;background:#141e2b}
-#night-tray>span{display:grid;grid-auto-flow:column;grid-auto-columns:2.31vw;place-items:center;filter:blur(.08vh)}
+#night-tray>span{display:grid;grid-auto-flow:column;grid-auto-columns:2.31vw;place-items:center;filter:blur(.04vh)}
 #night-tray .app-icon{width:2.2vh;height:2.2vh}
 #night #night-stories{position:absolute;left:2%;top:3%;background:#0009;font-size:13px;border:1px solid #ffffff40}
 /* Keep the photographed phone dark during the brief manual pickup window. */
