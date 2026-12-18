@@ -619,26 +619,26 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .rd-shade{background:#0d0e0caf;backdrop-filter:blur(5px);display:grid;place-items:center;animation:reveal .4s both}
 /* Both the rubber pad and the imprint are anchored to the rotated sheet. */
 .rd-scroll{--press-x:73%;--press-y:87.6%}
-.rd-tool{--rest-angle:calc(2deg - var(--sheet-angle));position:absolute;left:127%;top:80%;width:16.5vw;aspect-ratio:540/328;padding:0;
- background:url(audit-stamp.png) center/contain no-repeat;translate:-50% -74%;rotate:var(--rest-angle);
- transform-origin:50% 74%;filter:drop-shadow(0 .1vw .08vw #090400cf) drop-shadow(.32vw .38vw .32vw #10080099);
+.rd-tool{--rest-angle:calc(9deg - var(--sheet-angle));position:absolute;left:127%;top:80%;width:16vw;aspect-ratio:540/314;padding:0;
+ background:url(audit-stamp.png) center/contain no-repeat;translate:-50% -79%;rotate:var(--rest-angle);
+ transform-origin:50% 79%;filter:drop-shadow(.04vw .16vw .1vw #090400cf) drop-shadow(.48vw .65vw .42vw #10080099);
  transition:transform .18s,filter .18s}
 .rd-tool:is(:hover,:focus-visible){transform:translateY(-.55vw) scale(1.04);
  filter:drop-shadow(.55vw 1.1vw .65vw #100800b5) brightness(1.09)}
 .rd-delivered .rd-tool{animation:rd-press 1.5s both}
 @keyframes rd-press{
  0%{transform:translateY(-.55vw) scale(1.04)}
- 14%{left:125%;top:74%;rotate:4deg;transform:scale(1.12);filter:drop-shadow(1vw 2vw 1vw #140c0566)}
- 38%{left:var(--press-x);top:calc(var(--press-y) - 5vw);rotate:-7deg;transform:scale(1.12);animation-timing-function:ease-in}
+ 14%{left:125%;top:74%;rotate:7deg;transform:scale(1.12);filter:drop-shadow(1vw 2vw 1vw #140c0566)}
+ 38%{left:var(--press-x);top:calc(var(--press-y) - 4vw);rotate:-7deg;transform:scale(1.1);filter:drop-shadow(.8vw 1.7vw .9vw #140c0566);animation-timing-function:ease-in}
  46%,54%{left:var(--press-x);top:var(--press-y);rotate:-7deg;transform:scale(1);filter:drop-shadow(.1vw .16vw .12vw #140c0577)}
- 67%{left:calc(var(--press-x) + 1vw);top:calc(var(--press-y) - 7vw);rotate:-5deg;transform:scale(1.12);filter:drop-shadow(1vw 2vw 1vw #140c0566)}
+ 67%{left:calc(var(--press-x) + 1vw);top:calc(var(--press-y) - 5vw);rotate:-5deg;transform:scale(1.12);filter:drop-shadow(1vw 2vw 1vw #140c0566)}
  91%{left:127%;top:76%;rotate:var(--rest-angle);transform:scale(1.06)}
- 100%{transform:scale(1)}
+ 100%{left:127%;top:80%;rotate:var(--rest-angle);transform:scale(1)}
 }
 .rd-delivered + .rd-shade{animation:rd-appear .4s 1.62s both}
 .rd-stamp{position:absolute;left:var(--press-x);top:var(--press-y);translate:-50% -50%;rotate:-7deg;pointer-events:none;
  border:.12em solid;border-radius:.14em;outline:.04em solid;outline-offset:-.23em;
- font:900 1.9vw/1 Arial,sans-serif;letter-spacing:.045em;padding:.32em .45em;
+ font:900 2.25vw/1 Arial,sans-serif;letter-spacing:.045em;padding:.19em .32em;scale:.84 1;
  mix-blend-mode:multiply;opacity:.9;animation:rd-appear .04s .69s both}
 .rd-stamp.accepted{color:#08723e}
 .rd-stamp.rejected{color:#b21c22}
