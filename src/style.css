@@ -262,13 +262,16 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #night-monitor{position:absolute;inset:6.7% 23.5% 38.85% 22.7%;
  transform-origin:top center;transform:perspective(100vh) rotateX(-1.25deg);
  display:grid;grid-template-rows:minmax(0,1fr) 3.4vh;font-size:clamp(13px,1vw,18px);background:#101529}
-#night-screen{min-height:0;overflow:auto;scrollbar-width:thin;background:radial-gradient(ellipse at 87% 122%,#227884,transparent 58%),linear-gradient(120deg,#253a50,#102339 35%,#101529);border-radius:3px 3px 0 0;display:flex;flex-direction:column;position:relative}
+#night-screen{min-height:0;overflow:auto;scrollbar-width:thin;background:#f3f4f6;color:#242424;border-radius:3px 3px 0 0;display:flex;flex-direction:column;position:relative}
 .ah-brand,#night-tray,#phone-bar{display:flex;align-items:center;gap:12px}
-.ah-brand{margin:0 4%;padding:1.8vh 0;border-bottom:1px solid #ffffff24;font-size:.85em}
-.ah-brand strong{font-size:1.4em;letter-spacing:-.04em;margin-right:auto}
-.ah-brand .star{color:#8ce9dc}
-.ah-brand .photo{width:2.6em;height:2.6em;border-radius:50%;margin:0}
-#night-screen article{width:min(88%,590px);margin:auto;padding:2.4vh 0;animation:welcome .34s both}
+.ah-brand{padding:.52em 1.5em;background:#185990;color:white;font-size:.92em}
+.ah-brand strong{display:flex;align-items:center;gap:.45em;font-size:1.2em}
+.ah-brand b{border-left:1px solid #ffffff80;padding-left:12px;margin-right:auto;font-weight:400}
+.ah-brand .photo{width:2.4em;height:2.4em;border-radius:50%;margin:0}
+#night-screen article{width:min(65%,29em);margin:auto;padding:2em;background:white;box-shadow:0 1px 5px #0002;animation:welcome .34s both}
+#night-screen article h1{font:600 1.6em/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:normal;margin:0}
+#night-screen article p{color:#424242;margin:.8em 0}
+#night-screen article .ah-primary{background:#1768aa;color:white;border-radius:3px;margin:.6em 0 0}
 #night small{display:block;text-transform:uppercase;letter-spacing:.15em;font-size:.74em;font-weight:600;color:#89e3d3}
 #night h1{font:normal clamp(27px,3.15vw,58px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:.27em 0 .55em}
 #night button{color:inherit;border-radius:9px;padding:.74em 1.1em;background:#ffffff12;transition:background .2s,box-shadow .2s;font-weight:600}
@@ -374,7 +377,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .tm-options{text-align:right;margin-top:18px}
 #night .tm-options button{font-size:.9em;margin:4px;padding:.7em 1em}
 #night .tm-options .ah-primary{background:#6264b9;color:white}
-.match-code{background:#fff;color:#182132;border-radius:8px;width:fit-content;font:bold 40px "Segoe UI",sans-serif;padding:10px 22px}
+.match-code{color:#242424;font:600 2.6em/1.1 "Segoe UI",Arial,sans-serif}
 #night[data-match=true] article{margin-left:7%;width:48%}
 #phone{background:#050506;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 #phone-app{padding:6px 5% 16px}
@@ -415,36 +418,37 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
  #night[data-match=true] article{width:90%}
 }
 /* HR portal */
-.hr-calendar{flex:1;display:grid;grid-template-columns:47% 53%;background:#172536;color:#f2f7ff}
-.hr-calendar section{padding:1.55em 1.8em}
-.hr-calendar section+section{background:#101c2a;border-left:1px solid #354759}
-.hr-calendar h2{font:600 1.45em/1.2 "Segoe UI",sans-serif;letter-spacing:-.02em;margin:.35em 0 .75em}
-.month{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;align-items:center}
-.month span{font-size:.83em;color:#aebfd2;margin-bottom:.5em}
-#night .month button{background:transparent;padding:0;position:relative;height:2.52em;font-weight:400}
+.hr-calendar{flex:1;display:grid;grid-template-columns:44% 56%;background:white}
+.hr-calendar section{padding:1.35em 1.5em}
+.hr-calendar section:first-child{background:#f5f6f8;border-right:1px solid #dedfe2}
+#night-screen .hr-calendar small{font-size:.92em;text-transform:none;letter-spacing:normal;color:#565c64}
+.hr-calendar h2{font-size:1.36em;line-height:1.25;margin:.22em 0 .75em;font-weight:600}
+.month{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;justify-items:center}
+.month span{font-size:.85em;color:#545b64;margin-bottom:.5em}
+#night .month button{background:transparent;padding:0;position:relative;width:2.38em;height:2.38em;border-radius:50%;font-weight:400}
 .month button:first-of-type{grid-column:7}
-#night .month button[aria-current]{box-shadow:inset 0 0 0 1px #89e3d3}
-#night .month button:hover{background:#28485c}
-#night .month button[aria-pressed=true]{background:#99e8d8;color:#112934;font-weight:700}
-.month button i{position:absolute;bottom:.22em;left:calc(50% - 2px);background:#8ee4d4;border-radius:50%;width:4px;height:4px}
-.month button[aria-pressed=true] i{background:currentColor}
-#night .appointment{display:grid;grid-template-columns:4em 1fr auto;align-items:center;text-align:left;width:100%;margin-bottom:.55em;
- padding:.8em;border-left:3px solid #85ddc9;background:#213549;color:#b9cddd;font-weight:400}
-#night .appointment:hover{background:#294b60}
-.appointment b{display:block;color:white;margin-bottom:.2em}
-.appointment time{font-weight:600;color:#94e7d8}
-.hr-calendar .event-details h2{color:#99e8d8;font-size:1.2em;margin-bottom:.3em}
-.event-details small{margin:1em 0 .35em}
-.event-details button{display:block;margin-top:1em}
-#night .event-details p{margin:.35em 0;font-size:1em;color:#d6e5f5}
-#night .event-details .arrival{margin-top:1em;padding:.8em;background:#213549;border-left:3px solid #85ddc9}
+#night .month button[aria-current]{box-shadow:inset 0 0 0 1px #1768aa;color:#14598f}
+#night .month button:hover{background:#dce7f1;filter:none}
+#night .month button[aria-pressed=true]{background:#1768aa;color:white;font-weight:600}
+.month button i{position:absolute;bottom:.18em;left:calc(50% - 2px);background:#1768aa;border-radius:50%;width:4px;height:4px}
+.month button[aria-pressed=true] i{background:white}
+#night .appointment{display:grid;grid-template-columns:4em 1fr auto;align-items:center;text-align:left;width:100%;border-radius:0;
+ padding:.9em .5em;background:white;border-top:1px solid #dedfe2;color:#555e68;font-weight:400}
+#night .appointment:hover{background:#edf4fa;box-shadow:none;filter:none}
+.appointment b{display:block;color:#242424;margin-bottom:.1em}
+.appointment time{font-weight:600;color:#14598f;align-self:start}
+.event-details{border-top:1px solid #dedfe2;padding-top:1em}
+.hr-calendar .event-details h2{font-size:1.15em;margin:0 0 .4em}
+#night .event-details button{display:block;margin-top:1em;color:#14598f;padding:.5em 0}
+#night .hr-calendar p{margin:.35em 0;color:#505860}
+#night .event-details .arrival{margin-top:1.15em;color:#242424;max-width:20em}
 #night-screen[inert] .month{pointer-events:none}
 #night #phone-app .match-options button{min-width:0}
 #night[data-device=auth] #phone-app{padding-top:0}
 #night[data-device=auth] .auth-box{padding:12px 15px}
 #night[data-device=auth] .auth-box p{margin:10px 0}
 #night[data-device=auth] .auth-box button{margin-bottom:6px;padding:.68em}
-@media(min-width:761px){#night[data-match=true] #night-screen article{width:min(48%,calc(86vw - 385px))}}
+
 .sms.typing{display:flex;width:fit-content;gap:4px;padding:13px 15px}
 .sms.typing i{background:#aaaab1;width:8px;height:8px;border-radius:50%}
 @media(prefers-reduced-motion:no-preference){

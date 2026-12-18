@@ -163,7 +163,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
         const selected = entries[event];
         const details = selected && `<div class="event-details"><h2>${selected[1]}</h2>
             <p>${selected[0]} · ${selected[2]}</p>
-            <small>Organizer</small>Human Resources
+            <p>Organized by Human Resources</p>
             ${selected[3] ? '<p class="arrival">' + selected[3] + '</p>' : button('day' + day, '‹ Back to schedule')}</div>`;
         return `<div class="hr-calendar"><section><small>HR calendar</small><h2>November 2026</h2>
             <div class="month">${weekdays.map(d => '<span>' + d.slice(0,3) + '</span>').join('')}${cells.join('')}</div></section>
@@ -188,10 +188,10 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
     function monitor() {
         const s = state;
         switch (s.step) {
-            case 'login': return title('Aster &amp; Co.　 /　 HR Portal', 'Sign in to your workspace') +
+            case 'login': return '<h1>Sign in</h1>' +
                 '<p>Use your Aster account to open the HR calendar.</p>' + primary('signin', 'Sign in as Alex Morgan');
-            case 'verify': return title('HR Portal　 /　 Sign in', 'Waiting for approval') +
-                '<p>Sign-in requested at 21:43　 ·　 Alex Morgan</p><div class="match-code">42</div><p>Match this number in Authenticator.</p>';
+            case 'verify': return '<h1>Waiting for approval</h1>' +
+                '<p>Alex Morgan · Sign-in requested at 21:43</p><div class="match-code">42</div><p>Match this number in Authenticator.</p>';
             default: return calendar();
         }
     }
@@ -340,7 +340,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
         screen.classList.toggle('teams', chatting);
         const signingIn = ['login', 'verify'].includes(s.step);
         const nextLaptopHTML = chatting ? teams() :
-            '<div class="ah-brand"><strong><i class="star"></i> Aster &amp; Co.　 /　 HR Portal</strong><span>Alex Morgan</span><i class="photo"></i></div>' +
+            '<div class="ah-brand"><strong><i class="star"></i> Aster &amp; Co.</strong><b>HR Portal</b><span>Alex Morgan</span><i class="photo"></i></div>' +
             (signingIn ? '<article>' + monitor() + '</article>' : monitor());
         // Replacing the login panel restarts its entrance animation during phone interactions.
         if (nextLaptopHTML !== laptopHTML) {
