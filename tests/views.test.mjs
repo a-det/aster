@@ -116,11 +116,11 @@ test('the offline chapter embeds every app icon and uses the simulated number ma
  assert.match(run("$('#night-end').innerHTML"),/21:43.*Account locked.*IT alerted.*42/);
  assert.equal(run("$('#phone-layer').hidden"),true);
 });
-test('the HR sign-in card replaces both bars only until sign-in',()=>{
+test('HR sign-in keeps the Windows taskbar and hides the portal header',()=>{
  const run=session();
  run(`const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
  night.start();tap('portal');`);
- assert.ok(run("$('#night-tray').hidden"));
+ assert.equal(run("$('#night-tray').hidden"),false);
  assert.doesNotMatch(run("$('#night-screen').innerHTML"),/ah-brand/);
  assert.match(run("$('#night-screen').innerHTML"),/login-brand.*HR Portal.*Sign in as Alex Morgan/);
  run("tap('signin');tap('phone');tap('approve')");

@@ -379,7 +379,6 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         const chatting = s.step === 'intro';
         screen.classList.toggle('teams', chatting);
         const login = s.step === 'login';
-        $('#night-tray').hidden = login;
         const nextLaptopHTML = chatting ? teams() :
             (login ? '' : '<div class="ah-brand"><strong><i class="star"></i> Aster &amp; Co.</strong><b>HR Portal</b><span>Alex Morgan</span><i class="photo"></i></div>') +
             (login || s.step === 'verify' ? '<article>' + monitor() + '</article>' : monitor());
