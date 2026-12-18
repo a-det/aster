@@ -217,7 +217,7 @@ deck.onclick=e=>{
  if(action==='skip')return playBeat(checkpoint(timeline.scene));
  playBeat(resolveAction(action,selectedPages()));
 };
-const night=createAfterHours({$,icon,setStage,showBadges,later});
+const night=createAfterHours({$,icon,setStage,showBadges,later,reduceMotion});
 $('#night-continue').onclick=night.start;
 const red=createRedactor({$,icon,setStage,showBadges});
 $('#red-continue').onclick=red.start;

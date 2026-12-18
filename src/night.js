@@ -107,7 +107,7 @@ export function nightMove(s, action) {
     }
     return s;
 }
-export function createAfterHours({ $, icon, setStage, showBadges, later }) {
+export function createAfterHours({ $, icon, setStage, showBadges, later, reduceMotion = false }) {
     let state = null, phoneUp = false, page = '', hint = '';
     try {
         const saved = JSON.parse(localStorage.getItem(nightKey));
@@ -128,13 +128,43 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
     const title = (k, t) => `<small>${k}</small><h1>${t}</h1>`;
     const phoneAvailable = () => state.step === 'verify' || incidentSteps.includes(state.step);
     let notification = 0;
+    const pickup = $('#login-pickup'), putdown = $('#login-putdown');
+    let moving = false;
+    function playLoginClip(clip, complete) {
+        if (reduceMotion || !clip.play || clip.error) return complete(false);
+        moving = root.inert = true;
+        const timeout = setTimeout(() => finish(false), 7000);
+        function finish(success) {
+            if (!clip.onended) return;
+            clearTimeout(timeout);
+            clip.onended = clip.onerror = null;
+            moving = root.inert = false;
+            if (!success) clip.pause();
+            clip.hidden = !success || clip === putdown;
+            complete(success);
+        }
+        clip.onended = () => finish(true);
+        clip.onerror = () => finish(false);
+        clip.currentTime = 0;
+        clip.hidden = false;
+        clip.play().catch(() => finish(false));
+    }
+    function openPhone() {
+        notification++;
+        phoneUp = true;
+        if (state.step !== 'verify') return draw();
+        playLoginClip(pickup, held => {
+            // Keep the last frame underneath the live phone controls.
+            root.dataset.held = String(held);
+            draw();
+        });
+    }
     function liftOnArrival() {
         const ticket = ++notification;
         if (!phoneAvailable()) return;
         later(750, () => {
             if (ticket !== notification || root.hidden || phoneUp) return;
-            phoneUp = true;
-            draw();
+            openPhone();
         });
     }
     const hasRequest = () => ['verify', 'push', 'decision'].includes(state.step);
@@ -452,6 +482,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
         });
     }
     function act(action) {
+        if (moving) return;
         hint = '';
         if (state.step === 'again' && phoneUp) {
             if (action !== 'read' || $('#sms-alert').hidden) return;
@@ -514,8 +545,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
             digits = '';
             page = action;
         } else if (action === 'phone') {
-            notification++;
-            phoneUp = true;
+            return openPhone();
         } else if (state.step === 'contact' && Object.hasOwn(replies, action)) {
             state = nightMove(state, action);
             page = '';
@@ -535,6 +565,16 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
             if (retry) {
                 saveNight();
                 return draw(true);
+            }
+            if (root.dataset.held === 'true') {
+                saveNight();
+                layer.hidden = true;
+                return playLoginClip(putdown, () => {
+                    pickup.hidden = true;
+                    root.dataset.held = 'false';
+                    phoneUp = false;
+                    draw();
+                });
             }
             phoneUp = state.step === 'dinner';
             saveNight();

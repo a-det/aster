@@ -1,5 +1,6 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
-const html=readFileSync('index.html','utf8');
+const html=readFileSync('index.html','utf8').replace(/src="(src\/[^"]+\.mp4)"/g,
+ (_,path)=>'src="data:video/mp4;base64,'+readFileSync(path).toString('base64')+'"');
 const css=readFileSync('src/style.css','utf8').replace(/url\(([^()]+)\.(png|svg|jpg)\)/g,(_,name,ext)=>{
  const mime=ext==='svg'?'svg+xml':ext==='jpg'?'jpeg':'png';
  const data=readFileSync('src/'+name+'.'+ext).toString('base64');

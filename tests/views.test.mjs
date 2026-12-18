@@ -15,6 +15,7 @@ function session(){
 test('standalone artifact includes all code and no remote dependencies',()=>{
  const html=readFileSync('dist/index.html','utf8');
  assert.ok(!html.includes('src="src/app.js"'));
+ assert.equal(html.match(/data:video\/mp4;base64,/g)?.length,2);
  assert.ok(!html.includes('href="src/style.css"'));
  assert.ok(!/<(?:script|link)[^>]+(?:src|href)="https?:/.test(html));
  const script=html.match(/<script>([\s\S]*)<\/script>/)[1];
@@ -339,4 +340,35 @@ test('the submission stamp matches the review for each document',()=>{
   const buttons=Array.from(result.matchAll(/data-red="(.*?)"/g),match=>match[1]);
   assert.deepEqual(buttons,index===2?['stories','again']:['next','stories']);
  }
+});
+
+test('login clips surround number matching and leave later requests alone',()=>{
+ const run=session();
+ run(`let lift, plays=[];
+ const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
+ const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
+ const up=$('#login-pickup'), down=$('#login-putdown');
+ for(const clip of [up,down]) clip.play=()=>{plays.push(clip);return Promise.resolve()};
+ sim.start();tap('portal');tap('signin');tap('phone');lift();tap('approve');`);
+ assert.ok(run("plays.length===1 && plays[0]===up && $('#phone-layer').hidden"));
+ run("up.onended();tap('mismatch')");
+ assert.ok(run("!$('#phone-layer').hidden && !up.hidden && plays.length===1"));
+ run("tap('approve')");
+ assert.ok(run("plays[1]===down && $('#phone-layer').hidden && sim.phoneOpen()"));
+ assert.match(run("$('#night-screen').innerHTML"),/match-code/);
+ run("down.onended()");
+ assert.ok(run("up.hidden && down.hidden && !sim.phoneOpen()"));
+ assert.match(run("$('#night-screen').innerHTML"),/hr-calendar/);
+ run("tap('day23');tap('event0');lift()");
+ assert.ok(run("plays.length===2 && !$('#phone-layer').hidden"));
+});
+
+test('a failed login video still allows the player to finish signing in',()=>{
+ const run=session();
+ run(`const up=$('#login-pickup');
+ up.play=()=>Promise.resolve();up.pause=()=>{};
+ const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
+ night.start();tap('portal');tap('signin');tap('phone');up.onerror();`);
+ assert.ok(run("!$('#night').inert && up.hidden && !$('#phone-layer').hidden"));
+ assert.match(run("tap('approve');$('#night-screen').innerHTML"),/hr-calendar/);
 });
