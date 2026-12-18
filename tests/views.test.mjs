@@ -250,3 +250,61 @@ test('retry clears only the rejected copy and saves the same document number',()
   assert.deepEqual(JSON.parse(run('JSON.stringify(saved)')),{index,ink:[],submitted:false});
  }
 });
+
+test('the audit introduction precedes a new copy and skips saved progress',()=>{
+ const run=session();
+ run(`
+  const clickRed=red=>$('#redactor').onclick({target:{closest:()=>({dataset:{red}})}});
+  red.start();
+  clickRed('submit');
+ `);
+ const view=()=>run("$('#redactor').innerHTML");
+ assert.equal(run('red.saved()'),false);
+ assert.match(view(),/confidential[\s\S]+stamp each copy[\s\S]+SUBMITTED[\s\S]+data-red="begin"/);
+ assert.doesNotMatch(view(),/data-word=|data-red="submit"/);
+ run("clickRed('begin')");
+ assert.equal(run('red.saved()'),true);
+ assert.match(view(),/data-word=/);
+ assert.match(view(),/class="rd-tool" data-red="submit" aria-label="Stamp and submit this document" title="Stamp and submit"/);
+ assert.match(view(),/<p>Once you're done, stamp each copy and hand it over to the auditor.<\/p>/);
+ assert.doesNotMatch(view(),/Hand in|Delivery is final|Click a word/);
+ run('red.start()');
+ assert.doesNotMatch(view(),/data-red="begin"/);
+});
+
+test('a second click during the ink transition cannot hand in the new copy',()=>{
+ const run=session();
+ run(`
+  let finish;
+  window.matchMedia=()=>({matches:false});
+  document.startViewTransition=update=>{
+   update();
+   return {finished:{then:resolve=>{finish=resolve;}}};
+  };
+  const clickRed=red=>$('#redactor').onclick({target:{closest:()=>({dataset:{red}})}});
+  red.start();
+  clickRed('begin');
+  clickRed('submit');
+ `);
+ assert.doesNotMatch(run("$('#redactor').innerHTML"),/rd-result/);
+ run("finish();document.startViewTransition=()=>{throw Error('Unexpected wipe')};clickRed('submit')");
+ assert.match(run("$('#redactor').innerHTML"),/rd-stamp rejected">SUBMITTED/);
+ run('red.start()');
+ assert.doesNotMatch(run("$('#redactor').innerHTML"),/SUBMITTED/);
+ assert.match(run("$('#redactor').innerHTML"),/rd-result rejected/);
+});
+
+test('the submission stamp matches the review for each document',()=>{
+ for(const index of [0,1,2]){
+  const run=session();
+  run(`
+   const index=${index}, doc=auditFiles[index];
+   const ink=printAudit(doc).groups.flatMap((group,i)=>doc.fields[i][2]?[]:group);
+   localStorage.getItem=()=>JSON.stringify({index,ink,submitted:false});
+   const audit=createRedactor({$,setStage,showBadges});
+   audit.start();
+   $('#redactor').onclick({target:{closest:()=>({dataset:{red:'submit'}})}});
+  `);
+  assert.match(run("$('#redactor').innerHTML"),/rd-stamp accepted.*SUBMITTED[\s\S]+rd-result"[\s\S]+(Copy accepted|Audit complete)/);
+ }
+});

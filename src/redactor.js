@@ -116,17 +116,31 @@ export function createRedactor({$,setStage,showBadges}){
   try{localStorage.removeItem(key);localStorage.removeItem('aster-6-redactor-v1');return true;}catch{return false;}
  }
  function start(){
-  state??=fresh(0);
   stroke=null;
   setStage('redactor');
+  if(!state){
+   root.innerHTML=`<section class="rd-intro" aria-label="External audit">
+    <p>An external auditor has arrived at Aster &amp; Co.</p>
+    <p>Three documents are waiting on your desk.</p>
+    <p>Some information must remain <span>confidential.</span></p>
+    <p class="rd-demo">Once you're done, stamp each copy.
+     <strong>SUBMITTED</strong>
+    </p>
+    <div class="rd-task">
+     <small>External audit　 /　 Three documents</small>
+     <h1>Black out sensitive information.<br>Keep the evidence readable.</h1>
+     ${action('begin','Click to begin　→')}
+    </div>
+   </section>`;
+   return;
+  }
   save();draw();
  }
  const action=(id,label)=>`<button data-red="${id}">${label}</button>`;
- function result(doc){
-  const {ok,exposed,missing}=auditReview(state.index,state.ink);
+ function result(doc,{ok,exposed,missing}){
   const done=ok&&state.index===2;
   const title=done?'Audit complete':ok?'Copy accepted':exposed.length?'Private data disclosed':'Evidence missing';
-  return `<div class="rd-shade"><div class="rd-result" role="status">
+  return `<div class="rd-shade"><div class="rd-result${ok?'':' rejected'}" role="status">
    <small>EXTERNAL AUDIT　 /　 ${doc.ref}　 ·　 DELIVERED</small>
    <h1>${title}</h1>
    ${exposed.length?'<p>Maya received private information: '+exposed.join(', ')+'.</p>':''}
@@ -136,21 +150,22 @@ export function createRedactor({$,setStage,showBadges}){
    ${ok&&!done?action('next','Next document　→'):done?action('again','Play again'):action('retry','Retry document')}
    ${action('stories','Other stories')}</div></div>`;
  }
- function draw(){
+ function draw(stamp=false){
   clearTimeout(idle);
   const doc=auditFiles[state.index];
-  root.innerHTML=`<div class="rd-scene">
+  const review=state.submitted&&auditReview(state.index,state.ink);
+  root.innerHTML=`<div class="rd-scene${stamp?' rd-delivered':''}">
    <aside class="rd-letter"><b>Aster &amp; Co.</b><br>Internal Memorandum<hr>
-   <p>Daniel,</p><p>Our external auditor is here today. Before handing over each copy, remove personal details and confidential internal information. Leave enough to verify the figures.</p></aside>
-   <div class="rd-scroll"><article class="rd-page">${printAudit(doc).html}</article></div>
-   <div class="rd-kit"><small>THE REDACTOR　 /　 0${state.index+1} OF 03</small>
-    <p>Click a word or drag the marker across the text. Ink is permanent.</p>
-    ${action('submit','Hand in　→')}
-    <small>Delivery is final.</small>
+   <p>Daniel,</p><p>Our external auditor is here today. Before handing over each copy, remove personal details and confidential internal information. Leave enough to verify the figures.</p>
+   <p>Once you're done, stamp each copy and hand it over to the auditor.</p></aside>
+   <div class="rd-scroll"><article class="rd-page">${printAudit(doc).html}
+   </article>
+    ${stamp?`<strong class="rd-stamp ${review.ok?'accepted':'rejected'}">SUBMITTED</strong>`:''}
+    <button class="rd-tool" data-red="submit" aria-label="Stamp and submit this document" title="Stamp and submit"></button>
    </div>
    <div class="rd-nav">${action('stories','←　Stories')}</div>
    <div class="rd-hand" hidden></div></div>
-   ${state.submitted?result(doc):''}`;
+   ${review?result(doc,review):''}`;
   page=root.querySelector('.rd-page');
   hand=root.querySelector('.rd-hand');
   words=[...page.querySelectorAll('[data-word]')];
@@ -201,13 +216,29 @@ export function createRedactor({$,setStage,showBadges}){
    idle=setTimeout(()=>hand.classList.add('idle'),1100);
   };
  }
+ let changing=false;
  root.onclick=e=>{
   const button=e.target.closest('[data-red]');
-  if(!button||stroke)return;
+  if(!button||stroke||changing)return;
   const cmd=button.dataset.red;
+  if(cmd==='submit'||!document.startViewTransition||window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+   return activate(cmd);
+  }
+  changing=true;
+  const transition=document.startViewTransition(()=>{
+   if(!root.hidden)activate(cmd);
+  });
+  const unlock=()=>{changing=false;};
+  transition.finished.then(unlock,unlock);
+ };
+ function activate(cmd){
   if(cmd==='stories')return showBadges();
+  if(!state){
+   if(cmd==='begin'){state=fresh(0);start();}
+   return;
+  }
   if(cmd==='again'){
-   state=fresh(0);return start();
+   reset();return start();
   }
   if(state.submitted){
    if(cmd==='retry'){state=fresh(state.index);return start();}
@@ -216,7 +247,7 @@ export function createRedactor({$,setStage,showBadges}){
    }
    return;
   }
-  if(cmd==='submit'){state.submitted=true;save();draw();}
- };
+  if(cmd==='submit'){state.submitted=true;save();draw(true);}
+ }
  return {start,time,saved:()=>!!state,reset};
 }
