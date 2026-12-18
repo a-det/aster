@@ -415,35 +415,44 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
  #night[data-match=true] article{width:90%}
 }
 /* HR portal */
-.hr-desk{flex:1;display:grid;grid-template-columns:65% 35%;background:#172536;color:#f2f7ff;font-size:.95em}
-.hr-list{padding:3% 4% 0}
-#night .hr-list h1{font:600 1.8em/1.2 "Segoe UI",sans-serif;margin:.25em 0 .45em}
-.hr-date{display:flex;align-items:center}
-.hr-date{gap:.6em;color:#bed0e1;font-size:.92em;margin-bottom:.85em}
-.hr-columns,#night .hr-list button{display:grid;grid-template-columns:1.75fr .65fr 1fr .1fr;align-items:center;text-align:left;padding:.6em;width:100%;border-radius:0}
-.hr-columns{background:#24374a;color:#c5d3e2}
-.hr-columns span{font-size:.82em}
-#night .hr-list button{background:none;border-bottom:1px solid #354759;color:#c4d2e0;font-weight:400}
-#night .hr-list button:not(:disabled):hover,#night .hr-list button[aria-pressed=true]{background:#214356;box-shadow:inset 3px 0 #83ebd4}
-.hr-list button b{display:block;color:white}
-.hr-list button>b{font-size:1.4em}
-.hr-desk button:disabled{cursor:default}
-.hr-status{justify-self:start;background:#324762;border-radius:1em;padding:.2em .8em;font-size:.87em}
-.hr-status.queued{background:#174d46;color:#a5f2d9}
-.hr-feedback{font-size:.9em;color:#99eedb;margin-top:.6em}
-.hr-preview{display:flex;align-items:center;flex-direction:column;background:#101c2a;padding:9% 6% 0;border-left:1px solid #354759}
-.hr-empty{margin:auto;display:grid;justify-items:center;gap:1em;text-align:center;max-width:14em;color:#bbcddd}
-.hr-empty .fluent{width:3em;height:3em}
-.hr-card{background:#f3f6fa;color:#172539;width:89%;padding-bottom:.8em;display:flex;flex-direction:column;align-items:center;margin:1.2em 0;font-size:.9em;border-radius:.75em;overflow:hidden;box-shadow:0 10px 24px #0004}
-.hr-card strong{background:#17665f;width:100%;padding:.85em 1em;color:white;font-size:1.16em}
-.hr-card b{margin:.85em 0 .12em;font-size:1.45em;letter-spacing:-.04em}
-.hr-card .bars{margin-top:1em}
+.hr-calendar{flex:1;display:grid;grid-template-columns:47% 53%;background:#172536;color:#f2f7ff}
+.hr-calendar section{padding:1.55em 1.8em}
+.hr-calendar section+section{background:#101c2a;border-left:1px solid #354759}
+.hr-calendar h2{font:600 1.45em/1.2 "Segoe UI",sans-serif;letter-spacing:-.02em;margin:.35em 0 .75em}
+.month{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;align-items:center}
+.month span{font-size:.83em;color:#aebfd2;margin-bottom:.5em}
+#night .month button{background:transparent;padding:0;position:relative;height:2.52em;font-weight:400}
+.month button:first-of-type{grid-column:7}
+#night .month button[aria-current]{box-shadow:inset 0 0 0 1px #89e3d3}
+#night .month button:hover{background:#28485c}
+#night .month button[aria-pressed=true]{background:#99e8d8;color:#112934;font-weight:700}
+.month button i{position:absolute;bottom:.22em;left:calc(50% - 2px);background:#8ee4d4;border-radius:50%;width:4px;height:4px}
+.month button[aria-pressed=true] i{background:currentColor}
+#night .appointment{display:grid;grid-template-columns:4em 1fr auto;align-items:center;text-align:left;width:100%;margin-bottom:.55em;
+ padding:.8em;border-left:3px solid #85ddc9;background:#213549;color:#b9cddd;font-weight:400}
+#night .appointment:hover{background:#294b60}
+.appointment b{display:block;color:white;margin-bottom:.2em}
+.appointment time{font-weight:600;color:#94e7d8}
+.hr-calendar .event-details h2{color:#99e8d8;font-size:1.2em;margin-bottom:.3em}
+.event-details small{margin:1em 0 .35em}
+.event-details button{display:block;margin-top:1em}
+#night .event-details p{margin:.35em 0;font-size:1em;color:#d6e5f5}
+#night .event-details .arrival{margin-top:1em;padding:.8em;background:#213549;border-left:3px solid #85ddc9}
+#night-screen[inert] .month{pointer-events:none}
 #night #phone-app .match-options button{min-width:0}
 #night[data-device=auth] #phone-app{padding-top:0}
 #night[data-device=auth] .auth-box{padding:12px 15px}
 #night[data-device=auth] .auth-box p{margin:10px 0}
 #night[data-device=auth] .auth-box button{margin-bottom:6px;padding:.68em}
 @media(min-width:761px){#night[data-match=true] #night-screen article{width:min(48%,calc(86vw - 385px))}}
+.sms.typing{display:flex;width:fit-content;gap:4px;padding:13px 15px}
+.sms.typing i{background:#aaaab1;width:8px;height:8px;border-radius:50%}
+@media(prefers-reduced-motion:no-preference){
+ .sms.typing i{animation:sarah-typing 1.1s ease-in-out infinite}
+ .sms.typing i:nth-child(2){animation-delay:.15s}
+ .sms.typing i:nth-child(3){animation-delay:.3s}
+}
+@keyframes sarah-typing{0%,60%,100%{opacity:.55}30%{opacity:1;transform:translateY(-3px)}}
 .sms-choices{font-size:.8em;color:#bbb;margin:1.3em 0 .65em}
 #phone-app .sms-reply{font-size:.93em;border-color:#42765a;padding:.7em .8em}
 /* A compact home indicator keeps conversations and decisions unobstructed. */
@@ -658,6 +667,8 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #sms-alert time{float:right;color:#c5c5ca;font-size:13px}
 #sms-alert .sender-avatar{position:relative;flex:none;width:46px;height:46px;border-radius:50%;
  background:radial-gradient(circle at 50% 35%,white 20%,transparent 22%),radial-gradient(ellipse 42% 34% at 50% 96%,white 94%,transparent 98%),linear-gradient(#b1bbcc,#757e91)}
-#sms-alert .brand{position:absolute;bottom:-2px;right:-3px;width:20px;height:20px}
+#sms-alert>.brand{width:44px;height:44px;flex:none;border-radius:10px}
+#sms-alert .sender-avatar.known{display:grid;place-items:center;background:linear-gradient(#a2acbb,#636c80);font-weight:600}
+#sms-alert .sender-avatar .brand{position:absolute;bottom:-2px;right:-3px;width:20px;height:20px}
 #phone:has(#sms-alert:not([hidden])) #phone-app{filter:brightness(.7);transition:filter .25s}
 @media(prefers-reduced-motion:reduce){#night #phone #sms-alert{animation:none}}

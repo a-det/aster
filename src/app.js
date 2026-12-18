@@ -27,8 +27,8 @@ document.addEventListener('keydown',e=>{
 let stage='intro';
 const reduceMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const pending=new Set();
-function later(ms,fn){
- const id=setTimeout(()=>{pending.delete(id);fn();},reduceMotion?0:ms);
+function later(ms,fn,{readingTime=false}={}){
+ const id=setTimeout(()=>{pending.delete(id);fn();},reduceMotion&&!readingTime?0:ms);
  pending.add(id);
 }
 function setStage(next){
@@ -62,7 +62,7 @@ function showBadges(){
 }
 const stories=[
  {name:'Sarah Mitchell',role:'Commercial lead',id:'00715',title:'The Information Leak',text:'Northstar knows your secret discount. Turn back time and get the offer signed without exposing your limit.'},
- {name:'Alex Morgan',role:'HR specialist',id:'00482',title:'After Hours',text:'Three ID badges to print before the weekend. Your phone lights up. Someone wants to sign in.'},
+ {name:'Alex Morgan',role:'HR specialist',id:'00482',title:'After Hours',text:'One last calendar check before dinner. Your phone lights up. Someone wants to sign in.'},
  {name:'Daniel Brooks',role:'Financial analyst',id:'00396',title:'The Redactor',text:'An external auditor needs three documents. Black out private details while keeping the evidence intact.'}
 ];
 function preview(i){

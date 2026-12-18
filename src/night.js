@@ -1,10 +1,26 @@
 // The story clock advances only on decisions. All devices and sign-ins are fictional.
-const nightTimes = { intro: '21:42', login: '21:43', verify: '21:43', work: '21:45', push: '21:47', again: '21:49', contact: '21:49', decision: '21:50', protected: '21:50', lost: '21:50', suspended: '21:52' };
-const starters = [
-    { name: 'Emma Wilson', role: 'Marketing Specialist', id: '00831' },
-    { name: 'James Carter', role: 'Finance Analyst', id: '00832' },
-    { name: 'Olivia Bennett', role: 'Operations Assistant', id: '00833' }
-];
+const nightTimes = { intro: '21:42', login: '21:43', verify: '21:43', work: '21:45', push: '21:47', dinner: '21:47', chat: '21:47', warning: '21:50', again: '21:49', contact: '21:49', decision: '21:50', protected: '21:50', lost: '21:50', suspended: '21:52' };
+const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const schedule = {
+    3: [['10:00', 'Benefits briefing', 'Conference Room A']],
+    12: [['13:30', 'Recruitment review', 'Microsoft Teams']],
+    16: [['09:00', 'HR weekly meeting', 'Conference Room B']],
+    18: [['14:00', 'Training review', 'Microsoft Teams']],
+    20: [['10:30', 'Payroll review', 'Conference Room A']],
+    23: [
+        ['09:00', 'New employee orientation', 'Main reception', 'New employees should arrive at 08:45 for registration.'],
+        ['11:00', 'HR weekly meeting', 'Conference Room B'],
+        ['14:30', 'Recruitment review', 'Microsoft Teams']
+    ],
+    24: [['10:00', 'Interviews', 'Conference Room A']],
+    26: [['15:00', 'Training review', 'Microsoft Teams']],
+    30: [['11:00', 'HR weekly meeting', 'Conference Room B']]
+};
+const dinnerReplies = {
+    leaving: ['I’m leaving in a minute!', 'You said that twenty minutes ago!'],
+    finishing: ['Just finishing something for Rachel.', 'Hurry up! We’re saving you a seat.']
+};
+const dinnerSteps = ['dinner', 'chat', 'again'];
 const rounds = [
     { time: '21:50', number: 67, choices: [35, 67, 19] },
     { time: '21:51', number: 24, choices: [24, 81, 46] },
@@ -12,20 +28,20 @@ const rounds = [
 ];
 const currentRound = s => rounds[s.round ?? 0];
 const finalNumber = rounds[0].number;
-const incidentSteps = ['push', 'again', 'contact', 'decision'];
+const incidentSteps = ['push', ...dinnerSteps, 'warning', 'contact', 'decision'];
 const closedSteps = ['protected', 'suspended', 'lost'];
 const sender = '+1 (202) 555-0148';
-const firstText = 'Hi Alex, Michael from IT here. Are you seeing another sign-in request for the HR portal?';
+const firstText = 'Hi Alex, Michael from IT here. Did you just deny a sign-in request?';
 const replies = {
-    ask: ['Yes, but I’m not trying to sign in. Why is this happening?',
-        `A lot of users are reporting the same issue. Try selecting ${finalNumber} in the request on your screen so we can investigate.`],
+    ask: ['Yes. I’m already signed in. What’s going on?',
+        'Someone’s trying to get into your Outlook account.'],
     channel: ['Why aren’t you texting me from the usual IT number?',
-        'We’re having trouble with our main line.',
-        `We’ve had reports of several issues tonight. Try selecting ${finalNumber} in the request on your screen so we can look into yours.`]
+        'Our main line is down. I’m trying to stop someone getting into your Outlook account.']
 };
+const instruction = `I’m sending you a security check. Choose ${finalNumber} on the next Authenticator request to block them. I’ll take care of the rest.`;
 const nightKey = 'aster-6-night-v1';
 export function newShift() {
-    return { step: 'intro', printed: null, preview: null };
+    return { step: 'intro', day: 20 };
 }
 export function shiftTime(s) {
     if (s?.step === 'suspended' && s.lockedAt) return s.lockedAt;
@@ -56,21 +72,29 @@ export function nightMove(s, action) {
             if (action === 'deny') return go('login');
             break;
         case 'work': {
-            if (action === 'print' && s.preview !== null) {
-                return { ...next, printed: s.preview, preview: null };
-            }
-            const index = starters.findIndex((_, i) => action === 'badge' + i);
-            if (index < 0 || index === s.printed) break;
-            next.preview = index;
-            return s.printed === null ? next : go('push');
+            const day = Number(action.match(/^day(\d+)$/)?.[1]);
+            if (day >= 1 && day <= 30) return { ...next, day, event: null };
+            const event = Number(action.match(/^event(\d+)$/)?.[1]);
+            if (!schedule[s.day]?.[event]) break;
+            next.event = event;
+            return s.day === 23 && event === 0 ? go('push') : next;
         }
         case 'push':
             if (action === 'approve' || action === 'miss') return { ...next, step: 'lost', lostAt: shiftTime(s) };
-            if (action === 'deny') return go('again');
+            if (action === 'deny') return go('dinner');
+            break;
+        case 'dinner':
+            if (action === 'read' || action === 'messages') return go('chat');
+            break;
+        case 'chat':
+            if (!s.reply && Object.hasOwn(dinnerReplies, action)) return { ...next, reply: action };
+            if (s.reply && action === 'typing') return go('again');
             break;
         case 'contact':
-            if (Object.hasOwn(replies, action)) return { ...next, sms: action, step: 'decision' };
-            if (action === 'dismiss') return go('decision');
+            if (Object.hasOwn(replies, action)) return { ...next, sms: action, step: 'warning' };
+            break;
+        case 'warning':
+            if (action === 'arrive') return go('decision');
             break;
         case 'decision':
             if (action === 'miss') {
@@ -87,15 +111,13 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
     let state = null, phoneUp = false, page = '', hint = '';
     try {
         const saved = JSON.parse(localStorage.getItem(nightKey));
+        if (saved?.step === 'incoming') saved.step = saved.reply ? 'chat' : 'dinner';
         if (saved && Number.isInteger(saved.round ?? 0) && currentRound(saved) && Object.hasOwn(nightTimes, saved.step)) {
-            // Map old report progress to the same point in the shift.
-            if (Array.isArray(saved.parts)) {
-                saved.printed = saved.parts[0] ?? null;
-                saved.preview = saved.parts[1] ?? null;
-                delete saved.parts;
-            }
-            const validBadge = i => i === null || (Number.isInteger(i) && starters[i]);
-            if (validBadge(saved.printed) && validBadge(saved.preview)) state = saved;
+            // Keep the original save key and resume earlier portal tasks on the calendar.
+            if (!Number.isInteger(saved.day) || saved.day < 1 || saved.day > 30) saved.day = 20;
+            if (!Number.isInteger(saved.event) || !schedule[saved.day]?.[saved.event]) saved.event = null;
+            if (incidentSteps.includes(saved.step)) Object.assign(saved, { day: 23, event: 0 });
+            state = saved;
         }
     } catch { }
     const time = () => shiftTime(state);
@@ -104,19 +126,20 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
     const primary = (a, label) => button(a, label, 'ah-primary');
     const note = (who, body) => `<div class="ah-message"><strong>${who}</strong><p>${body}</p></div>`;
     const title = (k, t) => `<small>${k}</small><h1>${t}</h1>`;
-    const incoming = () => auth() || ['contact', 'decision'].includes(state.step);
+    const phoneAvailable = () => state.step === 'verify' || incidentSteps.includes(state.step);
     let notification = 0;
     function liftOnArrival() {
         const ticket = ++notification;
-        if (!incoming()) return;
-        later(state.step === 'again' ? 1150 : 750, () => {
+        if (!phoneAvailable()) return;
+        later(750, () => {
             if (ticket !== notification || root.hidden || phoneUp) return;
             phoneUp = true;
             draw();
         });
     }
-    const hasRequest = () => ['verify', 'push', 'again', 'contact', 'decision'].includes(state.step);
-    const auth = () => hasRequest() && (page === 'request' || (!page && !['contact', 'decision'].includes(state.step)));
+    const hasRequest = () => ['verify', 'push', 'decision'].includes(state.step);
+    const auth = () => hasRequest() && (page === 'request' || (!page && state.step !== 'decision'));
+    const denied = () => dinnerSteps.includes(state.step) && (page === 'request' || (!page && state.step === 'dinner'));
     function springboard() {
         const tile = (action, id, label, badge = false) => button(action, icon(id) + (badge ? '<b>1</b>' : '') + '<span>' + label + '</span>', 'ios-tile');
         return `<div class="ios-home">
@@ -126,33 +149,32 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
    <div class="ios-dock">${tile('recent', 'phone', 'Phone')}${tile('messages', 'messages', 'Messages')}</div>
   </div>`;
     }
-    function badges() {
-        const { preview, printed, step } = state;
-        const rows = starters.map(({ name, role, id }, i) => {
-            const queued = printed === i;
-            return `<button data-ah="badge${i}" aria-pressed="${preview === i}" ${queued || step !== 'work' ? 'disabled' : ''}>
-                <span><b>${name}</b>${role}</span><span>${id}</span>
-                <span class="hr-status${queued ? ' queued' : ''}">${queued ? '✓ Queued' : 'Ready'}</span><b>›</b></button>`;
-        }).join('');
-        const employee = starters[preview];
-        const card = employee ? `<div class="hr-card">
-            <strong><i class="star"></i> Aster &amp; Co.</strong>
-            <b>${employee.name}</b>${employee.role}
-            <span class="bars"></span>EMP &nbsp; ${employee.id}</div>
-            <button class="ah-primary" data-ah="print" ${step === 'work' ? '' : 'disabled'}>Send to print</button>` :
-            `<div class="hr-empty">${fluent('people')}Select an employee to preview their badge.</div>`;
-        return `<div class="hr-desk"><div class="hr-list">
-            <small>Onboarding　 /　 New starters</small><h1>Employee badges</h1>
-            <div class="hr-date">${fluent('calendar')} Start date　<strong>Monday, 23 November</strong></div>
-            <div class="hr-columns"><span>Employee</span><span>ID</span><span>Print status</span></div>
-            ${rows}<div class="hr-feedback" role="status">${printed === null ? '' : starters[printed].name + '’s badge was sent to the print queue.'}</div>
-            </div><div class="hr-preview"><small>Badge preview</small>${card}</div></div>`;
+    function calendar() {
+        const { day, event } = state;
+        const entries = schedule[day] ?? [];
+        const date = weekdays[(day + 5) % 7] + ', ' + day + ' November';
+        const cells = Array.from({ length: 30 }, (_, i) => {
+            const d = i + 1;
+            return `<button data-ah="day${d}" aria-label="${d} November" aria-pressed="${d === day}" ${d === 20 ? 'aria-current="date"' : ''}>
+                ${d}${schedule[d] ? '<i></i>' : ''}</button>`;
+        });
+        const agenda = entries.map(([time, name, room], i) =>
+            button('event' + i, `<time>${time}</time><span><b>${name}</b>${room}</span>›`, 'appointment')).join('');
+        const selected = entries[event];
+        const details = selected && `<div class="event-details"><h2>${selected[1]}</h2>
+            <p>${selected[0]} · ${selected[2]}</p>
+            <small>Organizer</small>Human Resources
+            ${selected[3] ? '<p class="arrival">' + selected[3] + '</p>' : button('day' + day, '‹ Back to schedule')}</div>`;
+        return `<div class="hr-calendar"><section><small>HR calendar</small><h2>November 2026</h2>
+            <div class="month">${weekdays.map(d => '<span>' + d.slice(0,3) + '</span>').join('')}${cells.join('')}</div></section>
+            <section><small>Schedule</small><h2>${date}</h2>
+            ${details || agenda || '<p>No events scheduled.</p>'}</section></div>`;
     }
     const fluent = name => `<i class="fluent f-${name}" aria-hidden="true"></i>`;
     function teams() {
         const person = 'Rachel Foster';
         const names = ['Rachel Foster', 'Laura Bennett', 'People Operations'];
-        const msg = 'Sorry to keep you so late, Alex. We’ve got three new starters on Monday. Could you send their ID badges to print through the HR portal before you leave? Reception will need them first thing.';
+        const msg = 'Sorry to keep you so late, Alex. Monday’s orientation schedule changed. Could you check the HR calendar and see what time the new employees should arrive for registration? Reception needs to know.';
         const avatar = name => `<i class="tm-avatar">${name.split(' ').map(w => w[0]).join('')}</i>`;
         return `<div class="tm-top">${icon('chat')}<strong>Microsoft Teams</strong><span>${fluent('search')} Search</span><i class="photo"></i></div>
   <div class="tm-body"><div class="tm-rail" aria-hidden="true">${['Activity', 'Chat', 'Calendar', 'Calls', 'People'].map((v, i) => `<div>${fluent(['alert', 'chat', 'calendar', 'call', 'people'][i])}${v}</div>`).join('')}</div>
@@ -167,10 +189,10 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
         const s = state;
         switch (s.step) {
             case 'login': return title('Aster &amp; Co.　 /　 HR Portal', 'Sign in to your workspace') +
-                '<p>Use your Aster account to access employee badges.</p>' + primary('signin', 'Sign in as Alex Morgan');
+                '<p>Use your Aster account to open the HR calendar.</p>' + primary('signin', 'Sign in as Alex Morgan');
             case 'verify': return title('HR Portal　 /　 Sign in', 'Waiting for approval') +
                 '<p>Sign-in requested at 21:43　 ·　 Alex Morgan</p><div class="match-code">42</div><p>Match this number in Authenticator.</p>';
-            default: return badges();
+            default: return calendar();
         }
     }
     const phoneTabs = ['recent', 'contacts', 'keypad'];
@@ -220,29 +242,43 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
                 contact('RF', 'Rachel Foster', 'HR Director · Ext. 204');
             return '<div class="phone-pane">' + content + '</div>' + phoneNavigation();
         }
+        if (dinnerSteps.includes(s.step)) {
+            if (denied()) {
+                return heading('authenticator', 'Microsoft Authenticator') +
+                    '<div class="auth-box"><h1>Sign-in denied</h1><p>We blocked that sign-in attempt.</p></div>';
+            }
+            const pair = dinnerReplies[s.reply];
+            return '<div class="sms-person"><i>SM</i>Sarah Mitchell</div><div class="sms-thread">' +
+                '<div class="sms-stamp">Text Message · Today 21:47</div>' +
+                sms('Are you seriously still at work?') + sms('We’re already at the restaurant!') + sms('When are you getting here?') +
+                (pair ? sms(pair[0], true) + sms(pair[1]) : '') +
+                (s.step === 'again' ? '<div class="sms typing" role="status" aria-label="Sarah is typing"><i></i><i></i><i></i></div>' :
+                    pair ? '' : '<div class="sms-choices">Reply to Sarah</div>' +
+                    Object.entries(dinnerReplies).map(([id, [text]]) => button(id, text, 'sms-reply')).join('')) + '</div>';
+        }
         if (page === 'request' && !hasRequest()) return heading('authenticator', 'Microsoft Authenticator') + contact('AM', 'Alex Morgan', 'Aster &amp; Co.') + '<p>No pending requests.</p>';
         if (auth()) {
-            const options = { verify: [27, 42, 68], push: [53, 86, 14], again: rounds[0].choices, decision: currentRound(s).choices }[s.step];
-            const match = { verify: 42, push: 14, again: finalNumber, decision: currentRound(s).number }[s.step];
+            const options = { verify: [27, 42, 68], push: [53, 86, 14], decision: currentRound(s).choices }[s.step];
+            const match = { verify: 42, push: 14, decision: currentRound(s).number }[s.step];
             return heading('authenticator', 'Microsoft Authenticator') +
                 '<div class="auth-box"><h1>Approve sign-in?</h1>' +
-                contact('AM', 'Alex Morgan', 'Aster &amp; Co. · ' + time()) + '<p>App　<strong>HR Portal</strong></p>' +
+                contact('AM', 'Alex Morgan', 'Aster &amp; Co. · ' + time()) + '<p>App　<strong>' + (s.step === 'decision' ? 'Outlook' : 'HR Portal') + '</strong></p>' +
                 '<p>Select the number shown on your PC.</p><div class="match-options">' +
                 options.map(n => button(n === match ? 'approve' : s.step === 'verify' ? 'mismatch' : 'miss', n)).join('') + '</div>' +
                 (hint ? '<p role="status">' + hint + '</p>' : '') + button('deny', 'No, it’s not me') + '</div>';
         }
-        if (['contact', 'decision'].includes(s.step)) {
+        if (['contact', 'warning', 'decision'].includes(s.step)) {
             const followUps = rounds.slice(1, (s.round ?? 0) + 1).map((r, i) =>
                 '<div class="sms-stamp">' + r.time + '</div>' +
                 sms(i ? `The new number is ${r.number}.` : `That didn’t work. The next one is ${r.number}.`)
             ).join('');
             const sent = replies[s.sms], pending = s.step === 'decision';
-            const banner = button('request', icon('authenticator') + '<span><b>Authenticator</b><em>HR Portal · New sign-in request</em></span>›', 'signin-banner');
+            const banner = button('request', icon('authenticator') + '<span><b>Authenticator</b><em>Outlook · New sign-in request</em></span>›', 'signin-banner');
             return '<div class="sms-person"><i>?</i>' + sender + '</div>' +
-                '<div class="sms-thread">' + (s.round ? banner : '') +
+                '<div class="sms-thread">' + (pending ? banner : '') +
                 '<div class="sms-stamp">Text Message · Today 21:49</div>' +
                 sms(firstText) +
-                (sent ? sms(sent[0], true) + '<div class="sms-stamp">21:50</div>' + sent.slice(1).map(text => sms(text)).join('') : pending ? '' :
+                (sent ? sms(sent[0], true) + '<div class="sms-stamp">21:50</div>' + sms(sent[1]) + sms(instruction) : pending ? '' :
                     '<div class="sms-choices">Reply to this number</div>' + Object.entries(replies).map(([id, [text]]) => button(id, text, 'sms-reply')).join('')) +
                 followUps + '</div>';
         }
@@ -251,7 +287,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
     function ending() {
         const s = state;
         if (s.step === 'protected' && s.calledAt) {
-            const sawText = ['contact', 'decision'].includes(s.calledDuring);
+            const sawText = ['contact', 'warning', 'decision'].includes(s.calledDuring);
             return title(`After Hours　 /　 Friday ${time()}　 /　 Minigame complete`, 'Account protected') +
                 note('You called the IT Service Desk', 'You reached IT using the number saved in Contacts. The team blocked the sign-in attempt and confirmed your account is safe.') +
                 (sawText ? '<p>IT confirmed they never sent that text. By calling a number you already knew, you uncovered the impersonation.</p>'
@@ -284,7 +320,10 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
             '<p>Choose “No, it’s not me” for unexpected requests. If you’ve already approved one, contact the IT Service Desk immediately using the number in Contacts.</p>' +
             primary('again-play', 'Try again') + button('stories', 'Other stories');
     }
+    let laptopHTML;
     function draw(animateReply = false) {
+        const ticket = ++notification;
+
         const s = state, done = closedSteps.includes(s.step);
         const end = $('#night-end');
         end.hidden = !done;
@@ -300,15 +339,22 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
         const chatting = s.step === 'intro';
         screen.classList.toggle('teams', chatting);
         const signingIn = ['login', 'verify'].includes(s.step);
-        screen.innerHTML = chatting ? teams() :
+        const nextLaptopHTML = chatting ? teams() :
             '<div class="ah-brand"><strong><i class="star"></i> Aster &amp; Co.　 /　 HR Portal</strong><span>Alex Morgan</span><i class="photo"></i></div>' +
             (signingIn ? '<article>' + monitor() + '</article>' : monitor());
-        $('#night-tray').innerHTML = '<span>' + icon('drive') + icon('mail') + icon('chat') + '</span>';
-        const pending = incoming();
+        // Replacing the login panel restarts its entrance animation during phone interactions.
+        if (nextLaptopHTML !== laptopHTML) {
+            screen.innerHTML = nextLaptopHTML;
+            laptopHTML = nextLaptopHTML;
+        }
+        if (!$('#night-tray').innerHTML) {
+            $('#night-tray').innerHTML = '<span>' + icon('drive') + icon('mail') + icon('chat') + '</span>';
+        }
+        const pending = phoneAvailable();
         $('#handset').disabled = !pending;
         $('#handset').setAttribute('aria-label', pending ? 'Open company phone' : 'Company phone');
-        screen.inert = phoneUp;
-        root.dataset.device = ['spring', 'calling'].includes(page) ? page : phoneTabs.includes(page) ? 'tel' : auth() ? 'auth' : 'sms';
+        screen.inert = phoneUp || s.step === 'push';
+        root.dataset.device = ['spring', 'calling'].includes(page) ? page : phoneTabs.includes(page) ? 'tel' : auth() || denied() ? 'auth' : 'sms';
         root.dataset.match = String(s.step === 'verify');
         if (phoneUp) {
             $('#phone-bar').innerHTML = time() + '<span><i class="ios-signal"></i> 5G <i class="ios-battery"></i></span>';
@@ -317,25 +363,52 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
             const alert = $('#sms-alert');
             alert.hidden = true;
             indicator.inert = app.inert = s.step === 'again';
-            if (s.step === 'again') {
-                const ticket = notification;
-                alert.innerHTML = '<span class="sender-avatar">' + icon('messages') + '</span>' +
-                    '<span><time>now</time><b>' + sender + '</b>' + firstText + '</span>';
-                later(950, () => {
-                    if (ticket !== notification || root.hidden || state.step !== 'again') return;
+            if (page !== 'calling' && (s.step === 'dinner' || s.step === 'again')) {
+                const sarah = s.step === 'dinner';
+                alert.innerHTML = (sarah ? '<span class="sender-avatar known">SM' : '<span class="sender-avatar">') +
+                    icon('messages') + '</span><span><time>now</time><b>' + (sarah ? 'Sarah Mitchell' : sender) +
+                    '</b>' + (sarah ? 'Are you seriously still at work?' : firstText) + '</span>';
+                later(sarah ? 850 : 1400, () => {
+                    if (ticket !== notification || root.hidden) return;
                     alert.hidden = false;
                     alert.focus({ preventScroll: true });
-                });
-                return;
+                }, { readingTime: !sarah });
+                if (!sarah) {
+                    const chat = app.querySelector('.sms-thread');
+                    chat.scrollTop = chat.scrollHeight;
+                    return;
+                }
+            }
+            if (s.step === 'warning' && page !== 'calling') {
+                later(4500, () => {
+                    if (ticket !== notification || root.hidden) return;
+                    state = nightMove(state, 'arrive');
+                    saveNight();
+                    draw();
+                }, { readingTime: true });
             }
             const label = 'Home';
             indicator.title = label;
             indicator.setAttribute('aria-label', label);
             app.scrollTop = 0;
             const thread = app.querySelector('.sms-thread');
-            if (thread && s.step === 'decision') {
+            if (thread && s.step === 'chat' && s.reply) {
+                if (animateReply) {
+                    const reply = thread.querySelector('.sms.mine + .sms');
+                    reply.hidden = true;
+                    later(850, () => {
+                        if (!thread.isConnected) return;
+                        reply.hidden = false;
+                        thread.scrollTop = thread.scrollHeight;
+                    });
+                }
+                later(animateReply ? 2000 : 1150, () => {
+                    if (ticket === notification && !root.hidden) act('typing');
+                }, { readingTime: true });
+            }
+            if (thread && ['warning', 'decision'].includes(s.step)) {
                 const latest = thread.querySelectorAll(s.round ? '.sms-stamp:nth-last-child(2), .sms:last-child' : '.sms.mine ~ *');
-                const banner = thread.querySelector('.signin-banner');
+                const banner = s.round && thread.querySelector('.signin-banner');
                 const scroll = () => { thread.scrollTop = thread.scrollHeight; };
                 if (animateReply) {
                     if (banner) banner.hidden = true;
@@ -357,7 +430,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
             (app.querySelector('.phone-tabs [aria-current="page"]') || app.querySelector('button:not([hidden])'))?.focus({ preventScroll: true });
         } else {
             screen.scrollTop = 0;
-            (screen.querySelector('button') || $('#handset')).focus({ preventScroll: true });
+            (screen.querySelector('button[aria-pressed="true"]') || screen.querySelector('button') || $('#handset')).focus({ preventScroll: true });
         }
     }
     function saveNight() {
@@ -366,9 +439,9 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
     let previousTab;
     function callIT() {
         previousTab = page;
-        const ticket = ++notification;
         page = 'calling';
         draw();
+        const ticket = ++notification;
         later(1800, () => {
             if (ticket !== notification) return;
             state = nightMove(state, 'directory');
@@ -404,10 +477,6 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
         if (action === 'stories' && !phoneUp) return showBadges();
         if (action === 'phone' && $('#handset').disabled) return;
         if (action === 'spring' && page === 'spring') return;
-        if (action === 'request' && state.step === 'contact') {
-            state = nightMove(state, 'dismiss');
-            saveNight();
-        }
         if (phoneTabs.includes(action)) {
             const previous = phoneTabs.indexOf(page);
             const delta = previous - phoneTabs.indexOf(action);
@@ -431,6 +500,15 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
             app.querySelector('output').textContent = digits;
             app.querySelector('[role="status"]').textContent = hint;
             return;
+        }
+        if (dinnerSteps.includes(state.step)) {
+            const next = nightMove(state, action);
+            if (next !== state) {
+                state = next;
+                page = 'messages';
+                saveNight();
+                return draw(Object.hasOwn(dinnerReplies, action));
+            }
         }
         if (['spring', 'messages', 'request'].includes(action)) {
             digits = '';
@@ -458,10 +536,10 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
                 saveNight();
                 return draw(true);
             }
-            phoneUp = false;
+            phoneUp = state.step === 'dinner';
             saveNight();
             draw();
-            liftOnArrival();
+            if (!phoneUp) liftOnArrival();
             return;
         }
         draw();
@@ -515,8 +593,8 @@ export function createAfterHours({ $, icon, setStage, showBadges, later }) {
         }, start() {
             state ??= newShift();
             setStage('night');
-            phoneUp = false; page = ''; hint = ''; digits = '';
-            saveNight(); draw(); liftOnArrival();
+            phoneUp = incidentSteps.includes(state.step) && state.step !== 'push'; page = ''; hint = ''; digits = '';
+            saveNight(); draw(); if (!phoneUp) liftOnArrival();
         }
     };
 }

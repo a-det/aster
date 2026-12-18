@@ -71,24 +71,32 @@ test('incoming phone events lift once and manual pickup cancels a pending lift',
  const demo=createAfterHours({$,icon,setStage,showBadges,later:(_,callback)=>queue.push(callback)});
  const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
  demo.start();tap('portal');tap('signin');`);
- for(const actions of [[],['approve','badge0','print','badge1'],['deny']]){
+ for(const actions of [[],['approve','day23','event0']]){
   for(const a of actions)run(`tap('${a}')`);
   assert.equal(run("$('#phone-layer').hidden"),true);
   assert.equal(run('queue.length'),1);
-  assert.doesNotMatch(run("$('#night-screen').innerHTML"),/check (your )?phone/i);
-  if(run('demo.time()')==='21:49'){
-   run("tap('phone');tap('spring');queue.shift()()");
-   assert.equal(run("$('#sms-alert').hidden"),true);
-   run("queue.shift()();tap('deny');tap('approve');tap('spring')");
-   assert.equal(run("$('#sms-alert').hidden"),false);
-   assert.match(run("$('#sms-alert').innerHTML"),/Michael from IT/);
-   assert.match(run("$('#phone-app').innerHTML"),/Approve sign-in/);
-   run("tap('read')");
-   assert.match(run("$('#phone-app').innerHTML"),/Michael from IT/);
-  }else run('queue.shift()()');
+  run("tap('phone');queue.shift()()");
   assert.equal(run("$('#phone-layer').hidden"),false);
-  assert.equal(run('queue.length'),0);
  }
+ run("tap('deny');queue.shift()()");
+ assert.equal(run("$('#phone-layer').hidden"),false);
+ assert.match(run("$('#sms-alert').innerHTML"),/Sarah Mitchell/);
+ run("tap('read')");
+ assert.equal(run('queue.length'),0);
+ run("tap('leaving');queue.shift()()");
+ const chat=()=>run("$('#phone-app').innerHTML");
+ assert.match(chat(),/restaurant.*twenty minutes/s);
+ assert.doesNotMatch(chat(),/sms-reply|Draft|Sarah is typing/);
+ run('queue.shift()()');
+ assert.match(chat(),/You said that twenty minutes ago!.*Sarah is typing/s);
+ assert.equal(run("$('#sms-alert').hidden"),true);
+ run('queue.shift()()');
+ assert.equal(run("$('#sms-alert').hidden"),false);
+ assert.match(chat(),/Sarah is typing/);
+ assert.equal(chat().match(/sms mine/g).length,1);
+ assert.match(run("$('#sms-alert').innerHTML"),/Michael from IT/);
+ run("tap('read')");
+ assert.match(chat(),/Michael from IT/);
 });
 test('the offline chapter embeds every app icon and uses the simulated number match',()=>{
  const html=readFileSync('dist/index.html','utf8');
@@ -97,7 +105,7 @@ test('the offline chapter embeds every app icon and uses the simulated number ma
  }
  const run=session();
  run("let showPhone; const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>showPhone=fn});sim.start()");
- assert.match(run("$('#night-screen').innerHTML"),/Microsoft Teams.*Everyone else has gone home. I’m still here if you need anything.*so late, Alex.*ID badges.*Open company portal/s);
+ assert.match(run("$('#night-screen').innerHTML"),/Microsoft Teams.*Everyone else has gone home. I’m still here if you need anything.*so late, Alex.*HR calendar.*Open company portal/s);
  run("const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');showPhone()");
  assert.match(run("$('#night-screen').innerHTML"),/match-code">42/);
  assert.match(run("$('#phone-app').innerHTML"),/Microsoft Authenticator/);
@@ -107,41 +115,54 @@ test('the offline chapter embeds every app icon and uses the simulated number ma
  assert.match(run("$('#night-end').innerHTML"),/21:43.*Account locked.*IT alerted.*42/);
  assert.equal(run("$('#phone-layer').hidden"),true);
 });
-test('all three HR Portal requests show number selection, only Alex’s own request has a PC number',()=>{
+test('raising and using the phone keeps the laptop login panel mounted',()=>{
+ const run=session();
+ run(`let lift, writes=0;
+ const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
+ const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
+ sim.start();tap('portal');tap('signin');
+ const laptop=$('#night-screen');
+ let html=laptop.innerHTML;
+ Object.defineProperty(laptop,'innerHTML',{get:()=>html,set:value=>{writes++;html=value}});
+ lift();tap('mismatch');tap('spring');tap('request');`);
+ assert.equal(run('writes'),0);
+ assert.match(run('html'),/match-code">42/);
+ run("tap('approve')");
+ assert.equal(run('writes'),1);
+ assert.match(run('html'),/HR calendar/);
+});
+test('all three sign-in requests show number selection, only Alex’s own request has a PC number',()=>{
  const run=session();
  run("let show; const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>show=fn});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin')");
- for(const [index,actions] of [[],['approve','badge0','print','badge1'],['deny']].entries()){
+ for(const [index,actions] of [[],['approve','day23','event0'],['deny']].entries()){
   for(const a of actions)run(`press('${a}')`);
-  run('show()');
+  run(index===2 ? "show();press('read');press('leaving');show();show();press('read');press('ask');show();press('request')" : 'show()');
   assert.equal(run("$('#night-screen').innerHTML.includes('match-code')"),index===0);
   const phone=run("$('#phone-app').innerHTML");
-  assert.match(phone,/AM<.*Alex Morgan.*HR Portal/s);
+  assert.match(phone,/AM<.*Alex Morgan.*(?:HR Portal|Outlook)/s);
   assert.equal(phone.match(/>\d\d<\/button>/g).length,3);
   assert.match(phone,/No, it’s not me/);
   assert.doesNotMatch(phone,/Let it expire|data-ah=.ignore/);
   assert.doesNotMatch(phone,/>Approve<\/button>/);
  }
- run("show();press('read');press('recent');press('contacts')");
+ run("press('spring');press('recent');press('contacts')");
  assert.match(run("$('#phone-app').innerHTML"),/Contacts.*Work.*IT Service Desk/s);
 });
-test('Michael SMS keeps replies separate from Contacts and Authenticator opens without replying',()=>{
- for(const choice of ['ask','channel',null]){
+test('Michael gives the number before the Outlook sign-in appears',()=>{
+ for(const choice of ['ask','channel']){
   const run=session();
-  run("let show; const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>show=fn});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');show();press('approve');press('badge0');press('print');press('badge1');show();press('deny');show();show();press('read')");
+  run("let show; const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>show=fn});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');show();press('approve');press('day23');press('event0');show();press('deny');show();press('read');press('leaving');show();show();press('read')");
   assert.doesNotMatch(run("$('#phone-app').innerHTML"),/End conversation|Who can confirm|data-ah="request"/);
-  if(choice){
-   run(`press('${choice}')`);
-   const chat=run("$('#phone-app').innerHTML");
-   assert.match(chat,/selecting 67/);
-   assert.doesNotMatch(chat,/ah-thought|I’m already in HR Portal/);
-   assert.equal(chat.includes('main line'),choice==='channel');
-  }
-  run("press('spring');press('recent');press('contacts');press('spring');press('messages')");
-  assert.equal(run("$('#phone-app').innerHTML.includes('sms mine')"),!!choice);
-  if(!choice)run("press('spring');press('request');press('spring');press('messages')");
-  assert.doesNotMatch(run("$('#phone-app').innerHTML"),/data-ah="request"|‹ Authenticator/);
-  assert.doesNotMatch(run("$('#phone-app').innerHTML"),/New sign-in request/);
   run("press('spring');press('request')");
+  assert.match(run("$('#phone-app').innerHTML"),/No pending requests/);
+  run(`press('spring');press('messages');press('${choice}')`);
+  const chat=run("$('#phone-app').innerHTML");
+  assert.match(chat,/Outlook.*Choose 67/);
+  assert.doesNotMatch(chat,/New sign-in request/);
+  assert.equal(chat.includes('main line'),choice==='channel');
+  run("show()");
+  assert.match(run("$('#phone-app').innerHTML"),/Outlook · New sign-in request/);
+  run("press('request')");
   assert.match(run("$('#phone-app').innerHTML"),/data-ah="approve"[^>]*>67<\/button>/);
   assert.doesNotMatch(run("$('#phone-app').innerHTML"),/Let it expire|data-ah=.ignore/);
   if(choice==='ask'){
@@ -170,11 +191,11 @@ test('the iPhone home indicator keeps the phone raised on repeat taps',()=>{
 });
 test('the follow-up texts and simulated requests agree and the third miss closes the phone',()=>{
  const run=session();
- run("let show; const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>show=fn});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');show();press('approve');press('badge0');press('print');press('badge1');show();press('deny');show();show();press('read');press('channel')");
+ run("let show; const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>show=fn});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');show();press('approve');press('day23');press('event0');show();press('deny');show();press('read');press('leaving');show();show();press('read');press('channel');show()");
  for(const n of [67,24,58]){
   assert.equal(run("$('#phone-layer').hidden"),false);
   assert.match(run("$('#phone-app').innerHTML"),new RegExp(n+'[^<]*</div></div>$'));
-  assert.equal(run("$('#phone-app').innerHTML.includes('New sign-in request')"),n!==67);
+  assert.equal(run("$('#phone-app').innerHTML.includes('New sign-in request')"),true);
   run("press('spring');press('request')");
   assert.match(run("$('#phone-app').innerHTML"),new RegExp('data-ah="approve"[^>]*>'+n+'</button>'));
   run("press('miss')");
@@ -183,7 +204,7 @@ test('the follow-up texts and simulated requests agree and the third miss closes
  assert.match(run("$('#night-end').innerHTML"),/Account locked.*IT alerted/);
 });
 
-test('the portal resumes a badge preview and queues only the first print',()=>{
+test('legacy work resumes on Friday and orientation always shows the same details',()=>{
  const run=session();
  run(`let stored={step:'work',printed:null,preview:2};
  localStorage.getItem=()=>JSON.stringify(stored);
@@ -191,12 +212,10 @@ test('the portal resumes a badge preview and queues only the first print',()=>{
  sim.start();
  const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});`);
  const screen=()=>run("$('#night-screen').innerHTML");
- assert.match(screen(),/hr-card.*Olivia Bennett.*Send to print/s);
- assert.doesNotMatch(screen(),/download|pdf|match-code/i);
- run("tap('print')");
- assert.match(screen(),/Olivia Bennett’s badge was sent to the print queue/);
- run("tap('badge1')");
- assert.match(screen(),/hr-card.*James Carter.*data-ah="print" disabled/s);
+ assert.match(screen(),/Friday, 20 November/);
+ run("tap('day23');tap('event1');tap('day23');tap('event0')");
+ assert.match(screen(),/Monday, 23 November.*New employee orientation.*08:45/s);
+ assert.doesNotMatch(screen(),/match-code/);
  assert.equal(run('sim.time()'),'21:47');
 });
 test('After Hours resumes current saves and ignores removed report stages',()=>{
@@ -209,7 +228,7 @@ test('After Hours resumes current saves and ignores removed report stages',()=>{
  }
  run("stored={step:'again',parts:[0,1],requests:['deny']};const sim=loadShift();sim.start()");
  assert.equal(run('sim.time()'),'21:49');
- assert.match(run("$('#night-screen').innerHTML"),/hr-card.*James Carter/s);
+ assert.match(run("$('#night-screen').innerHTML"),/New employee orientation.*08:45/s);
  run("const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});tap('phone');connect();tap('read');tap('spring');tap('recent')");
  assert.match(run("$('#phone-app').innerHTML"),/Calls.*Contacts.*Keypad/s);
  run("tap('keypad')");
@@ -219,14 +238,14 @@ test('After Hours resumes current saves and ignores removed report stages',()=>{
 });
 
 test('IT can be called from Phone or Contacts throughout the incident, including SMS retries',()=>{
- for(const step of ['push','again','contact','decision']){
+ for(const step of ['push','chat','again','contact','warning','decision']){
   for(const tab of ['recent','contacts','keypad']){
    const run=session();
    run(`let next;
     localStorage.getItem=()=>JSON.stringify({step:'${step}',printed:0,preview:1,round:${step==='decision'?2:0}});
     const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>next=fn});
     const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
-    sim.start();next();if('${step}'==='again'){next();tap('read')}tap('spring')`);
+    sim.start();if('${step}'==='push')next();if('${step}'==='again'){next();tap('read')}tap('spring')`);
    assert.match(run("$('#phone-app').innerHTML"),/data-ah="contacts"/);
    run(`tap('${tab}')`);
    if(tab==='keypad') run("tap('digit1');tap('digit0');tap('digit1');tap('dial')");
