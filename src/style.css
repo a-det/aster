@@ -366,7 +366,8 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .tm-rail div{display:grid;justify-items:center;gap:3px;padding:12px 0;font-size:11px;color:#ccc}
 .tm-rail div:nth-child(2){color:#acacff;border-left:3px solid}
 .tm-list{padding:16px 8px;background:#242424;font-size:.9em}
-.tm-list b{font-size:1.55em;padding-left:9px}
+.tm-list b{font-size:1.55em}
+.tm-list b,.tm-list .tm-recent{padding-left:9px}
 .tm-list div{padding:10px 6px;border-radius:6px}
 .tm-list .current{background:#414141}
 .tm-avatar,.contact-row i,.sms-person i{border-radius:50%;background:#d6c9f1;color:#453271;display:grid;place-items:center;flex:none;width:32px;height:32px;font:600 13px Arial}
@@ -387,7 +388,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .tm-in,.tm-out{border-radius:9px;width:fit-content;max-width:91%;padding:10px 14px;background:#333}
 .tm-out{margin:2vh 0 2vh auto;background:#36365b}
 .tm-options{text-align:right;margin-top:18px}
-#night .tm-options button{font-size:.9em;margin:4px;padding:.7em 1em}
+#night .tm-options button{display:inline-flex;align-items:center;justify-content:center;line-height:1.25;font-size:.9em;margin:4px 0;padding:.7em 1em}
 #night .tm-options .ah-primary{background:#6264b9;color:white}
 .match-code{color:#242424;font:600 2.6em/1.1 "Segoe UI",Arial,sans-serif}
 #night[data-match=true] article{margin-left:7%;width:48%}

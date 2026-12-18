@@ -237,12 +237,12 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         const avatar = name => `<i class="tm-avatar">${name.split(' ').map(w => w[0]).join('')}</i>`;
         return `<div class="tm-top">${icon('chat')}<strong>Microsoft Teams</strong><span>${fluent('search')} Search</span><i class="photo"></i></div>
   <div class="tm-body"><div class="tm-rail" aria-hidden="true">${['Activity', 'Chat', 'Calendar', 'Calls', 'People'].map((v, i) => `<div>${fluent(['alert', 'chat', 'calendar', 'call', 'people'][i])}${v}</div>`).join('')}</div>
-  <div class="tm-list"><b>Chat</b><div>⌄　Recent</div>${names.map(name => `<div class="${name === person ? 'current' : ''}">${avatar(name)}${name}</div>`).join('')}</div>
+  <div class="tm-list"><b>Chat</b><div class="tm-recent">Recent</div>${names.map(name => `<div class="${name === person ? 'current' : ''}">${avatar(name)}${name}</div>`).join('')}</div>
   <div class="tm-thread"><div class="tm-head">${avatar(person)}<strong>${person}</strong><span>Chat</span>${fluent('video')}${fluent('call')}</div>
   <div class="tm-history"><div class="tm-date">Friday, 20 November</div>
   <div class="tm-out">Everyone else has gone home. I’m still here if you need anything.</div>
   <div class="tm-label">${person}　 ${time()}</div><div class="tm-in">${msg}</div>
-  <div class="tm-options">${primary('portal', 'Open company portal　↗')}</div></div></div></div>`;
+  <div class="tm-options">${primary('portal', 'Open company portal')}</div></div></div></div>`;
     }
     function monitor() {
         const s = state;
