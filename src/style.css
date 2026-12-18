@@ -261,10 +261,11 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
    Anchor the top and allow extra height for perspective shortening. */
 #night-monitor{position:absolute;inset:6.7% 23.5% 38.85% 22.7%;
  transform-origin:top center;transform:perspective(100vh) rotateX(-1.25deg);
- display:grid;grid-template-rows:minmax(0,1fr) 3.4vh;font-size:clamp(13px,1vw,18px);background:#101529;
- filter:blur(.48px) contrast(.99) saturate(.96)}
-/* Keep the LCD texture fixed to the glass while the laptop content scrolls. */
-#night-monitor::after{content:"";position:absolute;inset:0;pointer-events:none;
+ display:grid;grid-template-rows:minmax(0,1fr) 3.4vh;font-size:clamp(13px,1vw,18px);background:#101529}
+/* Keep the LCD texture fixed to each display while its content scrolls. */
+#night-monitor,#phone{filter:blur(.48px) contrast(.99) saturate(.96)}
+#phone::after{z-index:4}
+#night-monitor::after,#phone::after{content:"";position:absolute;inset:0;pointer-events:none;
  background:repeating-linear-gradient(0deg,#16263a05 0 1px,transparent 1px 3px),
             repeating-linear-gradient(90deg,#ffffff06 0 1px,transparent 1px 3px)}
 #night-screen{min-height:0;overflow:auto;scrollbar-width:thin;background:#f3f4f6;color:#242424;border-radius:3px 3px 0 0;display:flex;flex-direction:column;position:relative}
