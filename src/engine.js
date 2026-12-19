@@ -1,5 +1,5 @@
 // Milliseconds of active work in the notes. Explorer and the proposal have no deadline.
-export const leakTiming={join:7000,dock:10000,heading:17000,finance:21000,typing:46000,limit:51000};
+export const leakTiming={start:5000,join:10000,flight:15250,dock:16300,heading:20000,finance:25000,typing:50000,limit:55000};
 export const holdDuration=2500;
 
 export function newMorning(){
@@ -21,28 +21,21 @@ export function openFile(state,name){
 export function advanceNotes(state,ms){
  if(state.elapsed===null||state.priya!=='edit')return;
  state.elapsed=Math.min(leakTiming.limit,state.elapsed+ms);
- // Once Finance has replied and access is safe, skip the rest of Priya's idle time.
+ // Once Finance has replied and access is safe, skip the rest of the supervisor's idle time.
  if(state.elena==='none'&&state.elapsed>=leakTiming.finance+5000)
   state.elapsed=Math.max(state.elapsed,leakTiming.typing);
  if(state.elapsed===leakTiming.limit)return state.elena==='none'?'won':'opening';
 }
 
-const strategy='Our initial position should be to maintain the current offer and negotiate delivery terms first.';
-const heading='Discount authorisation';
-const discount='Maximum authorised discount: 12%';
+const strategy='We should try to keep the original price.';
+const heading='Maximum discount';
+const discount='Maximum approved discount: 12%';
 function typeWords(text,start,end,elapsed){
  return text.slice(0,Math.max(0,Math.floor(text.length*(elapsed-start)/(end-start))));
 }
 export function noteText(elapsed){
- // A short hesitation and correction while Priya types the second sentence.
- const first=strategy.indexOf('maintain');
- const second=strategy.indexOf('negotiate');
- let sentence;
- if(elapsed<5700)sentence=typeWords(strategy.slice(0,first),2000,5700,elapsed);
- else if(elapsed<6600)sentence=strategy.slice(0,first)+(elapsed<6100?'mait':elapsed<6350?'mai':'ma');
- else if(elapsed<10000)sentence=strategy.slice(0,first+2)+typeWords(strategy.slice(first+2,second),6600,10000,elapsed);
- else sentence=strategy.slice(0,second)+typeWords(strategy.slice(second),10400,14000,elapsed);
- return [sentence,typeWords(heading,leakTiming.heading,19300,elapsed),
+ return [typeWords(strategy,leakTiming.start,15000,elapsed),
+  typeWords(heading,leakTiming.heading,23000,elapsed),
   typeWords(discount,leakTiming.typing,leakTiming.limit,elapsed)];
 }
 export function deskTime(fraction){

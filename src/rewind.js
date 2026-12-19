@@ -24,9 +24,20 @@ const shapes={
  rewind:'M2 12l9-7v14ZM12 12l9-7v14Z'
 };
 const glyph=name=>`<svg class="rw-glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="${shapes[name]}"/></svg>`;
-const face=name=>`<span aria-hidden="true" class="rw-face rw-${name}">${name==='sarah'?'SM':name[0].toUpperCase()}</span>`;
+// Keep the original keys for saved games and permission controls.
+const contacts={
+ sarah:{title:'Sarah Mitchell',org:'Aster &amp; Co.',initials:'SM'},
+ priya:{title:'Supervisor',org:'Aster &amp; Co.',initials:'S'},
+ elena:{title:'External Client',org:'Northstar',initials:'EC'}
+};
+const face=name=>`<span aria-hidden="true" class="rw-face rw-${name}">${contacts[name].initials}</span>`;
+const contactName=name=>`<strong class="rw-name-${name}">${contacts[name].title}</strong>`;
+const contactLine=name=>`${contactName(name)} · ${contacts[name].org}`;
 const control=(id,label,cls='')=>`<button data-rw="${id}" class="${cls}">${label}</button>`;
 const docIcon='<span class="rw-fileicon"><b>W</b></span>';
+const joinMessage='Joined this document';
+const teamsDuration=12000;
+const greetingDelay=650;
 const greeting="Morning Sarah! I'm finishing up our negotiation notes.";
 const finance="Finance just got back to me. I'll add the approved limit to our notes.";
 const blocked="I can’t edit our notes anymore. Can you give me editing access again?";
@@ -36,14 +47,14 @@ function briefing(icon){
  return `<div class="rw-narrative">
   <p>Aster &amp; Co. is negotiating a contract <br>with Northstar.</p>
   <p>Both companies have been exchanging <br>commercial documents.</p>
-  <p>Yesterday, you shared a folder with <br>Elena Rossi from Northstar.</p>
+  <p>Yesterday, you shared a folder <br>with an ${contactName('elena')} from Northstar.</p>
   <p>At the time, it contained only <br>the commercial proposal.</p>
-  <p>This morning, your colleague Priya <br>added a new document.</p>
+  <p>This morning, your ${contactName('priya')} <br>added a new document.</p>
  </div>
  <div class="rw-exchange">${partners}${[1,2,3].map(()=>icon('document')).join('')}</div>
  <div class="rw-share-art">
   <div class="rw-folder"><i>${glyph('people')}</i><b>Northstar</b></div>
-  <div class="rw-recipient"><div class="rw-thread"></div>${face('elena')}<b>Elena Rossi</b></div>
+  <div class="rw-recipient"><div class="rw-thread"></div>${face('elena')}<b>${contactName('elena')}<small>Northstar</small></b></div>
   <div class="rw-contents"><div>${docIcon}${proposalName}</div><div>${docIcon}${notesName}</div></div>
  </div>
  <div class="rw-title"><h1>The Information Leak</h1><p>Sarah Mitchell <span>·</span> Commercial Lead <span>·</span> Aster &amp; Co.</p>
@@ -51,8 +62,9 @@ function briefing(icon){
 }
 
 function toast(icon,text,word=false){
- return `<aside class="rw-notice" role="status"><header>${icon(word?'document':'chat')} Microsoft ${word?'Word':'Teams'}<span>···</span>${control('dismiss','×')}</header>
- <div>${face(word?'elena':'priya')}<div><strong>${word?'Elena Rossi':'Priya Shah'}</strong><p>${text}</p></div></div></aside>`;
+ const sender=word?'elena':'priya';
+ return `<aside class="rw-notice${word?' rw-join':''}" role="status"><header>${icon(word?'document':'chat')} Microsoft ${word?'Word':'Teams'}<span>···</span>${control('dismiss','×')}</header>
+ <div>${face(sender)}<div>${contactLine(sender)}<p>${text}</p></div></div></aside>`;
 }
 const systemButtons='<span class="rw-controls">─　　 □　　 ×</span>';
 function explorer(icon){
@@ -81,22 +93,22 @@ function opening(icon){
  <section>
  <div class="rw-stamp">10:07 AM　 /　 Inbox</div>
  <h2>Re: Commercial proposal</h2>
- <div class="rw-sender"><span class="rw-face" aria-hidden="true">ER</span><div><strong>Elena Rossi</strong><br>Procurement · Northstar</div></div>
+ <div class="rw-sender">${face('elena')}<div>${contactName('elena')}<br>Northstar</div></div>
  <p>Hi Sarah,</p>
  <p>I noticed your team has approved a maximum discount of 12%.</p>
  <p>If you can apply that discount, we're ready to sign today.</p>
- <p>Best,<br>Elena</p>
+ <p>Best,<br>Northstar</p>
  </section></article>
- <aside class="rw-notifications" role="status" hidden>${icon('chat')}<div><strong>Priya Shah · Teams</strong>
- <p>Sarah, how does she know about that? That was strictly confidential.</p></div></aside>
+ <aside class="rw-notifications" role="status" hidden>${icon('chat')}<div>${contactLine('priya')}
+ <p>Sarah, how did Northstar find out? That was strictly confidential.</p></div></aside>
  <div class="rw-prompt" hidden>${control('hold','<span>'+glyph('rewind')+'</span>Hold to rewind','rw-hold')}</div>
  </div>`;
 }
 
 function outlook(icon){
  const mail=[
- ['Elena Rossi','Re: Commercial proposal','We’ve reviewed your proposal…','10:07 AM'],
- ['Priya Shah','Re: November forecast','Thanks, I’ll have a look after the call.','9:28 AM'],
+ ['elena','Re: Commercial proposal','We’ve reviewed your proposal…','10:07 AM'],
+ ['priya','Re: November forecast','Thanks, I’ll have a look after the call.','9:28 AM'],
  ['Aster & Co.','Weekly news','Welcome to the latest edition of…','9:12 AM'],
  ['Ben Watson','Team lunch','Shall we book the same place?','8:33 AM'],
  ['Commercial Team','Quarterly review','The meeting room has changed.','Yesterday'],
@@ -111,27 +123,26 @@ function outlook(icon){
  <section><strong>⌄　Favorites</strong><b>${glyph('mail')} Inbox</b>${glyph('file')} Drafts<br>${glyph('send')} Sent Items<br>${glyph('trash')} Deleted Items<hr>
  <strong>⌄　Sarah Mitchell</strong>${glyph('mail')} Inbox<br>▣　 Archive<br>${glyph('flag')} Flagged<br>⏱　 Snoozed</section>
  <div class="rw-mail-list"><strong>Inbox　　 <small>☰　 ⇅</small></strong><div>⌄　 Today</div>
- ${mail.map(([name,subject,line,time],i)=>`<section class="${i===0?'rw-new':''}">${i===0?face('elena'):'<span class="rw-face">'+name[0]+'</span>'}<div><b>${name}</b><time>${time}</time><div>${subject}</div><small>${line}</small></div></section>`).join('')}</div>
+ ${mail.map(([name,subject,line,time],i)=>`<section class="${i===0?'rw-new':''}">${contacts[name]?face(name):'<span class="rw-face">'+name[0]+'</span>'}<div>${contacts[name]?contactName(name):`<b>${name}</b>`}<time>${time}</time><div>${subject}</div><small>${line}</small></div></section>`).join('')}</div>
  <div class="rw-reader">
  <div class="rw-new"><h2>Re: Commercial proposal</h2>
- <article><header>${face('elena')}<div><strong>Elena Rossi &lt;elena.rossi@northstar.example&gt;</strong><div>To:　Sarah Mitchell</div></div><span>↶　 ↶　 ➜　 ···<br>10:07 AM</span></header>
+ <article><header>${face('elena')}<div>${contactLine('elena')}<div>To:　Sarah Mitchell</div></div><span>↶　 ↶　 ➜　 ···<br>10:07 AM</span></header>
  <div class="rw-pdf">Signed Agreement.pdf　⌄</div>
  <p>Hi Sarah,</p>
  <p>We've reviewed your proposal and we're happy to proceed at the agreed price.</p><p>You'll find the signed agreement attached.</p>
- <p>Best,<br>Elena</p><div class="rw-signature">✧　NORTHSTAR <small>Elena Rossi　 /　 Procurement</small></div></article></div></div>
+ <p>Best,</p><div class="rw-signature">✧　NORTHSTAR <small>${contactName('elena')}</small></div></article></div></div>
  </div></article>`;
 }
 
 function wordWindow(icon,notes){
- const rows=notes?[['Proposed contract value','€184,000'],['Delivery period','6 weeks'],['Payment terms','30 days']]:
- [['Implementation & configuration','€128,000'],['Training & onboarding','€36,000'],['Support & maintenance','€20,000'],['Total contract value','€184,000']];
+ const rows=[['Implementation & configuration','€128,000'],['Training & onboarding','€36,000'],['Support & maintenance','€20,000'],['Total contract value','€184,000']];
  return `<article class="rw-word rw-window">
  <header>${icon('document')} AutoSave <i></i> ${glyph('save')} ↶　↷　 ${notes?notesName:proposalName}　 ·　Saved ${glyph('cloud')}
  <div>${glyph('search')} Search</div>${face('sarah')}
  <div class="rw-caption"><button data-rw="files" aria-label="Minimize">─</button><button data-rw="resize" aria-label="Restore or maximize">□</button><button data-rw="files" aria-label="Close document">×</button></div></header>
  <div class="rw-tabs">File <b>Home</b> Insert Draw Design Layout References Mailings Review View Help
  <div class="rw-presence"></div>${control('comments',glyph('comment')+' Comments')}<span>${glyph(notes?'edit':'view')} ${notes?'Editing':'Viewing'} ﹀</span>
- ${notes?control('share',glyph('share')+' Share ﹀','rw-blue') :''}</div>
+ ${notes?control('people',glyph('share')+' Share','rw-blue') :''}</div>
  <div class="rw-ribbon">
  <div>${glyph('paste')} Paste ﹀</div><div>✂　${glyph('copy')}　 ♧</div>
  <div><span>Aptos　　　　　　　　　 ﹀</span> <span>12　﹀</span> A⁺ A⁻</div>
@@ -141,15 +152,18 @@ function wordWindow(icon,notes){
  </div>
  <div class="rw-canvas">
  <div class="rw-paper">
- <div class="rw-letterhead"><b><i class="star"></i> Aster &amp; Co.</b><span>${notes?'Confidential · Internal use only':'Prepared for Northstar'}</span></div>
- <h1>${notes?'Internal Negotiation Notes':'Commercial Proposal'}</h1>
- <div class="rw-subtitle">Northstar — Commercial Agreement</div>
- <table><thead><tr><th>${notes?'Contract details':'Services'}</th><th>${notes?'Terms':'Price'}</th></tr></thead><tbody>
- ${rows.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</tbody></table>
- ${notes?`<h2>Negotiation strategy</h2>
- <p>Northstar is expected to request a reduction in the proposed price.</p>
+ <div class="rw-letterhead"><b><i class="star"></i> Aster &amp; Co.</b>
+ ${notes?'<strong class="rw-internal">INTERNAL ONLY</strong>':'<span>Prepared for Northstar</span>'}</div>
+ ${notes?`<h1>Negotiation Notes</h1>
+ <div class="rw-subtitle">Client: Northstar</div>
+ <h2>Negotiation strategy</h2>
+ <p>The client is expected to ask for a discount.</p>
  <p id="rw-sentence"></p><h2 id="rw-heading"></h2><p id="rw-limit"></p>`:
- `<h2>Delivery schedule</h2>
+ `<h1>Commercial Proposal</h1>
+ <div class="rw-subtitle">Northstar — Commercial Agreement</div>
+ <table><thead><tr><th>Services</th><th>Price</th></tr></thead><tbody>
+ ${rows.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</tbody></table>
+ <h2>Delivery schedule</h2>
  <p>Implementation begins on 23 November 2026. We will deliver the completed system by 4 January 2027, six weeks after the start date.</p>
  <h2>Payment terms</h2><p>Payment is due within 30 days of the invoice date. This offer is valid until 30 November 2026.</p>`}
  </div></div>
@@ -160,28 +174,23 @@ function wordWindow(icon,notes){
 const roleLabels={view:'Can view',edit:'Can edit',none:'Access removed'};
 function accessPanel(state,menu){
  const close=control('close','×','rw-close');
- if(menu==='share')return `<div class="rw-pop rw-menu">${control('invite',glyph('share')+' Share…')}${control('copy',glyph('link')+' Copy Link')}${control('people',glyph('people')+' Manage Access')}</div>`;
  if(menu==='comments')return `<div class="rw-pop"><h3>Comments ${close}</h3>No comments yet.</div>`;
- if(menu==='copy')return `<div class="rw-pop"><h3>Link copied ${close}</h3>Only people who already have access can use this link.</div>`;
- const person=(name,title,org)=>{
+ const person=name=>{
   const role=state[name];
   const options=menu===name?`<div class="rw-options">${['edit','view','none'].map(r=>control(name+'-'+r,
    glyph({edit:'edit',view:'view',none:'trash'}[r])+(r==='none'?'Remove access':roleLabels[r])+(r===role?'　✓':''))).join('')}</div>`:'';
-  return `<div class="rw-person">${face(name)}<div><strong>${title}</strong><small>${org}</small>
+  return `<div class="rw-person">${face(name)}<div>${contactName(name)}<small>${contacts[name].org}</small>
    ${name==='elena'&&role!=='none'?'<small>Access through Northstar folder</small>':''}</div>
    ${role?control(name,roleLabels[role]+' ﹀'):'Owner'}${options}</div>`;
  };
- if(menu==='invite')return `<div class="rw-pop"><h3>Share “${notesName}” ${close}</h3><p>People with access</p>
-  ${face('sarah')}${state.priya!=='none'?face('priya'):''}${state.elena!=='none'?face('elena'):''}
-  ${control('people','Manage access')}${control('copy',glyph('link')+' Copy Link','rw-blue')}</div>`;
  const tab=['groups','links'].includes(menu)?menu:'people';
  const tabs=['people','groups','links'].map(t=>control(t,t[0].toUpperCase()+t.slice(1),tab===t?'rw-tab':'')).join('');
  return `<section class="rw-pop rw-panel" role="dialog" aria-label="Manage Access">
  <h3>Manage Access ${close}</h3><div>${docIcon}${notesName}</div>
  <div class="rw-sections">${tabs}</div>
- ${tab==='people'?person('sarah','Sarah Mitchell','Aster &amp; Co.')+person('priya','Priya Shah','Aster &amp; Co.')+person('elena','Elena Rossi','Northstar · External'):
+ ${tab==='people'?person('sarah')+person('priya')+person('elena'):
  tab==='groups'?'<p>No groups have access to this document.</p>':
- `<p>${glyph('link')} No links created for this document.</p>${state.elena!=='none'?'<p>Elena Rossi has access through the Northstar folder.</p>'+control('elena','Manage Elena’s access','rw-blue'):''}`}
+ `<p>${glyph('link')} No links created for this document.</p>${state.elena!=='none'?`<p>${contactName('elena')} has access through the Northstar folder.</p>`+control('elena','Manage client access','rw-blue'):''}`}
  </section>`;
 }
 
@@ -284,7 +293,7 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
   if(name==='notes'){
    cursor=document.createElement('span');
    cursor.className='rw-caret';
-   cursor.innerHTML='<span>Priya Shah</span>';
+   cursor.innerHTML=`<span>${contacts.priya.title}</span>`;
    lines=['#rw-sentence','#rw-heading','#rw-limit'].map($);
    lastText=[];
    paintNotes();
@@ -303,33 +312,33 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
    }
   }
   if(cursor.parentElement!==lines[line])lines[line].append(cursor);
-  const inactive=state.priya!=='edit'||elapsed>=leakTiming.limit;
+  const inactive=elapsed<leakTiming.start||state.priya!=='edit'||elapsed>=leakTiming.limit;
   if(cursor.hidden!==inactive)cursor.hidden=inactive;
   const presence=$('.rw-presence');
   const joined=state.elena!=='none'&&elapsed>=leakTiming.join;
   const id=[state.priya,state.elena,joined].join('-');
   if(presence.dataset.members!==id){
    presence.dataset.members=id;
-   const collaborator=(name,full,org)=>control('people',face(name)+
-    `<span>${full}<small>${org}</small><small>${state[name]==='edit'?'Editing':'Viewing'} this document</small></span>`,'rw-member');
-   presence.innerHTML=(state.priya!=='none'?collaborator('priya','Priya Shah','Aster &amp; Co.'):'')+
-    (joined?collaborator('elena','Elena Rossi','Northstar · External'):'');
+   const collaborator=name=>control('people',face(name)+
+    `<span>${contactName(name)}<small>${contacts[name].org}</small><small>${state[name]==='edit'?'Editing':'Viewing'} this document</small></span>`,'rw-member');
+   presence.innerHTML=(state.priya!=='none'?collaborator('priya'):'')+
+    (joined?collaborator('elena'):'');
   }
-  if(joined)presence.lastElementChild.style.visibility=elapsed<leakTiming.dock?'hidden':'';
+  if(joined)presence.lastElementChild.style.visibility=dismissed!==joinMessage&&elapsed<leakTiming.dock?'hidden':'';
  }
  function notifications(){
   const elapsed=state.elapsed;
-  const join=elapsed>=leakTiming.join&&elapsed<leakTiming.dock&&state.elena!=='none';
-  const text=state.priya!=='edit'?blocked:join?'Joined this document':
-    elapsed>=leakTiming.finance&&elapsed<leakTiming.finance+9000?finance:
-    elapsed===null&&age>=650&&age<9500?greeting:'';
+  const join=state.priya==='edit'&&elapsed>=leakTiming.join&&elapsed<leakTiming.dock&&state.elena!=='none';
+  const text=state.priya!=='edit'?blocked:join?joinMessage:
+    elapsed>=leakTiming.finance&&elapsed<leakTiming.finance+teamsDuration?finance:
+    elapsed===null&&age>=greetingDelay&&age<greetingDelay+teamsDuration?greeting:'';
   const area=$('.rw-notifications');
   if(text!==notice||(join&&state.window!=='notes'&&area.querySelector('.rw-flight'))){
    notice=text;
    area.innerHTML=text&&text!==dismissed?toast(icon,text,join):'';
   }
   if(join&&state.window==='notes'&&!reduceMotion&&area.querySelector('.rw-elena')){
-   const t=Math.max(0,(elapsed-leakTiming.dock+1050)/1050);
+   const t=Math.max(0,(elapsed-leakTiming.flight)/(leakTiming.dock-leakTiming.flight));
    if(t>0){
     const box=area.firstElementChild;
     const source=box.querySelector('.rw-face'),target=$('.rw-presence .rw-elena');
@@ -357,7 +366,7 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
   if(state.window==='files')return;
   if(action==='resize')return $('.rw-word').classList.toggle('rw-restored');
   if(action==='close'||action===menu)return showMenu('');
-  if(action==='comments'||state.window==='notes'&&['share','invite','copy','people','groups','links','priya','elena'].includes(action))
+  if(action==='comments'||state.window==='notes'&&['people','groups','links','priya','elena'].includes(action))
    return showMenu(action);
   const [name,role]=action.split('-');
   if(state.window==='notes'&&['priya','elena'].includes(name)&&Object.hasOwn(roleLabels,role)){

@@ -55,7 +55,7 @@ test('Sarah’s briefing shows the folder, both documents and no permission less
  run('rewind.start()');
  assert.equal(run('stage'),'briefing');
  const html=run("$('#briefing').innerHTML");
- assert.match(html,/Yesterday, you shared a folder.*Elena Rossi/s);
+ assert.match(html,/Yesterday, you shared a folder.*External Client/s);
  assert.match(html,/Commercial Proposal.docx.*Internal Negotiation Notes.docx.*Click to begin/s);
  assert.doesNotMatch(html,/12%|Manage Access|internal use only|STEP/i);
  assert.equal(run('rewind.saved()'),false);
@@ -63,16 +63,30 @@ test('Sarah’s briefing shows the folder, both documents and no permission less
 test('Outlook repeats the opening on failure and delivers the signed agreement on success',()=>{
  const run=session();
  const first=run('opening(icon)');
- assert.match(first,/Elena Rossi.*maximum discount of 12%.*Priya Shah · Teams.*strictly confidential.*Hold to rewind/s);
+ assert.match(first,/External Client.*maximum discount of 12%.*Supervisor.*Aster &amp; Co..*strictly confidential.*Hold to rewind/s);
  assert.doesNotMatch(first,/rw-inbox|rw-explorer|rw-command/);
  assert.match(run('outlook(icon)'),/Signed Agreement.pdf/);
  assert.doesNotMatch(run('outlook(icon)'),/12%/);
 });
+test('Word and Teams identify each sender by role and company',()=>{
+ const run=session();
+ assert.match(run("toast(icon,'Joined',true)"),/rw-join.*rw-elena">EC.*External Client.*Northstar.*Joined/s);
+ assert.doesNotMatch(run("toast(icon,greeting)"),/rw-join/);
+ assert.match(run("toast(icon,greeting)"),/rw-priya">S<.*Supervisor.*Aster &amp; Co./s);
+ for(const view of ["briefing(icon)","opening(icon)","outlook(icon)","accessPanel(newMorning(),'links')"])
+  assert.doesNotMatch(run(view).replace(/<[^>]*>/g,''),/Elena|Priya/i);
+});
 test('the internal file has document-level sharing, separate from the client proposal',()=>{
  const run=session();
- assert.match(run('wordWindow(icon,true)'),/data-rw="share"/);
- assert.doesNotMatch(run('wordWindow(icon,false)'),/Discount authorisation|12%|data-rw="share"/);
- assert.match(run("accessPanel(newMorning(),'elena')"),/Priya Shah.*Can edit.*Elena Rossi.*Access through Northstar folder.*Can view.*Remove access/s);
+ const notes=run('wordWindow(icon,true)');
+ assert.match(notes,/INTERNAL ONLY.*Negotiation Notes.*Client: Northstar.*The client is expected to ask for a discount/s);
+ assert.doesNotMatch(notes,/<table>|€184,000/);
+ assert.match(notes,/data-rw="people"[^>]*>[^]*? Share<\/button>/);
+ const panel=run("accessPanel(newMorning(),'people')");
+ assert.match(panel,/Manage Access.*Supervisor.*External Client/s);
+ assert.doesNotMatch(panel,/Copy Link|Share…/);
+ assert.doesNotMatch(run('wordWindow(icon,false)'),/INTERNAL ONLY|12%| Share<\/button>/);
+ assert.match(run("accessPanel(newMorning(),'elena')"),/Supervisor.*Can edit.*External Client.*Access through Northstar folder.*Can view.*Remove access/s);
 });
 test('releasing early restores Outlook, a full hold saves an untimed morning',()=>{
  const run=session();
