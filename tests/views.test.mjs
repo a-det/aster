@@ -21,11 +21,9 @@ test('standalone artifact includes all code and no remote dependencies',()=>{
  const script=html.match(/<script>([\s\S]*)<\/script>/)[1];
  assert.doesNotThrow(()=>new vm.Script(script));
 });
-test('the offline build includes the three-sided monitor and handwritten reminder',()=>{
+test('the offline build includes the three-sided monitor',()=>{
  const html=readFileSync('dist/index.html','utf8');
- for(const name of ['office.png','reminder.svg']){
-  assert.ok(html.includes(readFileSync('src/'+name).toString('base64')));
- }
+ assert.ok(html.includes(readFileSync('src/office.png').toString('base64')));
 });
 test('badge previews and minigame titles omit chapter labels',()=>{
  const run=session();
@@ -64,9 +62,11 @@ test('Sarah’s briefing shows the folder, both documents and no permission less
 });
 test('Outlook repeats the opening on failure and delivers the signed agreement on success',()=>{
  const run=session();
- assert.match(run('outlook(icon,false)'),/maximum discount of 12%/);
- assert.match(run('outlook(icon,true)'),/Signed Agreement.pdf/);
- assert.doesNotMatch(run('outlook(icon,true)'),/12%/);
+ const first=run('opening(icon)');
+ assert.match(first,/Elena Rossi.*maximum discount of 12%.*Priya Shah · Teams.*strictly confidential.*Hold to rewind/s);
+ assert.doesNotMatch(first,/rw-inbox|rw-explorer|rw-command/);
+ assert.match(run('outlook(icon)'),/Signed Agreement.pdf/);
+ assert.doesNotMatch(run('outlook(icon)'),/12%/);
 });
 test('the internal file has document-level sharing, separate from the client proposal',()=>{
  const run=session();

@@ -47,15 +47,9 @@ body[data-stage]{visibility:visible}
  box-shadow:0 0 14px #cce4ff80;
 }
 .lights:after{top:7%;left:89%;width:17%;background:linear-gradient(90deg,#fff3,#fffa 65%,transparent)}
-.reminder{
- position:fixed;z-index:16000;left:6.25vw;top:5.6dvh;width:6.7vw;aspect-ratio:1;
- pointer-events:none;user-select:none;
- background:url(reminder.svg) center/contain no-repeat;transform-origin:50% 0;transform:rotate(-2deg);
- filter:drop-shadow(1px 3px 2px #08102662) drop-shadow(0 1px 1px #17120844);
-}
 @media(max-width:919px){
  #lid{--rim:2vw;--top:4.5dvh;background-size:107.55% 104.5%;background-position:center bottom}
- .reminder,.lights{display:none}
+ .lights{display:none}
 }
 [hidden]{display:none!important}
 .app-icon{display:inline-flex;flex:none;width:24px;height:24px;vertical-align:middle;filter:drop-shadow(0 1px 1px #0001)}
@@ -683,10 +677,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 
 /* Sarah's Windows desktop */
 #rewind{position:relative;min-height:0;color:#242528;font:1.5vh/1.42 "Segoe UI",Arial,sans-serif;user-select:none;overflow:hidden}
-body[data-stage=rewind] .reminder{left:.8vw;top:1.3vh;width:6vw;rotate:-6deg}
 body[data-stage=rewind] .lights{opacity:.42}
-#clock{transform-origin:right bottom;transition:transform .24s}
-.display:has(.rw-hold:active) #clock,.display:has(.rw-hold[data-active]) #clock{transform:scale(1.55);background:#f4f8ff;box-shadow:0 2px 6px #26365033}
 footer button:disabled{cursor:default}
 footer button:disabled:hover{background:transparent}
 .rw-glyph{display:inline-block;width:1.15em;height:1.15em;vertical-align:middle;flex:none}
@@ -867,9 +858,31 @@ button.rw-row:active{background:#cfe8ff}
 .rw-notice.rw-flight{box-shadow:none;background:transparent;border-color:transparent;pointer-events:none}
 .rw-flight header,.rw-flight>div>div{opacity:0}
 .rw-flight .rw-face{transform-origin:top left}
-.rw-shade{position:absolute;inset:0;background:#08162838;z-index:6;animation:reveal .8s both;display:grid;place-items:center}
-.rw-hold{--arc:0deg;position:absolute;top:68%;display:flex;align-items:center;gap:.85em;background:#0a1a31f7;color:#fff;box-shadow:0 .55em 1.5em #06193244;
- border-radius:3em;font-size:1.23em;padding:.54em 1.5em .54em .6em;letter-spacing:.01em;font-weight:600;border:1px solid #fff5;touch-action:none;user-select:none}
+/* Only the opening isolates the two messages from Sarah's desktop. */
+#lid:has(.rw-opening){padding:0}
+.display:has(.rw-opening){grid-template-rows:1fr;border-radius:0}
+.display:has(.rw-opening) :is(footer,.glass){display:none}
+#rewind:has(.rw-opening){display:grid;place-items:center;background:#061b4c85}
+.rw-opening{position:relative;width:min(92vw,98vh);padding-bottom:10vh;color:#192434;font-size:1.55em}
+.rw-letter,.rw-opening .rw-notifications{border-radius:.65em;box-shadow:0 .7em 2.4em #020e303d}
+.rw-letter{width:93%;overflow:hidden;background:#fff;animation:rw-arrive .45s backwards}
+.rw-letter header{display:flex;align-items:center;gap:.8em;padding:.9em 1.5em;background:linear-gradient(#f3f7ff,#e4edfa);font-size:.76em}
+.rw-letter section{padding:1.5em 2.5em 1.8em}
+.rw-stamp{font-size:.69em;color:#20579a;letter-spacing:.18em;text-transform:uppercase}
+.rw-letter h2{margin:.18em 0 .55em;font-size:1.62em;letter-spacing:-.03em}
+.rw-sender{display:flex;align-items:center;gap:.85em;font-size:.8em;color:#475369}
+.rw-sender strong{color:#192434}
+.rw-sender .rw-face{background:#e2e4ff;color:#46479f;font-weight:600}
+.rw-opening p{margin:.54em 0 0}
+.rw-opening .rw-notifications{position:relative;inset:auto;display:flex;gap:.85em;margin:-.65em 0 0 auto;width:66%;padding:1em 1.35em;background:#eff3ff;font-size:.91em;animation:rw-arrive .4s backwards}
+.rw-opening .app-icon{width:1.45em;height:1.45em}
+.rw-opening strong{font-size:.92em}
+.rw-opening .rw-notifications p{margin-top:.22em}
+.rw-opening .rw-notifications[hidden]{display:flex!important;visibility:hidden;animation:none}
+.rw-prompt{position:absolute;bottom:0;left:50%;transform:translate(-50%,50%);animation:reveal .8s backwards}
+.rw-hold{--arc:0deg;position:relative;display:flex;align-items:center;gap:.85em;background:#0a1a31f7;color:#fff;box-shadow:0 .55em 1.5em #06193244;
+ border-radius:3em;font-size:.95em;padding:.54em 1.5em .54em .6em;letter-spacing:.01em;font-weight:600;border:1px solid #fff5;touch-action:none;user-select:none}
+.rw-hold:after{content:attr(data-time);position:absolute;bottom:112%;left:0;right:0;font-variant-numeric:tabular-nums}
 .rw-hold:hover{background:#122c4e}
 .rw-hold span{width:2.65em;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#11243f 58%,transparent 60%),conic-gradient(#ffce91 var(--arc),#667a96 0)}
 .rw-hold svg{fill:white;stroke-width:1}

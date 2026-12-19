@@ -74,9 +74,28 @@ function explorer(icon){
  <div class="rw-filebar"><span>2 items</span> <b>☰　▧</b></div>
  </article>`;
 }
-function outlook(icon,won){
+function opening(icon){
+ return `<div class="rw-opening">
+ <article class="rw-letter">
+ <header>${icon('mail')} Outlook　 /　 Northstar ${systemButtons}</header>
+ <section>
+ <div class="rw-stamp">10:07 AM　 /　 Inbox</div>
+ <h2>Re: Commercial proposal</h2>
+ <div class="rw-sender"><span class="rw-face" aria-hidden="true">ER</span><div><strong>Elena Rossi</strong><br>Procurement · Northstar</div></div>
+ <p>Hi Sarah,</p>
+ <p>I noticed your team has approved a maximum discount of 12%.</p>
+ <p>If you can apply that discount, we're ready to sign today.</p>
+ <p>Best,<br>Elena</p>
+ </section></article>
+ <aside class="rw-notifications" role="status" hidden>${icon('chat')}<div><strong>Priya Shah · Teams</strong>
+ <p>Sarah, how does she know about that? That was strictly confidential.</p></div></aside>
+ <div class="rw-prompt" hidden>${control('hold','<span>'+glyph('rewind')+'</span>Hold to rewind','rw-hold')}</div>
+ </div>`;
+}
+
+function outlook(icon){
  const mail=[
- ['Elena Rossi','Re: Commercial proposal',won?'We’ve reviewed your proposal…':'I noticed your team has approved…','10:07 AM'],
+ ['Elena Rossi','Re: Commercial proposal','We’ve reviewed your proposal…','10:07 AM'],
  ['Priya Shah','Re: November forecast','Thanks, I’ll have a look after the call.','9:28 AM'],
  ['Aster & Co.','Weekly news','Welcome to the latest edition of…','9:12 AM'],
  ['Ben Watson','Team lunch','Shall we book the same place?','8:33 AM'],
@@ -96,10 +115,9 @@ function outlook(icon,won){
  <div class="rw-reader">
  <div class="rw-new"><h2>Re: Commercial proposal</h2>
  <article><header>${face('elena')}<div><strong>Elena Rossi &lt;elena.rossi@northstar.example&gt;</strong><div>To:　Sarah Mitchell</div></div><span>↶　 ↶　 ➜　 ···<br>10:07 AM</span></header>
- ${won?'<div class="rw-pdf">Signed Agreement.pdf　⌄</div>':''}
+ <div class="rw-pdf">Signed Agreement.pdf　⌄</div>
  <p>Hi Sarah,</p>
- ${won?`<p>We've reviewed your proposal and we're happy to proceed at the agreed price.</p><p>You'll find the signed agreement attached.</p>`:
- `<p>I noticed your team has approved a maximum discount of 12%.</p><p>If you can apply that discount, we're ready to sign today.</p>`}
+ <p>We've reviewed your proposal and we're happy to proceed at the agreed price.</p><p>You'll find the signed agreement attached.</p>
  <p>Best,<br>Elena</p><div class="rw-signature">✧　NORTHSTAR <small>Elena Rossi　 /　 Procurement</small></div></article></div></div>
  </div></article>`;
 }
@@ -202,20 +220,23 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
   save();
   const morning=state.scene==='morning';
   deck.style.opacity='';
-  deck.innerHTML=explorer(icon)+'<div class="rw-document"></div><div class="rw-notifications"></div>';
-  if(morning){
-   displayFile(state.window);
+  if(state.scene==='opening'){
+   deck.innerHTML=opening(icon);
+   $('footer').inert=true;
   }else{
-   const won=state.scene==='won';
-   deck.insertAdjacentHTML('beforeend',outlook(icon,won)+
-    (won?`<div class="rw-finish" hidden>${control('again','Play again')}${control('stories','Other stories')}</div>`:
-    `<div class="rw-shade" hidden>${control('hold','<span>'+glyph('rewind')+'</span>Hold to rewind','rw-hold')}</div>`));
-   $('.rw-explorer').inert=true;
-   $('.rw-notifications').hidden=true;
-   $('.rw-notifications').innerHTML=toast(icon,won?'They signed at full price! Great work, Sarah.':'Sarah, how does she know about that? That was strictly confidential.');
-   $('.rw-notifications button').hidden=true;
-   $('.rw-outlook').classList.add('rw-arrival');
-   updateDock('mail');
+   deck.innerHTML=explorer(icon)+'<div class="rw-document"></div><div class="rw-notifications"></div>';
+   if(morning){
+    displayFile(state.window);
+   }else{
+    deck.insertAdjacentHTML('beforeend',outlook(icon)+
+     `<div class="rw-finish" hidden>${control('again','Play again')}${control('stories','Other stories')}</div>`);
+    $('.rw-explorer').inert=true;
+    $('.rw-notifications').hidden=true;
+    $('.rw-notifications').innerHTML=toast(icon,'They signed at full price! Great work, Sarah.');
+    $('.rw-notifications button').hidden=true;
+    $('.rw-outlook').classList.add('rw-arrival');
+    updateDock('mail');
+   }
   }
   clock(morning?0:1);
   cancelAnimationFrame(frame);
@@ -380,7 +401,7 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
   }
  };
 
- // Keep the hold reversible, including the mail, notification and taskbar clock.
+ // Keep the hold reversible, including the mail, notification and clock.
  deck.onpointerdown=e=>{
   const button=e.target.closest('[data-rw="hold"]');
   if(!button||e.button!==0||press!==null)return;
@@ -407,16 +428,17 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
    return;
   }
   if(age<6800)return;
-  if($('.rw-shade').hidden)$('.rw-shade').hidden=false;
+  if($('.rw-prompt').hidden)$('.rw-prompt').hidden=false;
   if(!hold&&press===null)return;
   hold=Math.max(0,Math.min(1,hold+(press===null?-ms/550:ms/holdDuration)));
   if(hold===1)return enter(newMorning());
-  $('.rw-hold').toggleAttribute('data-active',hold>0);
   $('.rw-hold').style.setProperty('--arc',hold*360+'deg');
-  clock(1-hold*hold*(3-2*hold));
+  const fraction=1-hold*hold*(3-2*hold);
+  clock(fraction);
+  $('.rw-hold').dataset.time=hold?deskTime(fraction)+' AM':'';
   const progress=(start,span)=>Math.min(1,Math.max(0,(hold-start)/span));
   const slide=progress(.05,.25),shrink=progress(.42,.52);
-  const mail=$('.rw-outlook');
+  const mail=$('.rw-letter');
   const area=$('.rw-notifications');
   area.style.opacity=1-slide;
   if(!reduceMotion){
@@ -424,7 +446,6 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
    mail.style.transform=`translateY(${shrink*58}%) scale(${1-shrink*.94})`;
   }
   mail.style.opacity=1-progress(.65,.28);
-  for(const item of deck.querySelectorAll('.rw-new'))item.style.opacity=1-progress(.23,.24);
  }
  function sync(now){
   const ms=Math.max(0,now-previous);
