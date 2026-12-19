@@ -34,6 +34,18 @@ const stories=[
  {name:'Daniel Brooks',title:'The Redactor',game:red}
 ];
 const reception=$('#reception');
+const badgeHeading=$('#lobby h2');
+const chapter=$('#chapter');
+let hoveredBadge,focusedBadge;
+function previewBadge(badge){
+ if(stage!=='lobby')return;
+ $('.employee.preview')?.classList.remove('preview');
+ badge?.classList.add('preview');
+ const heading=badge?.dataset.title??'Choose your badge';
+ if(badgeHeading.textContent===heading)return;
+ badgeHeading.textContent=heading;
+ if(!reduceMotion)badgeHeading.animate([{opacity:0},{opacity:1}],180);
+}
 function setStage(next){
  if(stage==='rewind'&&next!==stage)rewind.stop();
  if(stage==='night'&&next!==stage)night.stop();
@@ -54,7 +66,7 @@ function setStage(next){
  $('#arrival').hidden=['briefing','rewind','night','redactor'].includes(stage);
  $('#entrance').hidden=$('#play').hidden=!['intro','arriving'].includes(stage);
  $('#lobby').hidden=!['lobby','chapter'].includes(stage);
- $('#chapter').hidden=stage!=='chapter';
+ chapter.hidden=stage!=='chapter';
  $('#arrival').inert=!['intro','lobby'].includes(stage);
 }
 function playIntro(){
@@ -62,8 +74,9 @@ function playIntro(){
  if(reception.currentTime)reception.currentTime=0;
 }
 function showBadges(){
- $('#story-title').textContent='';
  setStage('lobby');
+ hoveredBadge=focusedBadge=null;
+ previewBadge(null);
 }
 function finishArrival(){
  if(stage==='arriving')showBadges();
@@ -81,9 +94,12 @@ stories.forEach(({name,title,game},i)=>{
  const pass=document.createElement('button');
  pass.id='pass'+i;
  pass.className='employee';
+ pass.dataset.title=title;
  pass.setAttribute('aria-label',name+' · '+title);
- pass.onfocus=pass.onpointerenter=()=>{$('#story-title').textContent=title;};
- pass.onblur=pass.onpointerleave=()=>{$('#story-title').textContent='';};
+ pass.onfocus=()=>{focusedBadge=pass;previewBadge(pass);};
+ pass.onpointerenter=()=>{hoveredBadge=pass;previewBadge(pass);};
+ pass.onblur=()=>{focusedBadge=null;previewBadge(hoveredBadge);};
+ pass.onpointerleave=()=>{hoveredBadge=null;previewBadge(focusedBadge);};
  pass.onclick=()=>{
   if(stage!=='lobby')return;
   $('#chapter h2').textContent=title;

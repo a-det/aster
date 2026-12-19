@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 function session(){
  const elements=new Map();
- const element=()=>({style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false;}},setAttribute(){},addEventListener(){},insertAdjacentHTML(){},append(child){elements.set('#'+child.id,child);},pause(){},focus(){},remove(){},querySelector(){return element();},querySelectorAll(){return []},innerHTML:'',textContent:'',hidden:false});
+ const element=()=>({animate(){},style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false;}},setAttribute(){},addEventListener(){},insertAdjacentHTML(){},append(child){elements.set('#'+child.id,child);},pause(){},focus(){},remove(){},querySelector(){return element();},querySelectorAll(){return []},innerHTML:'',textContent:'',hidden:false});
  const document={hidden:false,activeElement:null,querySelector(s){if(!elements.has(s))elements.set(s,element());return elements.get(s);},querySelectorAll(){return []},createElement:element,addEventListener(){},body:element()};
  const context=vm.createContext({document,window:{addEventListener(key,fn){this[key]=fn;}},innerWidth:1920,innerHeight:1080,setTimeout(fn){return fn;},clearTimeout(){},setInterval(){},Date,console,location:{reload(){}}});
  const code=['engine','rewind','night','redactor'].map(n=>readFileSync('src/'+n+'.js','utf8')).join('\n').replace(/^import .*?;\n/gm,'').replace(/^export /gm,'')+'\n'+readFileSync('src/app.js','utf8').replace(/^import .*?;\n/gm,'');
@@ -25,6 +25,16 @@ test('standalone artifact includes all code and no remote dependencies',()=>{
  const script=html.match(/<script>([\s\S]*)<\/script>/)[1];
  assert.doesNotThrow(()=>new vm.Script(script));
 });
+test('Sarah and Daniel use defined animations for their introductory lines',()=>{
+ const css=readFileSync('src/style.css','utf8');
+ const keyframes=new Set([...css.matchAll(/@keyframes\s+([\w-]+)/g)].map(match=>match[1]));
+ for(const selector of ['.rw-narrative p','.rd-intro p']){
+  const rules=css.split('}').filter(rule=>rule.trim().startsWith(selector));
+  const names=rules.flatMap(rule=>[...rule.matchAll(/animation:\s*([\w-]+)/g)].map(match=>match[1]));
+  assert.ok(names.length,selector);
+  for(const name of names)assert.ok(keyframes.has(name),selector+' needs @keyframes '+name);
+ }
+});
 test('the offline build includes the three-sided monitor',()=>{
  const html=readFileSync('dist/index.html','utf8');
  assert.ok(html.includes(readFileSync('src/office.png').toString('base64')));
@@ -43,6 +53,27 @@ test('arrival plays once, waits for the clip and returns to a fresh opening on h
  run("reception.error=true;$('#play').onclick()");
  assert.equal(run("stage"),'lobby');
 });
+test('badge previews follow pointer and keyboard focus until a story is selected',()=>{
+ const run=session();
+ run('showBadges()');
+ assert.equal(run("$('#chapter').hidden"),true);
+ run("$('#pass0').onpointerenter()");
+ assert.equal(run("$('#chapter').hidden"),true);
+ assert.equal(run("$('#lobby h2').textContent"),'After Hours');
+ run("$('#pass0').onpointerleave()");
+ assert.equal(run("$('#lobby h2').textContent"),'Choose your badge');
+ run("$('#pass1').onfocus()");
+ assert.equal(run("$('#lobby h2').textContent"),'The Information Leak');
+ run("$('#pass0').onpointerenter();$('#pass0').onpointerleave()");
+ assert.equal(run("$('#chapter').hidden"),true);
+ assert.equal(run("$('#lobby h2').textContent"),'The Information Leak');
+ run("$('#pass1').onblur()");
+ assert.equal(run("$('#chapter').hidden"),true);
+ assert.equal(run("$('#lobby h2').textContent"),'Choose your badge');
+ run("$('#pass2').onclick();$('#pass2').onblur();$('#pass0').onpointerenter()");
+ assert.equal(run("$('#chapter').hidden"),false);
+ assert.equal(run("$('#chapter h2').textContent"),'The Redactor');
+});
 test('a single click on each badge launches the matching story in left-to-right order',()=>{
  const run=session();
  for(const [i,title,name,time,stage] of [
@@ -52,7 +83,7 @@ test('a single click on each badge launches the matching story in left-to-right 
  ]){
   run(`showBadges();$('#pass${i}').onfocus()`);
   assert.equal(run("stage"),'lobby');
-  assert.equal(run("$('#story-title').textContent"),title);
+  assert.equal(run("$('#lobby h2').textContent"),title);
   run(`$('#pass${i}').onclick()`);
   assert.equal(run("stage"),'chapter');
   assert.equal(run("$('#chapter h2').textContent"),title);
