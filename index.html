@@ -9,41 +9,20 @@
 </head>
 <body data-stage="intro">
 <div id="arrival">
- <section id="title-screen" aria-label="Main menu">
-  <div class="city"></div>
-  <div class="mast">
-   <h1>Business<br><i>as Usual</i></h1>
-   <button id="play">Play <span>⟶</span></button>
-   <button id="continue" hidden>Continue The Information Leak</button>
-   <button id="night-continue" hidden>Continue After Hours</button>
-   <button id="red-continue" hidden>Continue The Redactor</button>
-   <button id="reset-open" hidden>Reset progress</button>
-   <dialog id="reset-dialog" aria-labelledby="reset-heading">
-    <h2 id="reset-heading">Start over?</h2>
-    <p>Selected minigames will lose their saved progress on this device. This cannot be undone.</p>
-    <label><input id="reset-rewind" type="checkbox"> The Information Leak · Sarah Mitchell</label>
-    <label><input id="reset-night" type="checkbox"> After Hours · Alex Morgan</label>
-    <label><input id="reset-daniel" type="checkbox"> The Redactor · Daniel Brooks</label>
-    <div><button id="reset-cancel" autofocus>Cancel</button><button id="reset-confirm">Reset progress</button></div>
-   </dialog>
-   <p id="reset-status" role="status"></p>
-
+ <div id="counter">
+  <div id="entrance">
+   <video id="reception" preload="auto" src="src/reception.mp4" muted playsinline hidden aria-hidden="true"></video>
   </div>
- </section>
- <section id="lobby" hidden aria-label="Story selection">
-  <h2>Choose your badge</h2>
-  <div id="passes"></div>
-  <div id="synopsis" aria-live="polite">
-   <div id="case-status"></div>
-   <h3 id="story-title"></h3>
-   <p id="premise"></p>
-  </div>
-  <div id="approved" role="status">✓ &nbsp; Access granted</div>
- </section>
+  <section id="lobby" hidden aria-label="Story selection">
+   <h2>Choose your badge</h2>
+   <div id="passes"></div>
+   <p id="story-title"></p>
+  </section>
+ </div>
+ <button id="play"><span>Click anywhere to start</span></button>
  <section id="chapter" hidden>
-  <div><h2>The Information Leak</h2><span>Sarah Mitchell &nbsp; · &nbsp; <time id="start-time">09:07</time></span></div>
+  <div><h2></h2><span></span></div>
  </section>
- <button id="back" hidden>← &nbsp; Main menu</button>
 </div>
 <main id="night" hidden>
  <div id="night-room"></div>

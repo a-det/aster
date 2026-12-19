@@ -5,15 +5,6 @@ export const holdDuration=2500;
 export function newMorning(){
  return {scene:'morning',window:'files',elapsed:null,priya:'edit',elena:'view'};
 }
-export function readRewind(data){
- if(data?.scene==='won'||data?.scene==='opening')return {scene:data.scene};
- if(data?.scene!=='morning'||!['notes','proposal','files'].includes(data.window))return null;
- const {elapsed,priya,elena}=data;
- if(elapsed===null)return {...newMorning(),window:data.window==='proposal'?'proposal':'files'};
- if(!Number.isFinite(elapsed)||elapsed<0||elapsed>=leakTiming.limit)return null;
- if(![priya,elena].every(role=>['edit','view','none'].includes(role)))return null;
- return {...newMorning(),window:data.window,elapsed,priya,elena};
-}
 export function openFile(state,name){
  state.window=name;
  if(name==='notes')state.elapsed??=0;

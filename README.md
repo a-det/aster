@@ -7,10 +7,10 @@ A first-person cybersecurity game set at Aster & Co. Three employees face decisi
 | Story | Your task |
 | --- | --- |
 | The Information Leak | Retrace Sarah Mitchell’s morning and find out how a confidential discount reached a client. |
-| After Hours | Help Alex Morgan prepare employee badges as unexpected sign-in requests interrupt his shift. |
+| After Hours | Help Alex Morgan check the HR calendar as unexpected sign-in requests interrupt his shift. |
 | The Redactor | Help Daniel Brooks remove private information from paper records while preserving the evidence an auditor needs. |
 
-Use a desktop browser. For offline play, open the downloaded `index.html`. All interactions are simulated. Progress is saved in the browser.
+Use a desktop browser. For offline play, open the downloaded `index.html`. All interactions are simulated. Click anywhere to approach the counter and choose a badge. Leaving a story or reloading the page discards your progress.
 
 ## Development
 

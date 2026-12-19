@@ -100,26 +100,18 @@ export function auditReview(index,ink){
 }
 
 export function createRedactor({$,setStage,showBadges}){
- const key='aster-6-paper-v1', root=$('#redactor');
+ const root=$('#redactor');
  const fresh=index=>({index,ink:[],submitted:false});
- let idle,state=null,stroke=null,hand,page,words;
- try{
-  const data=JSON.parse(localStorage.getItem(key));
-  if(data&&Number.isInteger(data.index)&&auditFiles[data.index]&&Array.isArray(data.ink)&&typeof data.submitted==='boolean')state={...fresh(data.index),ink:data.ink,submitted:data.submitted};
- }catch{}
- const time=()=>['15:40','15:46','15:53'][state?.index||0];
- function save(){
-  try{localStorage.setItem(key,JSON.stringify(state));}catch{}
- }
- function reset(){
-  state=null;
-  try{localStorage.removeItem(key);localStorage.removeItem('aster-6-redactor-v1');return true;}catch{return false;}
+ let idle,state=null,stroke=null;
+ function stop(){
+  clearTimeout(idle);
+  state=stroke=null;
+  root.innerHTML='';
  }
  function start(){
-  stroke=null;
+  state=null;
   setStage('redactor');
-  if(!state){
-   root.innerHTML=`<section class="rd-intro" aria-label="External audit">
+  root.innerHTML=`<section class="rd-intro" aria-label="External audit">
     <p>An external auditor has arrived at Aster &amp; Co.</p>
     <p>Three documents are waiting on your desk.</p>
     <p>Some information must remain <span>confidential.</span></p>
@@ -132,9 +124,10 @@ export function createRedactor({$,setStage,showBadges}){
      ${action('begin','Click to begin　→')}
     </div>
    </section>`;
-   return;
-  }
-  save();draw();
+ }
+ function openCopy(index){
+  state=fresh(index);
+  draw();
  }
  const action=(id,label)=>`<button data-red="${id}">${label}</button>`;
  function result(doc,{ok,exposed,missing}){
@@ -168,14 +161,13 @@ export function createRedactor({$,setStage,showBadges}){
    <div class="rd-nav">${action('stories','←　Stories')}</div>
    <div class="rd-hand" hidden></div></div>
    ${review?result(doc,review):''}`;
-  page=root.querySelector('.rd-page');
-  hand=root.querySelector('.rd-hand');
-  words=[...page.querySelectorAll('[data-word]')];
+  const page=root.querySelector('.rd-page');
+  const words=page.querySelectorAll('[data-word]');
   for(const id of state.ink)words[id]?.classList.add('ink');
   root.querySelector('.rd-scene').inert=state.submitted;
-  if(!state.submitted)bindMarker();
+  if(!state.submitted)bindMarker(page,root.querySelector('.rd-hand'));
  }
- function bindMarker(){
+ function bindMarker(page,hand){
   // Aim toward the elbow beyond the desk. The wrist absorbs part of the
   // turn while the sleeve follows around the cuff, independently of the nib.
   function pose(x,y){
@@ -194,7 +186,6 @@ export function createRedactor({$,setStage,showBadges}){
    if(!stroke||stroke.id!==e.pointerId)return;
    const dx=e.clientX-stroke.x,dy=e.clientY-stroke.y;
    const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/3));
-   const previousCount=state.ink.length;
    for(let j=1;j<=steps;j++){
     const el=document.elementFromPoint(stroke.x+dx*j/steps,stroke.y+dy*j/steps)?.closest('[data-word]');
     if(!el||!page.contains(el)||el.classList.contains('ink'))continue;
@@ -202,7 +193,6 @@ export function createRedactor({$,setStage,showBadges}){
     state.ink.push(Number(el.dataset.word));
    }
    stroke.x=e.clientX;stroke.y=e.clientY;
-   if(state.ink.length!==previousCount)save();
   };
   page.onpointermove=move;
   page.onpointerleave=()=>{hand.hidden=true;};
@@ -236,20 +226,18 @@ export function createRedactor({$,setStage,showBadges}){
  function activate(cmd){
   if(cmd==='stories')return showBadges();
   if(!state){
-   if(cmd==='begin'){state=fresh(0);start();}
+   if(cmd==='begin')openCopy(0);
    return;
   }
-  if(cmd==='again'){
-   reset();return start();
-  }
+  if(cmd==='again')return start();
   if(state.submitted){
-   if(cmd==='retry'){state=fresh(state.index);return start();}
+   if(cmd==='retry')return openCopy(state.index);
    if(cmd==='next'&&state.index<2&&auditReview(state.index,state.ink).ok){
-    state=fresh(state.index+1);start();
+    openCopy(state.index+1);
    }
    return;
   }
-  if(cmd==='submit'){state.submitted=true;save();draw(true);}
+  if(cmd==='submit'){state.submitted=true;draw(true);}
  }
- return {start,time,saved:()=>!!state,reset};
+ return {start,stop,time:()=>'15:40'};
 }

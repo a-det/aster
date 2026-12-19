@@ -18,123 +18,87 @@ if(window.matchMedia?.('(pointer:fine) and (prefers-reduced-motion:no-preference
 }
 
 $('#dock').insertAdjacentHTML('beforeend',['drive','mail','chat','document','calendar'].map(app=>`<button data-app="${app}" aria-label="${appNames[app]||app}" disabled>${icon(app)}</button>`).join(''));
-document.addEventListener('keydown',e=>{
- if(e.key!=='Escape'||resetDialog.open)return;
- if(stage==='night'&&night.phoneOpen()){e.preventDefault();return;}
- if(['night','rewind','briefing','redactor'].includes(stage))showBadges();
- else playIntro();
-});
-let stage='intro';
 const reduceMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const pending=new Set();
+let stage='intro';
 function later(ms,fn,{readingTime=false}={}){
  const id=setTimeout(()=>{pending.delete(id);fn();},reduceMotion&&!readingTime?0:ms);
  pending.add(id);
 }
+const rewind=createRewind({$,icon,setStage,showBadges,reduceMotion});
+const night=createAfterHours({$,icon,setStage,showBadges,later,reduceMotion});
+const red=createRedactor({$,setStage,showBadges});
+const stories=[
+ {name:'Alex Morgan',title:'After Hours',game:night},
+ {name:'Sarah Mitchell',title:'The Information Leak',game:rewind},
+ {name:'Daniel Brooks',title:'The Redactor',game:red}
+];
+const reception=$('#reception');
 function setStage(next){
  if(stage==='rewind'&&next!==stage)rewind.stop();
+ if(stage==='night'&&next!==stage)night.stop();
+ if(stage==='redactor'&&next!==stage)red.stop();
+ if(stage==='arriving'){
+  reception.pause();
+  reception.hidden=true;
+ }
  for(const id of pending)clearTimeout(id);
  pending.clear();
  stage=next;
- document.body.setAttribute('data-stage',stage);
+ document.body.dataset.stage=stage;
  $('#redactor').hidden=stage!=='redactor';
  $('#night').hidden=stage!=='night';
  $('#lid').hidden=stage!=='rewind';
  $('#briefing').hidden=stage!=='briefing';
  $('#rewind').hidden=stage!=='rewind';
  $('#arrival').hidden=['briefing','rewind','night','redactor'].includes(stage);
- $('#title-screen').hidden=stage!=='intro';
- $('#lobby').hidden=!['lobby','scan'].includes(stage);
+ $('#entrance').hidden=$('#play').hidden=!['intro','arriving'].includes(stage);
+ $('#lobby').hidden=!['lobby','chapter'].includes(stage);
  $('#chapter').hidden=stage!=='chapter';
- $('#back').hidden=stage!=='lobby';
  $('#arrival').inert=!['intro','lobby'].includes(stage);
 }
 function playIntro(){
- $('#reset-status').textContent='';
- $('#reset-open').hidden=!rewind.saved()&&!night.saved()&&!red.saved();
- $('#red-continue').hidden=!red.saved();
- $('#night-continue').hidden=!night.saved();
- $('#continue').hidden=!rewind.saved();
  setStage('intro');
+ if(reception.currentTime)reception.currentTime=0;
 }
 function showBadges(){
+ $('#story-title').textContent='';
  setStage('lobby');
- preview(0);
 }
-const stories=[
- {name:'Sarah Mitchell',role:'Commercial lead',id:'00715',title:'The Information Leak',text:'Northstar knows your secret discount. Turn back time and get the offer signed without exposing your limit.'},
- {name:'Alex Morgan',role:'HR specialist',id:'00482',title:'After Hours',text:'One last calendar check before dinner. Your phone lights up. Someone wants to sign in.'},
- {name:'Daniel Brooks',role:'Financial analyst',id:'00396',title:'The Redactor',text:'An external auditor needs three documents. Black out private details while keeping the evidence intact.'}
-];
-function preview(i){
- if(stage!=='lobby')return;
- stories.forEach((_,n)=>$('#pass'+n).setAttribute('aria-pressed',String(n===i)));
- $('#case-status').textContent=(i===2?red.saved()?'Resume The Redactor':'Scan badge to begin':i===1?night.saved()?'Resume After Hours':'Scan badge to begin':rewind.saved()?rewind.won()?'Review ending':'Resume The Information Leak':'Scan badge to begin');
- $('#story-title').textContent=stories[i].title;
- $('#premise').textContent=stories[i].text;
+function finishArrival(){
+ if(stage==='arriving')showBadges();
 }
-function scanBadge(i=0){
- if(stage!=='lobby')return;
- $('#chapter div').innerHTML=`<h2>${stories[i].title}</h2><span>${stories[i].name}　·　${i===2?red.time():i?night.time():rewind.time()}</span>`;
- document.body.dataset.story=String(i);
- setStage('scan');
- later(1850,()=>{
-  setStage('chapter');
-  later(2350,()=>{
-   if(i===2)return red.start();
-   if(i===1)return night.start();
-   rewind.start();
-  });
- });
-}
-stories.forEach(({name,role,id,title},i)=>{
+reception.onplaying=()=>{if(stage==='arriving')reception.hidden=false;};
+reception.onended=reception.onerror=finishArrival;
+$('#play').onclick=()=>{
+ if(stage!=='intro')return;
+ if(reduceMotion||reception.error)return showBadges();
+ setStage('arriving');
+ later(9000,finishArrival);
+ reception.play().catch(finishArrival);
+};
+stories.forEach(({name,title,game},i)=>{
  const pass=document.createElement('button');
  pass.id='pass'+i;
  pass.className='employee';
- pass.setAttribute('aria-label',name+' · '+title+' · Scan badge');
- pass.innerHTML=`<span class="plastic">
-  <strong><span class="star"></span> Aster &amp; Co.</strong>
-  <span class="photo"></span>
-  <b>${name}</b><span>${role}</span>
-  <span class="bars"></span><small>EMP &nbsp; ${id}</small>
- </span><span class="availability">Scan badge →</span>`;
- pass.onfocus=()=>preview(i);
- pass.onpointerenter=e=>{if(e.pointerType==='mouse')preview(i);};
- pass.onclick=()=>{preview(i);scanBadge(i);};
+ pass.setAttribute('aria-label',name+' · '+title);
+ pass.onfocus=pass.onpointerenter=()=>{$('#story-title').textContent=title;};
+ pass.onblur=pass.onpointerleave=()=>{$('#story-title').textContent='';};
+ pass.onclick=()=>{
+  if(stage!=='lobby')return;
+  $('#chapter h2').textContent=title;
+  $('#chapter span').textContent=name+'　·　'+game.time();
+  setStage('chapter');
+  later(2350,game.start);
+ };
  $('#passes').append(pass);
 });
-$('#play').onclick=showBadges;
-
-const rewind=createRewind({$,icon,setStage,showBadges,reduceMotion});
-$('#continue').onclick=rewind.start;
-$('#back').onclick=playIntro;
-
-const night=createAfterHours({$,icon,setStage,showBadges,later,reduceMotion});
-$('#night-continue').onclick=night.start;
-const red=createRedactor({$,icon,setStage,showBadges});
-$('#red-continue').onclick=red.start;
-const danielBox=$('#reset-daniel');
-const resetDialog=$('#reset-dialog');
-const rewindBox=$('#reset-rewind'), nightBox=$('#reset-night');
-$('#reset-open').onclick=()=>{
- rewindBox.checked=rewind.saved();
- nightBox.checked=night.saved();
- danielBox.checked=red.saved();
- for(const box of [rewindBox,nightBox,danielBox])box.parentElement.hidden=!box.checked;
- $('#reset-confirm').disabled=false;
- resetDialog.showModal();
-};
-resetDialog.onchange=()=>$('#reset-confirm').disabled=!rewindBox.checked&&!nightBox.checked&&!danielBox.checked;
-$('#reset-cancel').onclick=()=>resetDialog.close();
-$('#reset-confirm').onclick=()=>{
- if(!rewindBox.checked&&!nightBox.checked&&!danielBox.checked)return;
- let failed=false;
- if(rewindBox.checked&&!rewind.reset())failed=true;
- if(danielBox.checked&&!red.reset())failed=true;
- if(nightBox.checked&&!night.reset())failed=true;
- resetDialog.close();
- playIntro();
- $('#reset-status').textContent=failed?'Reset for this session only. Browser storage unavailable.':'Progress reset. Choose Play to start again.';
- $('#play').focus();
-};
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.repeat)return;
+ if(stage==='night'&&night.phoneOpen()){e.preventDefault();return;}
+ if(['intro','arriving','lobby'].includes(stage))playIntro();
+ else showBadges();
+});
+// A page kept in the browser's back/forward cache must also start fresh.
+window.addEventListener('pagehide',e=>{if(e.persisted)playIntro();});
 playIntro();

@@ -39,7 +39,6 @@ const replies = {
         'Our main line is down. I’m trying to stop someone getting into your Outlook account.']
 };
 const instruction = `I’m sending you a security check. Choose ${finalNumber} on the next Authenticator request to block them. I’ll take care of the rest.`;
-const nightKey = 'aster-6-night-v1';
 export function newShift() {
     return { step: 'intro', day: 20 };
 }
@@ -109,17 +108,6 @@ export function nightMove(s, action) {
 }
 export function createAfterHours({ $, icon, setStage, showBadges, later, reduceMotion = false }) {
     let state = null, phoneUp = false, page = '', hint = '';
-    try {
-        const saved = JSON.parse(localStorage.getItem(nightKey));
-        if (saved?.step === 'incoming') saved.step = saved.reply ? 'chat' : 'dinner';
-        if (saved && Number.isInteger(saved.round ?? 0) && currentRound(saved) && Object.hasOwn(nightTimes, saved.step)) {
-            // Keep the original save key and resume earlier portal tasks on the calendar.
-            if (!Number.isInteger(saved.day) || saved.day < 1 || saved.day > 30) saved.day = 20;
-            if (!Number.isInteger(saved.event) || !schedule[saved.day]?.[saved.event]) saved.event = null;
-            if (incidentSteps.includes(saved.step)) Object.assign(saved, { day: 23, event: 0 });
-            state = saved;
-        }
-    } catch { }
     const time = () => shiftTime(state);
     const root = $('#night'), screen = $('#night-screen'), layer = $('#phone-layer'), app = $('#phone-app');
     const button = (a, label, c = '') => `<button data-ah="${a}" class="${c}">${label}</button>`;
@@ -131,7 +119,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
     const pickup = $('#login-pickup'), putdown = $('#login-putdown');
     const calendarPickup = $('#calendar-pickup');
     const pickupClip = () => state.step === 'verify' ? pickup : calendarPickup;
-    let moving = false;
+    let moving = false, cancelPlayback;
     const canPlay = clip => !reduceMotion && clip.play && !clip.error;
     function blendClip(clip) {
         const leaving = clip === putdown;
@@ -156,19 +144,24 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
             return complete(false);
         }
         moving = root.inert = true;
+        const ended = () => finish(true);
         const timeout = setTimeout(() => finish(false), 7000);
-        function finish(success) {
-            if (!clip.onended) return;
+        cancelPlayback = () => {
             clearTimeout(timeout);
             clip.onended = clip.onerror = null;
             moving = root.inert = false;
+            cancelPlayback = null;
+        };
+        function finish(success) {
+            if (clip.onended !== ended) return;
+            cancelPlayback();
             if (!success) clip.pause();
             clip.hidden = !success;
             // Keep the last frame above the calendar as it becomes interactive.
             if (success && clip === putdown) blendClip(clip);
             complete(success);
         }
-        clip.onended = () => finish(true);
+        clip.onended = ended;
         clip.onerror = () => finish(false);
         if (clip.currentTime) clip.currentTime = 0;
         clip.hidden = false;
@@ -389,7 +382,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         const s = state, done = closedSteps.includes(s.step);
         if (s.step !== 'verify') pickup.hidden = true;
         if (s.step !== 'push') calendarPickup.hidden = true;
-        // The still also restores the same pose on resume and with reduced motion.
+        // Keep the phone in the same position throughout the incident.
         if (s.step !== 'verify' || !phoneUp) {
             root.dataset.held = phoneUp && incidentSteps.includes(s.step) ? 'calendar' : 'false';
         }
@@ -454,7 +447,6 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
                 later(4500, () => {
                     if (ticket !== notification || root.hidden) return;
                     state = nightMove(state, 'arrive');
-                    saveNight();
                     draw();
                 }, { readingTime: true });
             }
@@ -504,9 +496,6 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
             (screen.querySelector('button[aria-pressed="true"]') || screen.querySelector('button') || $('#handset')).focus({ preventScroll: true });
         }
     }
-    function saveNight() {
-        try { localStorage.setItem(nightKey, JSON.stringify(state)); } catch { }
-    }
     let previousTab;
     function callIT() {
         previousTab = page;
@@ -518,7 +507,6 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
             state = nightMove(state, 'directory');
             page = '';
             phoneUp = false;
-            saveNight();
             draw();
         });
     }
@@ -529,7 +517,6 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
             if (action !== 'read' || $('#sms-alert').hidden) return;
             state = nightMove(state, action);
             page = 'messages';
-            saveNight();
             draw();
             if (!reduceMotion) app.animate?.([
                 { opacity: 0, transform: 'translateY(-8%) scale(.9)' },
@@ -578,7 +565,6 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
             if (next !== state) {
                 state = next;
                 page = 'messages';
-                saveNight();
                 return draw(Object.hasOwn(dinnerReplies, action));
             }
         }
@@ -590,7 +576,6 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         } else if (state.step === 'contact' && Object.hasOwn(replies, action)) {
             state = nightMove(state, action);
             page = '';
-            saveNight();
             return draw(true);
         } else {
             const next = nightMove(state, action);
@@ -600,15 +585,12 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
             page = '';
             if (action === 'mismatch' && state.step === 'verify') {
                 hint = 'That number doesn’t match. Check the number on the computer.';
-                saveNight();
                 return draw();
             }
             if (retry) {
-                saveNight();
                 return draw(true);
             }
             if (root.dataset.held === 'login') {
-                saveNight();
                 layer.hidden = true;
                 return playClip(putdown, () => {
                     pickup.hidden = true;
@@ -619,7 +601,6 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
                 });
             }
             phoneUp = state.step === 'dinner';
-            saveNight();
             draw();
             if (!phoneUp) liftOnArrival();
             return;
@@ -667,16 +648,23 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         if (action) act(action);
 
     };
-    return {
-        saved: () => !!state, time, phoneOpen: () => phoneUp, reset() {
-            notification++;
-            state = null;
-            try { localStorage.removeItem(nightKey); return true; } catch { return false; }
-        }, start() {
-            state ??= newShift();
-            setStage('night');
-            phoneUp = incidentSteps.includes(state.step) && state.step !== 'push'; page = ''; hint = ''; digits = '';
-            saveNight(); draw(); if (!phoneUp) liftOnArrival();
+    function stop() {
+        notification++;
+        cancelPlayback?.();
+        for (const clip of [pickup, putdown, calendarPickup]) {
+            clip.pause();
+            clip.hidden = true;
+            if (clip.currentTime) clip.currentTime = 0;
         }
-    };
+        state = drag = null;
+        phoneUp = false;
+        page = hint = digits = previousTab = '';
+        screen.innerHTML = laptopHTML = app.innerHTML = $('#night-end').innerHTML = '';
+    }
+    function start() {
+        state = newShift();
+        setStage('night');
+        draw();
+    }
+    return { start, stop, time, phoneOpen: () => phoneUp };
 }

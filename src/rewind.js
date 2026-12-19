@@ -1,4 +1,4 @@
-import {newMorning,readRewind,openFile,advanceNotes,noteText,deskTime,leakTiming,holdDuration} from './engine.js';
+import {newMorning,openFile,advanceNotes,noteText,deskTime,leakTiming,holdDuration} from './engine.js';
 
 const proposalName='Commercial Proposal.docx',notesName='Internal Negotiation Notes.docx';
 const shapes={
@@ -24,7 +24,6 @@ const shapes={
  rewind:'M2 12l9-7v14ZM12 12l9-7v14Z'
 };
 const glyph=name=>`<svg class="rw-glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="${shapes[name]}"/></svg>`;
-// Keep the original keys for saved games and permission controls.
 const contacts={
  sarah:{title:'Sarah Mitchell',org:'Aster &amp; Co.',initials:'SM'},
  priya:{title:'Supervisor',org:'Aster &amp; Co.',initials:'S'},
@@ -195,25 +194,12 @@ function accessPanel(state,menu){
 }
 
 export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
- const key='aster-6-rewind-v2';
  const deck=$('#rewind'),intro=$('#briefing');
- let state=null,active=false,frame,previous,age,checkpointAt;
+ let state=null,active=false,frame,previous,age;
  let menu='',notice='',dismissed='',cursor,lines,lastText,hold=0,press=null,outcome=null,after=0;
- try{state=readRewind(JSON.parse(localStorage.getItem(key)));}catch{}
- function save(){
-  try{localStorage.setItem(key,JSON.stringify(outcome?{scene:outcome}:state));}catch{}
- }
- function reset(){
-  state=null;
-  try{localStorage.removeItem(key);return true;}catch{return false;}
- }
  function start(){
-  if(!state){
-   setStage('briefing');
-   intro.innerHTML=briefing(icon);
-   return;
-  }
-  enter(state);
+  setStage('briefing');
+  intro.innerHTML=briefing(icon);
  }
  intro.onclick=e=>{
   if(e.target.closest('[data-rw="begin"]'))enter({scene:'opening'});
@@ -222,11 +208,10 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
   state=next;
   active=true;
   previous=performance.now();
-  age=checkpointAt=after=hold=0;
+  age=after=hold=0;
   press=outcome=null;
   menu=notice=dismissed='';
   setStage('rewind');
-  save();
   const morning=state.scene==='morning';
   deck.style.opacity='';
   if(state.scene==='opening'){
@@ -254,16 +239,13 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
  function stop(){
   active=false;
   cancelAnimationFrame(frame);
-  if(state&&outcome)state={scene:outcome};
-  if(state)save();
-  press=null;
+  state=press=cursor=lines=lastText=null;
   deck.innerHTML='';
  }
  function suspend(){
   if(!active)return;
   previous=performance.now();
   press=null;
-  save();
  }
  document.addEventListener('visibilitychange',suspend);
  window.addEventListener?.('pagehide',suspend);
@@ -299,7 +281,6 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
    paintNotes();
   }
   notifications();
-  save();
  }
  function paintNotes(){
   const elapsed=state.elapsed;
@@ -375,7 +356,6 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
    paintNotes();
    notifications();
    showMenu('people');
-   save();
   }
  }
  deck.oninput=e=>{
@@ -481,14 +461,9 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
    $('footer').inert=true;
    $('.rw-word').classList.remove('rw-restored');
    $('.rw-canvas').scrollTop=0;
-   save();
   }
   if(state.window==='notes')paintNotes();
   notifications();
-  if(!outcome&&state.elapsed!==null&&state.priya==='edit'&&age-checkpointAt>1000){
-   checkpointAt=age;
-   save();
-  }
  }
  function tick(now){
   if(!active)return;
@@ -497,5 +472,5 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
   if(scene!==state.scene||scene==='won'&&age>=6500)return;
   frame=requestAnimationFrame(tick);
  }
- return {start,stop,reset,saved:()=>!!state,won:()=>state?.scene==='won',time:()=>deskTime(state?.scene==='morning'?0:1)};
+ return {start,stop,time:()=>deskTime(1)};
 }

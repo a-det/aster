@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {newMorning,readRewind,openFile,advanceNotes,noteText,deskTime,leakTiming} from '../src/engine.js';
+import {newMorning,openFile,advanceNotes,noteText,deskTime,leakTiming} from '../src/engine.js';
 
 test('exploration is untimed until the first opening of the notes',()=>{
  const state=newMorning();
@@ -19,18 +19,17 @@ test('exploration is untimed until the first opening of the notes',()=>{
  assert.deepEqual([0,.5,1].map(deskTime),['08:53','09:30','10:07']);
 });
 
-test('the five-second reading pause survives switching files and resuming',()=>{
+test('the five-second reading pause survives switching files',()=>{
  const state=newMorning();
  openFile(state,'notes');
  advanceNotes(state,3000);
  openFile(state,'proposal');
- const resumed=readRewind(state);
- advanceNotes(resumed,1999);
- openFile(resumed,'notes');
- assert.equal(resumed.elapsed,4999);
- assert.deepEqual(noteText(resumed.elapsed),['','','']);
- advanceNotes(resumed,251);
- assert.equal(noteText(resumed.elapsed)[0],'W');
+ advanceNotes(state,1999);
+ openFile(state,'notes');
+ assert.equal(state.elapsed,4999);
+ assert.deepEqual(noteText(state.elapsed),['','','']);
+ advanceNotes(state,251);
+ assert.equal(noteText(state.elapsed)[0],'W');
 });
 
 test('The external client arrives during typing and the complete limit appears only at the deadline',()=>{
@@ -68,13 +67,4 @@ test('restoring supervisor access allows typing to finish without waiting throug
  advanceNotes(state,2000);
  assert.equal(state.elapsed,50000);
  assert.equal(advanceNotes(state,5000),'won');
-});
-
-test('resume preserves access and time while rejecting invalid checkpoints',()=>{
- const state={...newMorning(),elapsed:52123,elena:'none',window:'proposal'};
- assert.deepEqual(readRewind(state),state);
- assert.equal(advanceNotes(readRewind(state),2877),'won');
- for(const scene of ['opening','won'])assert.deepEqual(readRewind({scene}),{scene});
- for(const data of [null,{scene:'access'},{...state,elapsed:55000},{...state,elena:'invalid'},{...state,window:'other'}])
-  assert.equal(readRewind(data),null);
 });

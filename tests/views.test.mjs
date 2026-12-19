@@ -5,9 +5,9 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 function session(){
  const elements=new Map();
- const element=()=>({style:{},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false;}},setAttribute(){},addEventListener(){},insertAdjacentHTML(){},append(){},focus(){},remove(){},querySelector(){return element();},querySelectorAll(){return []},innerHTML:'',textContent:'',hidden:false});
+ const element=()=>({style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false;}},setAttribute(){},addEventListener(){},insertAdjacentHTML(){},append(child){elements.set('#'+child.id,child);},pause(){},focus(){},remove(){},querySelector(){return element();},querySelectorAll(){return []},innerHTML:'',textContent:'',hidden:false});
  const document={hidden:false,activeElement:null,querySelector(s){if(!elements.has(s))elements.set(s,element());return elements.get(s);},querySelectorAll(){return []},createElement:element,addEventListener(){},body:element()};
- const context=vm.createContext({document,window:{},innerWidth:1440,innerHeight:1000,localStorage:{getItem(){return null},setItem(){}},setTimeout(){},clearTimeout(){},setInterval(){},Date,console,location:{reload(){}}});
+ const context=vm.createContext({document,window:{addEventListener(key,fn){this[key]=fn;}},innerWidth:1920,innerHeight:1080,setTimeout(fn){return fn;},clearTimeout(){},setInterval(){},Date,console,location:{reload(){}}});
  const code=['engine','rewind','night','redactor'].map(n=>readFileSync('src/'+n+'.js','utf8')).join('\n').replace(/^import .*?;\n/gm,'').replace(/^export /gm,'')+'\n'+readFileSync('src/app.js','utf8').replace(/^import .*?;\n/gm,'');
  vm.runInContext(code,context);
  return expression=>vm.runInContext(expression,context);
@@ -15,7 +15,11 @@ function session(){
 test('standalone artifact includes all code and no remote dependencies',()=>{
  const html=readFileSync('dist/index.html','utf8');
  assert.ok(!html.includes('src="src/app.js"'));
- assert.equal(html.match(/data:video\/mp4;base64,/g)?.length,3);
+ assert.equal(html.match(/data:video\/mp4;base64,/g)?.length,4);
+ for(const name of ['reception.jpg','badges.jpg','reception.mp4']){
+  assert.ok(html.includes(readFileSync('src/'+name).toString('base64')));
+ }
+ assert.doesNotMatch(html,/localStorage|sessionStorage|Reset progress|Continue The Information Leak/);
  assert.ok(!html.includes('href="src/style.css"'));
  assert.ok(!/<(?:script|link)[^>]+(?:src|href)="https?:/.test(html));
  const script=html.match(/<script>([\s\S]*)<\/script>/)[1];
@@ -25,30 +29,36 @@ test('the offline build includes the three-sided monitor',()=>{
  const html=readFileSync('dist/index.html','utf8');
  assert.ok(html.includes(readFileSync('src/office.png').toString('base64')));
 });
-test('badge previews and minigame titles omit chapter labels',()=>{
+test('arrival plays once, waits for the clip and returns to a fresh opening on history navigation',()=>{
  const run=session();
- for(const i of [0,1,2]){
-  run(`showBadges();preview(${i});scanBadge(${i})`);
-  assert.doesNotMatch(run("$('#case-status').textContent"),/chapter/i);
-  const title=run("$('#chapter div').innerHTML");
-  assert.doesNotMatch(title,/chapter/i);
-  assert.ok(title.includes(run(`stories[${i}].title`)));
- }
+ assert.equal(run("stage"),'intro');
+ run("let plays=0;reception.play=()=>{plays++;return Promise.resolve()};$('#play').onclick();$('#play').onclick()");
+ assert.equal(run("plays"),1);
+ assert.equal(run("stage"),'arriving');
+ run("reception.onplaying();reception.onended()");
+ assert.equal(run("stage"),'lobby');
+ run("$('#pass0').onclick();window.pagehide({persisted:true})");
+ assert.equal(run("pending.size"),0);
+ assert.equal(run("stage"),'intro');
+ run("reception.error=true;$('#play').onclick()");
+ assert.equal(run("stage"),'lobby');
 });
-test('badge previews keep the case paused and Daniel can start his minigame',()=>{
+test('a single click on each badge launches the matching story in left-to-right order',()=>{
  const run=session();
- assert.equal(run('showBadges();stage'),'lobby');
- for(const i of [2]){
-  assert.equal(run(`preview(${i});stage`),'lobby');
-  assert.match(run("$('#case-status').textContent"),/Scan badge/);
+ for(const [i,title,name,time,stage] of [
+  [0,'After Hours','Alex Morgan','21:42','night'],
+  [1,'The Information Leak','Sarah Mitchell','10:07','briefing'],
+  [2,'The Redactor','Daniel Brooks','15:40','redactor']
+ ]){
+  run(`showBadges();$('#pass${i}').onfocus()`);
+  assert.equal(run("stage"),'lobby');
+  assert.equal(run("$('#story-title').textContent"),title);
+  run(`$('#pass${i}').onclick()`);
+  assert.equal(run("stage"),'chapter');
+  assert.equal(run("$('#chapter h2').textContent"),title);
+  assert.equal(run("$('#chapter span').textContent"),name+'　·　'+time);
+  assert.equal(run("[...pending][0]();stage"),stage);
  }
- assert.equal(run("scanBadge(2);stage"),'scan');
- run("showBadges()");
- assert.equal(run("preview(1);$('#story-title').textContent"),'After Hours');
- assert.equal(run('scanBadge(1);stage'),'scan');
- run("showBadges()");
- assert.equal(run('preview(0);scanBadge();stage'),'scan');
- assert.equal(run('playIntro();stage'),'intro');
 });
 test('Sarah’s briefing shows the folder, both documents and no permission lesson',()=>{
  const run=session();
@@ -58,7 +68,6 @@ test('Sarah’s briefing shows the folder, both documents and no permission less
  assert.match(html,/Yesterday, you shared a folder.*External Client/s);
  assert.match(html,/Commercial Proposal.docx.*Internal Negotiation Notes.docx.*Click to begin/s);
  assert.doesNotMatch(html,/12%|Manage Access|internal use only|STEP/i);
- assert.equal(run('rewind.saved()'),false);
 });
 test('Outlook repeats the opening on failure and delivers the signed agreement on success',()=>{
  const run=session();
@@ -88,15 +97,14 @@ test('the internal file has document-level sharing, separate from the client pro
  assert.doesNotMatch(run('wordWindow(icon,false)'),/INTERNAL ONLY|12%| Share<\/button>/);
  assert.match(run("accessPanel(newMorning(),'elena')"),/Supervisor.*Can edit.*External Client.*Access through Northstar folder.*Can view.*Remove access/s);
 });
-test('releasing early restores Outlook, a full hold saves an untimed morning',()=>{
+test('releasing early restores Outlook, a full hold starts a fresh morning and leaving discards it',()=>{
  const run=session();
  run(`
-  let ms=0,frame,stored;
+  let ms=0,frame;
   const performance={now:()=>ms};
   const requestAnimationFrame=callback=>{frame=callback;};
   const cancelAnimationFrame=()=>{};
   const advance=duration=>frame(ms+=duration);
-  localStorage.setItem=(key,value)=>stored=[key,JSON.parse(value)];
   const hold=$('.rw-hold');
   hold.toggleAttribute=hold.setPointerCapture=hold.style.setProperty=()=>{};
   const press=()=>$('#rewind').onpointerdown({target:{closest:()=>hold},button:0,pointerId:1});
@@ -109,12 +117,12 @@ test('releasing early restores Outlook, a full hold saves an untimed morning',()
  assert.match(run("$('#clock').textContent"),/^09:30/);
  run("$('#rewind').onpointerup({pointerId:1});advance(600)");
  assert.match(run("$('#clock').textContent"),/^10:07/);
- assert.equal(run("stored[1].scene"),'opening');
- run("press();advance(2500);advance(65000);showBadges()");
- assert.equal(run("stored[0]"),'aster-6-rewind-v2');
- assert.equal(run("stored[1].elapsed"),null);
- assert.equal(run("rewind.time()"),'08:53');
- assert.match(run("$('#case-status').textContent"),/Resume The Information Leak/);
+ run("press();advance(2500);advance(65000)");
+ assert.match(run("$('#clock').textContent"),/^08:53/);
+ run("showBadges();rewind.start()");
+ assert.equal(run("stage"),'briefing');
+ assert.equal(run("$('#rewind').innerHTML"),'');
+ assert.equal(run("rewind.time()"),'10:07');
 });
 test('incoming phone events lift once and manual pickup cancels a pending lift',()=>{
  const run=session();
@@ -266,48 +274,47 @@ test('the follow-up texts and simulated requests agree and the third miss closes
  assert.match(run("$('#night-end').innerHTML"),/Account locked.*IT alerted/);
 });
 
-test('legacy work resumes on Friday and orientation always shows the same details',()=>{
+test('leaving the calendar discards the shift and cancels the pending phone pickup',()=>{
  const run=session();
- run(`let stored={step:'work',printed:null,preview:2};
- localStorage.getItem=()=>JSON.stringify(stored);
- const sim=createAfterHours({$,icon,setStage,showBadges,later});
- sim.start();
- const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});`);
+ run(`const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
+ night.start();tap('portal');tap('signin');tap('phone');tap('approve')`);
  const screen=()=>run("$('#night-screen').innerHTML");
  assert.match(screen(),/Friday, 20 November/);
  run("tap('day23');tap('event1');tap('day23');tap('event0')");
  assert.match(screen(),/Monday, 23 November.*New employee orientation.*08:45/s);
- assert.doesNotMatch(screen(),/match-code/);
- assert.equal(run('sim.time()'),'21:47');
+ assert.equal(run('night.time()'),'21:47');
+ run("tap('stories')");
+ assert.equal(run('stage'),'lobby');
+ assert.equal(run('pending.size'),0);
+ run("night.start()");
+ assert.match(screen(),/Microsoft Teams.*Open company portal/s);
+ assert.equal(run("night.time()"),'21:42');
+ assert.equal(run("night.phoneOpen()"),false);
 });
-test('After Hours resumes current saves and ignores removed report stages',()=>{
+test('a cached page discards a phone video in progress',()=>{
  const run=session();
- run(`let stored;
- localStorage.getItem=()=>JSON.stringify(stored);
- let connect; const loadShift=()=>createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>connect=fn});`);
- for(const step of ['alert','review','secure','finish','exit','end','recap']){
-  assert.equal(run(`stored={step:'${step}',parts:[0,1],requests:[]};loadShift().saved()`),false);
- }
- run("stored={step:'again',parts:[0,1],requests:['deny']};const sim=loadShift();sim.start()");
- assert.equal(run('sim.time()'),'21:49');
- assert.match(run("$('#night-screen').innerHTML"),/New employee orientation.*08:45/s);
- run("const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});tap('phone');connect();tap('read');tap('spring');tap('recent')");
- assert.match(run("$('#phone-app').innerHTML"),/Calls.*Contacts.*Keypad/s);
- run("tap('keypad')");
- assert.match(run("$('#phone-app').innerHTML"),/dial-pad/);
- run("tap('contacts');tap('directory');connect()");
- assert.match(run("$('#night-end').innerHTML"),/21:49.*Account protected.*You called the IT Service Desk/);
+ run(`const clip=$('#login-pickup');
+ clip.play=()=>Promise.resolve();
+ const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
+ night.start();tap('portal');tap('signin');tap('phone');
+ const ended=clip.onended;
+ window.pagehide({persisted:true});ended();`);
+ assert.equal(run("stage"),'intro');
+ assert.equal(run("night.phoneOpen()"),false);
+ assert.ok(run("clip.hidden && !$('#night').inert"));
 });
-
 test('IT can be called from Phone or Contacts throughout the incident, including SMS retries',()=>{
- for(const step of ['push','chat','again','contact','warning','decision']){
+ const chat="tap('deny');next();tap('read');";
+ const again=chat+"tap('leaving');next();next();tap('read');";
+ const warning=again+"tap('ask');";
+ for(const actions of ['',chat,again,warning,warning+"next();tap('miss');tap('miss');"]){
   for(const tab of ['recent','contacts','keypad']){
    const run=session();
    run(`let next;
-    localStorage.getItem=()=>JSON.stringify({step:'${step}',printed:0,preview:1,round:${step==='decision'?2:0}});
     const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>next=fn});
     const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
-    sim.start();if('${step}'==='push')next();if('${step}'==='again'){next();tap('read')}tap('spring')`);
+    sim.start();tap('portal');tap('signin');next();tap('approve');tap('day23');tap('event0');next();
+    ${actions}tap('spring')`);
    assert.match(run("$('#phone-app').innerHTML"),/data-ah="contacts"/);
    run(`tap('${tab}')`);
    if(tab==='keypad') run("tap('digit1');tap('digit0');tap('digit1');tap('dial')");
@@ -324,25 +331,24 @@ test('IT can be called from Phone or Contacts throughout the incident, including
  }
 });
 
-test('retry clears only the rejected copy and saves the same document number',()=>{
- for(const index of [0,1,2]){
-  const run=session();
-  run(`
-   let saved={index:${index},ink:[0],submitted:false};
-   localStorage.getItem=()=>JSON.stringify(saved);
-   localStorage.setItem=(_,value)=>saved=JSON.parse(value);
-   const audit=createRedactor({$,setStage,showBadges});
-   const clickRed=red=>$('#redactor').onclick({target:{closest:()=>({dataset:{red}})}});
-   audit.start();
-   clickRed('submit');
-  `);
-  assert.match(run("$('#redactor').innerHTML"),/data-red="retry">Retry document/);
-  run("clickRed('retry')");
-  assert.deepEqual(JSON.parse(run('JSON.stringify(saved)')),{index,ink:[],submitted:false});
- }
-});
-
-test('the audit introduction precedes a new copy and skips saved progress',()=>{
+// Use the marker's pointer handlers to prepare each document for submission.
+function startAudit(run){
+ run(`
+  const root=$('#redactor'), sheet=root.querySelector('.rd-page');
+  const query=root.querySelector;
+  root.querySelector=selector=>selector==='.rd-page'?sheet:query(selector);
+  sheet.contains=()=>true;
+  sheet.setPointerCapture=()=>{};
+  const clickRed=red=>root.onclick({target:{closest:()=>({dataset:{red}})}});
+  const mark=id=>{
+   document.elementFromPoint=()=>({closest:()=>({dataset:{word:id},classList:{contains:()=>false,add(){}}})});
+   sheet.onpointerdown({button:0,pointerId:1,clientX:0,clientY:0});
+   sheet.onlostpointercapture();
+  };
+  red.start();clickRed('begin');
+ `);
+}
+test('leaving an audit always brings back the introduction on reentry',()=>{
  const run=session();
  run(`
   const clickRed=red=>$('#redactor').onclick({target:{closest:()=>({dataset:{red}})}});
@@ -350,17 +356,15 @@ test('the audit introduction precedes a new copy and skips saved progress',()=>{
   clickRed('submit');
  `);
  const view=()=>run("$('#redactor').innerHTML");
- assert.equal(run('red.saved()'),false);
  assert.match(view(),/confidential[\s\S]+stamp each copy[\s\S]+SUBMITTED[\s\S]+data-red="begin"/);
  assert.doesNotMatch(view(),/data-word=|data-red="submit"/);
  run("clickRed('begin')");
- assert.equal(run('red.saved()'),true);
  assert.match(view(),/data-word=/);
  assert.match(view(),/class="rd-tool" data-red="submit" aria-label="Stamp and submit this document" title="Stamp and submit"/);
  assert.match(view(),/<p>Once you're done, stamp each copy and hand it over to the auditor.<\/p>/);
  assert.doesNotMatch(view(),/Hand in|Delivery is final|Click a word/);
- run('red.start()');
- assert.doesNotMatch(view(),/data-red="begin"/);
+ run("clickRed('stories');red.start()");
+ assert.match(view(),/data-red="begin"/);
 });
 
 test('a second click during the ink transition cannot hand in the new copy',()=>{
@@ -380,27 +384,33 @@ test('a second click during the ink transition cannot hand in the new copy',()=>
  assert.doesNotMatch(run("$('#redactor').innerHTML"),/rd-result/);
  run("finish();document.startViewTransition=()=>{throw Error('Unexpected wipe')};clickRed('submit')");
  assert.match(run("$('#redactor').innerHTML"),/rd-stamp rejected">SUBMITTED/);
- run('red.start()');
- assert.doesNotMatch(run("$('#redactor').innerHTML"),/SUBMITTED/);
- assert.match(run("$('#redactor').innerHTML"),/rd-result rejected/);
+ run("showBadges();red.start()");
+ assert.match(run("$('#redactor').innerHTML"),/rd-intro/);
 });
 
-test('the submission stamp matches the review for each document',()=>{
+test('retry clears the rejected sheet and a correct submission advances to the next document',()=>{
+ const run=session();
+ startAudit(run);
  for(const index of [0,1,2]){
-  const run=session();
-  run(`
-   const index=${index}, doc=auditFiles[index];
-   const ink=printAudit(doc).groups.flatMap((group,i)=>doc.fields[i][2]?[]:group);
-   localStorage.getItem=()=>JSON.stringify({index,ink,submitted:false});
-   const audit=createRedactor({$,setStage,showBadges});
-   audit.start();
-   $('#redactor').onclick({target:{closest:()=>({dataset:{red:'submit'}})}});
-  `);
-  assert.match(run("$('#redactor').innerHTML"),/rd-stamp accepted.*SUBMITTED[\s\S]+rd-result"[\s\S]+(Copy accepted|Audit complete)/);
-  const result=run("$('#redactor').innerHTML").split('role="status"').at(-1);
+  const view=()=>run("$('#redactor').innerHTML");
+  const ref=run(`auditFiles[${index}].ref`);
+  run(`mark(printAudit(auditFiles[${index}]).groups[0][0]);clickRed('submit')`);
+  assert.match(view(),/data-red="retry">Retry document/);
+  run("clickRed('retry')");
+  assert.ok(view().includes(ref));
+  run(`{
+   const doc=auditFiles[${index}];
+   printAudit(doc).groups.flatMap((group,i)=>doc.fields[i][2]?[]:group).forEach(mark);
+   clickRed('submit');
+  }`);
+  assert.match(view(),/rd-stamp accepted.*SUBMITTED[\s\S]+rd-result"[\s\S]+(Copy accepted|Audit complete)/);
+  const result=view().split('role="status"').at(-1);
   const buttons=Array.from(result.matchAll(/data-red="(.*?)"/g),match=>match[1]);
   assert.deepEqual(buttons,index===2?['stories','again']:['next','stories']);
+  if(index<2)run("clickRed('next')");
  }
+ run("clickRed('again')");
+ assert.match(run("$('#redactor').innerHTML"),/rd-intro/);
 });
 
 test('Monday pickup keeps the phone in hand through denial and messages',()=>{
@@ -462,18 +472,17 @@ test('a failed login video still allows the player to finish signing in',()=>{
  assert.match(run("tap('approve');$('#night-screen').innerHTML"),/hr-calendar/);
 });
 
-test('reduced motion and saved messages show the held phone without playback',()=>{
+test('reduced motion shows the held phone through incoming messages without playback',()=>{
  const run=session();
  run(`let lift;
  const clip=$('#calendar-pickup');
  clip.play=()=>{throw Error('Unexpected playback')};
  const options={$,icon,setStage,showBadges,later:(_,fn)=>lift=fn};
- localStorage.getItem=()=>JSON.stringify({...newShift(),step:'work'});
  const sim=createAfterHours({...options,reduceMotion:true});
  const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
- sim.start();tap('day23');tap('event0');lift();`);
+ sim.start();tap('portal');tap('signin');lift();tap('approve');tap('day23');tap('event0');lift();`);
  assert.ok(run("clip.hidden && $('#night').dataset.held==='calendar' && !$('#phone-layer').hidden"));
- run("localStorage.getItem=()=>JSON.stringify({...newShift(),step:'chat'});createAfterHours(options).start()");
+ run("tap('deny');lift();tap('read')");
  assert.ok(run("clip.hidden && $('#night').dataset.held==='calendar' && !$('#phone-layer').hidden"));
  assert.match(run("$('#phone-app').innerHTML"),/Sarah Mitchell/);
 });
