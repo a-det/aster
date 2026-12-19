@@ -10,13 +10,14 @@ function session(){
  const context=vm.createContext({document,window:{addEventListener(key,fn){this[key]=fn;}},innerWidth:1920,innerHeight:1080,setTimeout(fn){return fn;},clearTimeout(){},setInterval(){},Date,console,location:{reload(){}}});
  const code=['engine','rewind','night','redactor'].map(n=>readFileSync('src/'+n+'.js','utf8')).join('\n').replace(/^import .*?;\n/gm,'').replace(/^export /gm,'')+'\n'+readFileSync('src/app.js','utf8').replace(/^import .*?;\n/gm,'');
  vm.runInContext(code,context);
+ elements.get("#alex-badge").play=()=>Promise.resolve();
  return expression=>vm.runInContext(expression,context);
 }
 test('standalone artifact includes all code and no remote dependencies',()=>{
  const html=readFileSync('dist/index.html','utf8');
  assert.ok(!html.includes('src="src/app.js"'));
- assert.equal(html.match(/data:video\/mp4;base64,/g)?.length,4);
- for(const name of ['reception.jpg','badges.jpg','reception.mp4']){
+ assert.equal(html.match(/data:video\/mp4;base64,/g)?.length,5);
+ for(const name of ['reception.jpg','badges.jpg','reception.mp4','alex-badge.mp4']){
   assert.ok(html.includes(readFileSync('src/'+name).toString('base64')));
  }
  assert.doesNotMatch(html,/localStorage|sessionStorage|Reset progress|Continue The Information Leak/);
@@ -74,10 +75,27 @@ test('badge previews follow pointer and keyboard focus until a story is selected
  assert.equal(run("$('#chapter').hidden"),false);
  assert.equal(run("$('#chapter h2').textContent"),'The Redactor');
 });
-test('a single click on each badge launches the matching story in left-to-right order',()=>{
+test('Alex starts after the scan, ignores extra clicks and can leave and retry',()=>{
+ const run=session();
+ run("showBadges();$('#pass0').onclick();alexBadge.onplaying();$('#pass1').onclick()");
+ assert.equal(run("stage"),'scanning');
+ assert.equal(run("alexBadge.hidden || !chapter.hidden"),false);
+ run("showBadges();alexBadge.onended()");
+ assert.equal(run("stage"),'lobby');
+ run("alexBadge.currentTime=2;$('#pass0').onclick()");
+ assert.equal(run("alexBadge.currentTime"),0);
+ run("alexBadge.onended()");
+ assert.equal(run("stage"),'night');
+ assert.equal(run("alexBadge.hidden"),true);
+});
+test('a failed scan still starts After Hours',()=>{
+ const run=session();
+ run("showBadges();$('#pass0').onclick();alexBadge.onerror()");
+ assert.equal(run("stage"),'night');
+});
+test('Sarah and Daniel start after their title cards',()=>{
  const run=session();
  for(const [i,title,name,time,stage] of [
-  [0,'After Hours','Alex Morgan','21:42','night'],
   [1,'The Information Leak','Sarah Mitchell','10:07','briefing'],
   [2,'The Redactor','Daniel Brooks','15:40','redactor']
  ]){

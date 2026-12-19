@@ -34,6 +34,7 @@ const stories=[
  {name:'Daniel Brooks',title:'The Redactor',game:red}
 ];
 const reception=$('#reception');
+const alexBadge=$('#alex-badge');
 const badgeHeading=$('#lobby h2');
 const chapter=$('#chapter');
 let hoveredBadge,focusedBadge;
@@ -50,6 +51,10 @@ function setStage(next){
  if(stage==='rewind'&&next!==stage)rewind.stop();
  if(stage==='night'&&next!==stage)night.stop();
  if(stage==='redactor'&&next!==stage)red.stop();
+ if(stage==='scanning'){
+  alexBadge.pause();
+  alexBadge.hidden=true;
+ }
  if(stage==='arriving'){
   reception.pause();
   reception.hidden=true;
@@ -90,6 +95,20 @@ $('#play').onclick=()=>{
  later(9000,finishArrival);
  reception.play().catch(finishArrival);
 };
+function finishScan(){
+ if(stage==='scanning')night.start();
+}
+alexBadge.onended=alexBadge.onerror=finishScan;
+alexBadge.onplaying=()=>{if(stage==='scanning')alexBadge.hidden=false;};
+function scanBadge(){
+ if(reduceMotion||alexBadge.error)return night.start();
+ setStage('scanning');
+ alexBadge.currentTime=0;
+ later(9000,finishScan);
+ alexBadge.play().catch(error=>{
+  if(error.name!=='AbortError')finishScan();
+ });
+}
 stories.forEach(({name,title,game},i)=>{
  const pass=document.createElement('button');
  pass.id='pass'+i;
@@ -102,6 +121,7 @@ stories.forEach(({name,title,game},i)=>{
  pass.onpointerleave=()=>{hoveredBadge=null;previewBadge(focusedBadge);};
  pass.onclick=()=>{
   if(stage!=='lobby')return;
+  if(game===night)return scanBadge();
   $('#chapter h2').textContent=title;
   $('#chapter span').textContent=name+'　·　'+game.time();
   setStage('chapter');
