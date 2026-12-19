@@ -15,7 +15,7 @@ function session(){
 test('standalone artifact includes all code and no remote dependencies',()=>{
  const html=readFileSync('dist/index.html','utf8');
  assert.ok(!html.includes('src="src/app.js"'));
- assert.equal(html.match(/data:video\/mp4;base64,/g)?.length,2);
+ assert.equal(html.match(/data:video\/mp4;base64,/g)?.length,3);
  assert.ok(!html.includes('href="src/style.css"'));
  assert.ok(!/<(?:script|link)[^>]+(?:src|href)="https?:/.test(html));
  const script=html.match(/<script>([\s\S]*)<\/script>/)[1];
@@ -353,13 +353,14 @@ test('the submission stamp matches the review for each document',()=>{
  }
 });
 
-test('login clips surround number matching and leave later requests alone',()=>{
+test('Monday pickup keeps the phone in hand through denial and messages',()=>{
  const run=session();
  run(`let lift, plays=[];
  const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
  const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
  const up=$('#login-pickup'), down=$('#login-putdown');
- for(const clip of [up,down]) clip.play=()=>{plays.push(clip);return Promise.resolve()};
+ const second=$('#calendar-pickup');
+ for(const clip of [up,down,second]) clip.play=()=>{plays.push(clip);return Promise.resolve()};
  up.hidden=true;up.currentTime=0;
  sim.start();tap('portal');tap('signin');`);
  assert.ok(run("!up.hidden && up.currentTime===0 && plays.length===0"));
@@ -374,7 +375,11 @@ test('login clips surround number matching and leave later requests alone',()=>{
  assert.ok(run("up.hidden && down.hidden && !sim.phoneOpen()"));
  assert.match(run("$('#night-screen').innerHTML"),/hr-calendar/);
  run("tap('day23');tap('event0');lift()");
- assert.ok(run("plays.length===2 && !$('#phone-layer').hidden"));
+ assert.ok(run("plays.length===3 && plays[2]===second && $('#phone-layer').hidden"));
+ run("second.onended();tap('deny');lift();tap('read')");
+ assert.ok(run("second.hidden && !$('#phone-layer').hidden && plays.length===3 && $('#night').dataset.held==='calendar'"));
+ run("tap('directory');lift()");
+ assert.ok(run("$('#phone-layer').hidden && $('#night').dataset.held==='false' && plays.length===3"));
 });
 
 test('sign-in blends the ready video over the login card and back to the calendar',()=>{
@@ -405,4 +410,20 @@ test('a failed login video still allows the player to finish signing in',()=>{
  night.start();tap('portal');tap('signin');tap('phone');up.onerror();`);
  assert.ok(run("!$('#night').inert && up.hidden && !$('#phone-layer').hidden"));
  assert.match(run("tap('approve');$('#night-screen').innerHTML"),/hr-calendar/);
+});
+
+test('reduced motion and saved messages show the held phone without playback',()=>{
+ const run=session();
+ run(`let lift;
+ const clip=$('#calendar-pickup');
+ clip.play=()=>{throw Error('Unexpected playback')};
+ const options={$,icon,setStage,showBadges,later:(_,fn)=>lift=fn};
+ localStorage.getItem=()=>JSON.stringify({...newShift(),step:'work'});
+ const sim=createAfterHours({...options,reduceMotion:true});
+ const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
+ sim.start();tap('day23');tap('event0');lift();`);
+ assert.ok(run("clip.hidden && $('#night').dataset.held==='calendar' && !$('#phone-layer').hidden"));
+ run("localStorage.getItem=()=>JSON.stringify({...newShift(),step:'chat'});createAfterHours(options).start()");
+ assert.ok(run("clip.hidden && $('#night').dataset.held==='calendar' && !$('#phone-layer').hidden"));
+ assert.match(run("$('#phone-app').innerHTML"),/Sarah Mitchell/);
 });

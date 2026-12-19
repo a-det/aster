@@ -129,9 +129,11 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
     const phoneAvailable = () => state.step === 'verify' || incidentSteps.includes(state.step);
     let notification = 0;
     const pickup = $('#login-pickup'), putdown = $('#login-putdown');
+    const calendarPickup = $('#calendar-pickup');
+    const pickupClip = () => state.step === 'verify' ? pickup : calendarPickup;
     let moving = false;
     const canPlay = clip => !reduceMotion && clip.play && !clip.error;
-    function blendLoginClip(clip) {
+    function blendClip(clip) {
         const leaving = clip === putdown;
         const blend = clip.animate?.([
             { opacity: 0, filter: 'blur(0px)' },
@@ -148,7 +150,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
             blend.cancel();
         };
     }
-    function playLoginClip(clip, complete) {
+    function playClip(clip, complete) {
         if (!canPlay(clip)) {
             clip.hidden = true;
             return complete(false);
@@ -163,7 +165,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
             if (!success) clip.pause();
             clip.hidden = !success;
             // Keep the last frame above the calendar as it becomes interactive.
-            if (success && clip === putdown) blendLoginClip(clip);
+            if (success && clip === putdown) blendClip(clip);
             complete(success);
         }
         clip.onended = () => finish(true);
@@ -175,10 +177,10 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
     function openPhone() {
         notification++;
         phoneUp = true;
-        if (state.step !== 'verify') return draw();
-        playLoginClip(pickup, held => {
-            // Keep the last frame underneath the live phone controls.
-            root.dataset.held = String(held);
+        const clip = pickupClip();
+        playClip(clip, held => {
+            if (clip === pickup) root.dataset.held = held ? 'login' : 'false';
+            else clip.hidden = true;
             draw();
         });
     }
@@ -186,10 +188,11 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         const ticket = ++notification;
         if (!phoneAvailable()) return;
         // Hold the opening frame during the delay, then play the same video in place.
-        if (state.step === 'verify' && canPlay(pickup)) {
-            if (pickup.currentTime) pickup.currentTime = 0;
-            pickup.hidden = false;
-            if (pickup.readyState >= 2) blendLoginClip(pickup);
+        const clip = pickupClip();
+        if (canPlay(clip)) {
+            if (clip.currentTime) clip.currentTime = 0;
+            clip.hidden = false;
+            if (clip.readyState >= 2) blendClip(clip);
         }
         later(750, () => {
             if (ticket !== notification || root.hidden || phoneUp) return;
@@ -385,6 +388,11 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
 
         const s = state, done = closedSteps.includes(s.step);
         if (s.step !== 'verify') pickup.hidden = true;
+        if (s.step !== 'push') calendarPickup.hidden = true;
+        // The still also restores the same pose on resume and with reduced motion.
+        if (s.step !== 'verify' || !phoneUp) {
+            root.dataset.held = phoneUp && incidentSteps.includes(s.step) ? 'calendar' : 'false';
+        }
         const end = $('#night-end');
         end.hidden = !done;
         $('#night-stories').inert = phoneUp || done;
@@ -599,10 +607,10 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
                 saveNight();
                 return draw(true);
             }
-            if (root.dataset.held === 'true') {
+            if (root.dataset.held === 'login') {
                 saveNight();
                 layer.hidden = true;
-                return playLoginClip(putdown, () => {
+                return playClip(putdown, () => {
                     pickup.hidden = true;
                     pickup.currentTime = 0;
                     root.dataset.held = 'false';
