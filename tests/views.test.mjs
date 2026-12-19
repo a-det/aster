@@ -8,7 +8,7 @@ function session(){
  const element=()=>({style:{},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false;}},setAttribute(){},addEventListener(){},insertAdjacentHTML(){},append(){},focus(){},remove(){},querySelector(){return element();},querySelectorAll(){return []},innerHTML:'',textContent:'',hidden:false});
  const document={hidden:false,activeElement:null,querySelector(s){if(!elements.has(s))elements.set(s,element());return elements.get(s);},querySelectorAll(){return []},createElement:element,addEventListener(){},body:element()};
  const context=vm.createContext({document,window:{},innerWidth:1440,innerHeight:1000,localStorage:{getItem(){return null},setItem(){}},setTimeout(){},clearTimeout(){},setInterval(){},Date,console,location:{reload(){}}});
- const code=['engine','night','redactor'].map(n=>readFileSync('src/'+n+'.js','utf8')).join('\n').replace(/^export /gm,'')+'\n'+readFileSync('src/app.js','utf8').replace(/^import .*?;\n/gm,'');
+ const code=['engine','rewind','night','redactor'].map(n=>readFileSync('src/'+n+'.js','utf8')).join('\n').replace(/^import .*?;\n/gm,'').replace(/^export /gm,'')+'\n'+readFileSync('src/app.js','utf8').replace(/^import .*?;\n/gm,'');
  vm.runInContext(code,context);
  return expression=>vm.runInContext(expression,context);
 }
@@ -52,19 +52,55 @@ test('badge previews keep the case paused and Daniel can start his minigame',()=
  assert.equal(run('preview(0);scanBadge();stage'),'scan');
  assert.equal(run('playIntro();stage'),'intro');
 });
-test('Rewind shows all three work tasks, feedback and a replayable ending',()=>{
+test('Sarah’s briefing shows the folder, both documents and no permission lesson',()=>{
  const run=session();
- for(const [scene,label] of Object.entries({opening:'Rewind to 08:53',note:'Negotiation notes',access:'Manage access',send:'Preview attachment',leak:'What happened',won:'Play again'})){
-  assert.ok(run(`playBeat('${scene}');deck.innerHTML`).includes(label));
-  assert.equal(run('stage'),'rewind');
- }
+ run('rewind.start()');
+ assert.equal(run('stage'),'briefing');
+ const html=run("$('#briefing').innerHTML");
+ assert.match(html,/Yesterday, you shared a folder.*Elena Rossi/s);
+ assert.match(html,/Commercial Proposal.docx.*Internal Negotiation Notes.docx.*Click to begin/s);
+ assert.doesNotMatch(html,/12%|Manage Access|internal use only|STEP/i);
+ assert.equal(run('rewind.saved()'),false);
 });
-test('leaving a checkpoint keeps the scene for Continue',()=>{
+test('Outlook repeats the opening on failure and delivers the signed agreement on success',()=>{
  const run=session();
- run("playBeat('view');showBadges()");
- assert.match(run("$('#case-status').textContent"),/Resume Rewind/);
- run('playIntro();resumeRewind()');
- assert.match(run('deck.innerHTML'),/Rewind to 09:16/);
+ assert.match(run('outlook(icon,false)'),/maximum discount of 12%/);
+ assert.match(run('outlook(icon,true)'),/Signed Agreement.pdf/);
+ assert.doesNotMatch(run('outlook(icon,true)'),/12%/);
+});
+test('the internal file has document-level sharing, separate from the client proposal',()=>{
+ const run=session();
+ assert.match(run('wordWindow(icon,true)'),/data-rw="share"/);
+ assert.doesNotMatch(run('wordWindow(icon,false)'),/Discount authorisation|12%|data-rw="share"/);
+ assert.match(run("accessPanel(newMorning(),'elena')"),/Priya Shah.*Can edit.*Elena Rossi.*Access through Northstar folder.*Can view.*Remove access/s);
+});
+test('releasing early restores Outlook, a full hold saves an untimed morning',()=>{
+ const run=session();
+ run(`
+  let ms=0,frame,stored;
+  const performance={now:()=>ms};
+  const requestAnimationFrame=callback=>{frame=callback;};
+  const cancelAnimationFrame=()=>{};
+  const advance=duration=>frame(ms+=duration);
+  localStorage.setItem=(key,value)=>stored=[key,JSON.parse(value)];
+  const hold=$('.rw-hold');
+  hold.toggleAttribute=hold.setPointerCapture=hold.style.setProperty=()=>{};
+  const press=()=>$('#rewind').onpointerdown({target:{closest:()=>hold},button:0,pointerId:1});
+  rewind.start();
+  $('#briefing').onclick({target:{closest:()=>true}});
+  advance(7000);
+  press();
+  advance(1250);
+ `);
+ assert.match(run("$('#clock').textContent"),/^09:30/);
+ run("$('#rewind').onpointerup({pointerId:1});advance(600)");
+ assert.match(run("$('#clock').textContent"),/^10:07/);
+ assert.equal(run("stored[1].scene"),'opening');
+ run("press();advance(2500);advance(65000);showBadges()");
+ assert.equal(run("stored[0]"),'aster-6-rewind-v2');
+ assert.equal(run("stored[1].elapsed"),null);
+ assert.equal(run("rewind.time()"),'08:53');
+ assert.match(run("$('#case-status').textContent"),/Resume The Information Leak/);
 });
 test('incoming phone events lift once and manual pickup cancels a pending lift',()=>{
  const run=session();

@@ -1,5 +1,5 @@
 import {createRedactor} from './redactor.js';
-import {beats,setbacks,momentOf,checkpoint,resolveAction} from './engine.js';
+import {createRewind} from './rewind.js';
 import {createAfterHours} from './night.js';
 const $=selector=>document.querySelector(selector);
 const art={
@@ -17,11 +17,11 @@ if(window.matchMedia?.('(pointer:fine) and (prefers-reduced-motion:no-preference
  });
 }
 
-$('#dock').insertAdjacentHTML('beforeend',['drive','mail','chat','document','calendar'].map(app=>'<button>'+icon(app)+'</button>').join(''));
+$('#dock').insertAdjacentHTML('beforeend',['drive','mail','chat','document','calendar'].map(app=>`<button data-app="${app}" aria-label="${appNames[app]||app}" disabled>${icon(app)}</button>`).join(''));
 document.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||resetDialog.open)return;
  if(stage==='night'&&night.phoneOpen()){e.preventDefault();return;}
- if(['night','rewind','redactor'].includes(stage))showBadges();
+ if(['night','rewind','briefing','redactor'].includes(stage))showBadges();
  else playIntro();
 });
 let stage='intro';
@@ -32,16 +32,17 @@ function later(ms,fn,{readingTime=false}={}){
  pending.add(id);
 }
 function setStage(next){
+ if(stage==='rewind'&&next!==stage)rewind.stop();
  for(const id of pending)clearTimeout(id);
  pending.clear();
  stage=next;
  document.body.setAttribute('data-stage',stage);
  $('#redactor').hidden=stage!=='redactor';
  $('#night').hidden=stage!=='night';
- $('#lid').hidden=['night','redactor'].includes(stage);
+ $('#lid').hidden=stage!=='rewind';
+ $('#briefing').hidden=stage!=='briefing';
  $('#rewind').hidden=stage!=='rewind';
- $('#arrival').hidden=['boot','rewind','night','redactor'].includes(stage);
- $('#boot').hidden=['rewind','redactor'].includes(stage);
+ $('#arrival').hidden=['briefing','rewind','night','redactor'].includes(stage);
  $('#title-screen').hidden=stage!=='intro';
  $('#lobby').hidden=!['lobby','scan'].includes(stage);
  $('#chapter').hidden=stage!=='chapter';
@@ -50,10 +51,10 @@ function setStage(next){
 }
 function playIntro(){
  $('#reset-status').textContent='';
- $('#reset-open').hidden=!timeline&&!night.saved()&&!red.saved();
+ $('#reset-open').hidden=!rewind.saved()&&!night.saved()&&!red.saved();
  $('#red-continue').hidden=!red.saved();
  $('#night-continue').hidden=!night.saved();
- $('#continue').hidden=!timeline;
+ $('#continue').hidden=!rewind.saved();
  setStage('intro');
 }
 function showBadges(){
@@ -68,13 +69,13 @@ const stories=[
 function preview(i){
  if(stage!=='lobby')return;
  stories.forEach((_,n)=>$('#pass'+n).setAttribute('aria-pressed',String(n===i)));
- $('#case-status').textContent=(i===2?red.saved()?'Resume The Redactor':'Scan badge to begin':i===1?night.saved()?'Resume After Hours':'Scan badge to begin':timeline?timeline.scene==='won'?'Review ending':'Resume Rewind':'Scan badge to begin');
+ $('#case-status').textContent=(i===2?red.saved()?'Resume The Redactor':'Scan badge to begin':i===1?night.saved()?'Resume After Hours':'Scan badge to begin':rewind.saved()?rewind.won()?'Review ending':'Resume The Information Leak':'Scan badge to begin');
  $('#story-title').textContent=stories[i].title;
  $('#premise').textContent=stories[i].text;
 }
 function scanBadge(i=0){
  if(stage!=='lobby')return;
- $('#chapter div').innerHTML=`<h2>${stories[i].title}</h2><span>${stories[i].name}　·　${i===2?red.time():i?night.time():momentOf(timeline?.scene)}</span>`;
+ $('#chapter div').innerHTML=`<h2>${stories[i].title}</h2><span>${stories[i].name}　·　${i===2?red.time():i?night.time():rewind.time()}</span>`;
  document.body.dataset.story=String(i);
  setStage('scan');
  later(1850,()=>{
@@ -82,8 +83,7 @@ function scanBadge(i=0){
   later(2350,()=>{
    if(i===2)return red.start();
    if(i===1)return night.start();
-   setStage('boot');
-   later(1400,resumeRewind);
+   rewind.start();
   });
  });
 }
@@ -105,118 +105,10 @@ stories.forEach(({name,role,id,title},i)=>{
 });
 $('#play').onclick=showBadges;
 
-$('#continue').onclick=resumeRewind;
+const rewind=createRewind({$,icon,setStage,showBadges,reduceMotion});
+$('#continue').onclick=rewind.start;
 $('#back').onclick=playIntro;
 
-// Rewind has its own clock and checkpoints. The original case stays independent.
-const rewindKey='aster-6-rewind-v1';
-let timeline=null;
-try{
- const progress=JSON.parse(localStorage.getItem(rewindKey));
- if(progress&&['opening','won',...Object.keys(beats),...Object.keys(setbacks)].includes(progress.scene))timeline=progress;
-}catch{}
-const deck=$('#rewind');
-function resumeRewind(){playBeat(timeline?.scene||'opening');}
-function rwButton(action,label,cls='primary'){
- return `<button class="${cls}" data-rw="${action}">${label}</button>`;
-}
-function pane(app,title,content){
- return `<article class="rw-pane"><div class="rw-bar">${icon(app)}${title}<span aria-hidden="true">─　 □　 ×</span></div>${content}</article>`;
-}
-function message(name,body){
- return `<div class="rw-from"><b>${name.split(' ').map(w=>w[0]).join('')}</b><div><strong>${name}</strong><small>${name==='Priya Shah'?'Sales Director · Aster & Co.':'Procurement · Northstar'}</small></div></div><p>${body}</p>`;
-}
-function resultScene(scene){
- const won=scene==='won', opening=scene==='opening';
- const [,name,body,lesson]=setbacks[scene]||[];
- const email=won?'Signed. €184,000 for the agreed scope and schedule. Looking forward to working together!':opening?'I reopened the proposal this morning. Your note says you can go down 12%. We’ll sign at €161,920.':body;
- const response=won?'You kept the limit in a team file, closed the old link and sent only the two client pages.':opening?'Sarah, that was our private limit. We just lost €22,080 of negotiating room.':lesson;
- return `<div class="rw-stack">
- ${pane('mail','Outlook　 /　 Northstar',`<div class="rw-letter"><small>${momentOf(scene)} AM　 /　 INBOX</small><h2>${won?'Agreement signed':opening?'About that 12%…':'Re: Northstar proposal'}</h2>${message(name||'Elena Rossi',email)}</div>`)}
- <div class="rw-toast">${icon('chat')}<div><strong>${opening?'Priya Shah · Teams':won?'What changed':'What happened'}</strong><p>${response}</p></div></div>
- </div>
- <div class="rw-actions">${won?rwButton('restart','↶　Play again')+rwButton('stories','Other stories','secondary'):rwButton('back','◀◀　Rewind to '+momentOf(checkpoint(scene)))}</div>`;
-}
-function choice(action,title,sub,app='document'){
- return rwButton(action,`${icon(app)}<span><strong>${title}</strong><small>${sub}</small></span>›`,'rw-choice');
-}
-const pages=['Commercial offer　 €184,000','Delivery schedule　 Jan – Jun','Internal costs　 €104,000'];
-function taskScene(scene){
- const [,,prompt]=beats[scene];
- let work;
- if(scene==='note')work=pane('document','Word　 /　 Save note',`
- <blockquote>“Maximum discount for Northstar: 12%.”</blockquote>
- <h3>Where should this note go?</h3>
- ${choice('shared','Northstar proposal.docx','Commercial team + Elena Rossi · Live link')}
- ${choice('private','Negotiation notes.docx','Commercial team · Sarah and Priya')}`);
- if(scene==='access')work=pane('drive','Northstar proposal.docx　 /　 Manage access',`
- <h3>Who should have access?</h3>
- ${choice('lock','Only me','Remove everyone except Sarah','folder')}
- ${choice('view','Team + Elena','Team can edit · Elena can view','folder')}
- ${choice('team','Commercial team only','Keep team editors · Remove Elena','folder')}`);
- if(scene==='send')work=pane('mail','Outlook　 /　 New message',`
- <h3>To　 Elena Rossi · Northstar</h3>
- <div class="rw-pages">Export selected pages as PDF
- ${pages.map((p,i)=>`<label><input type="checkbox" checked value="${i}">${p}</label>`).join('')}</div>
- <details><summary>Preview attachment</summary><div id="rw-preview"></div></details>
- ${rwButton('deliver','Send proposal.pdf　➤')}`);
- return `<div class="rw-work">${pane('chat','Microsoft Teams',message('Priya Shah',prompt))}${work}</div>`;
-}
-function playBeat(scene){
- setStage('rewind');
- timeline={scene};
- try{localStorage.setItem(rewindKey,JSON.stringify(timeline));}catch{}
- const step=Object.keys(beats).indexOf(scene);
- const title=beats[scene]?.[1]||(scene==='won'?'Deal closed.':scene==='opening'?'The Northstar call':'A different outcome');
- $('#clock').textContent=momentOf(scene)+'\n19/11/2026';
- $('#remaining').textContent=momentOf(scene)==='10:07'?'Meeting in progress':'Call at 10:07';
- deck.innerHTML=`<div class="rw-board">
- <div class="rw-top">${rwButton('stories','←　Stories','secondary')}<span>ASTER　 /　 NORTHSTAR</span><time>${momentOf(scene)} AM</time></div>
- <div class="rw-scene">
- <header><small>${step>=0?'STEP 0'+(step+1)+'　 /　 03':scene==='won'?'TIMELINE RESTORED':'THE INFORMATION LEAK'}</small>
- <h1 tabindex="-1">${title}</h1></header>
- ${step<0?resultScene(scene):taskScene(scene)}</div></div>`;
- if(scene==='send')previewPdf();
- deck.querySelector('h1').focus({preventScroll:true});
-}
-function selectedPages(){
- return [...deck.querySelectorAll('input:checked')].map(el=>Number(el.value));
-}
-function previewPdf(){
- const selected=selectedPages();
- $('#rw-preview').innerHTML=selected.map(i=>pages[i]).join('<br>')||'No pages selected';
- deck.querySelector('[data-rw=deliver]').disabled=!selected.length;
-}
-function spinBack(){
- const target=checkpoint(timeline.scene);
- const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
- const from=minutes(momentOf(timeline.scene)),to=minutes(momentOf(target));
- if(reduceMotion)return playBeat(target);
- deck.querySelector('.rw-board').inert=true;
- deck.insertAdjacentHTML('beforeend',`<div class="rw-spin"><div><small>◀◀　 R E W I N D</small><time></time></div><em>You have another chance.</em>${rwButton('skip','Skip　→','secondary')}</div>`);
- const clock=deck.querySelector('.rw-spin time');
- const start=performance.now();
- function frame(now){
-  if(!clock.isConnected||stage!=='rewind')return;
-  const t=Math.min(1,(now-start)/2050);
-  const m=Math.round(from+(to-from)*(.5-.5*Math.cos(t*Math.PI)));
-  clock.textContent=[Math.floor(m/60),m%60].map(n=>String(n).padStart(2,'0')).join(':');
-  $("#clock").textContent=clock.textContent+"\n19/11/2026";
-  $("#remaining").textContent="Rewinding…";
-  if(t<1)requestAnimationFrame(frame);
- }
- frame(start);
- later(3550,()=>playBeat(target));
-}
-deck.onchange=previewPdf;
-deck.onclick=e=>{
- const action=e.target.closest('[data-rw]')?.dataset.rw;
- if(!action)return;
- if(action==='stories')return showBadges();
- if(action==='back')return spinBack();
- if(action==='skip')return playBeat(checkpoint(timeline.scene));
- playBeat(resolveAction(action,selectedPages()));
-};
 const night=createAfterHours({$,icon,setStage,showBadges,later,reduceMotion});
 $('#night-continue').onclick=night.start;
 const red=createRedactor({$,icon,setStage,showBadges});
@@ -225,7 +117,7 @@ const danielBox=$('#reset-daniel');
 const resetDialog=$('#reset-dialog');
 const rewindBox=$('#reset-rewind'), nightBox=$('#reset-night');
 $('#reset-open').onclick=()=>{
- rewindBox.checked=!!timeline;
+ rewindBox.checked=rewind.saved();
  nightBox.checked=night.saved();
  danielBox.checked=red.saved();
  for(const box of [rewindBox,nightBox,danielBox])box.parentElement.hidden=!box.checked;
@@ -237,10 +129,7 @@ $('#reset-cancel').onclick=()=>resetDialog.close();
 $('#reset-confirm').onclick=()=>{
  if(!rewindBox.checked&&!nightBox.checked&&!danielBox.checked)return;
  let failed=false;
- if(rewindBox.checked){
-  timeline=null;
-  try{localStorage.removeItem(rewindKey);}catch{failed=true;}
- }
+ if(rewindBox.checked&&!rewind.reset())failed=true;
  if(danielBox.checked&&!red.reset())failed=true;
  if(nightBox.checked&&!night.reset())failed=true;
  resetDialog.close();

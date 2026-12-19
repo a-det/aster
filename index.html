@@ -14,14 +14,14 @@
   <div class="mast">
    <h1>Business<br><i>as Usual</i></h1>
    <button id="play">Play <span>⟶</span></button>
-   <button id="continue" hidden>Continue Rewind</button>
+   <button id="continue" hidden>Continue The Information Leak</button>
    <button id="night-continue" hidden>Continue After Hours</button>
    <button id="red-continue" hidden>Continue The Redactor</button>
    <button id="reset-open" hidden>Reset progress</button>
    <dialog id="reset-dialog" aria-labelledby="reset-heading">
     <h2 id="reset-heading">Start over?</h2>
     <p>Selected minigames will lose their saved progress on this device. This cannot be undone.</p>
-    <label><input id="reset-rewind" type="checkbox"> Rewind · Sarah Mitchell</label>
+    <label><input id="reset-rewind" type="checkbox"> The Information Leak · Sarah Mitchell</label>
     <label><input id="reset-night" type="checkbox"> After Hours · Alex Morgan</label>
     <label><input id="reset-daniel" type="checkbox"> The Redactor · Daniel Brooks</label>
     <div><button id="reset-cancel" autofocus>Cancel</button><button id="reset-confirm">Reset progress</button></div>
@@ -64,23 +64,23 @@
  <section id="night-end" hidden></section>
 </main>
 <section id="redactor" hidden aria-label="The Redactor"></section>
-<div id="lid">
+<section id="briefing" hidden aria-label="The Information Leak"></section>
+<div id="lid" hidden>
 <div class="reminder" role="img" aria-label="Northstar 10:07"></div>
 <div class="display">
 <div class="glass" aria-hidden="true"><div class="lights"></div></div>
-<section id="boot" aria-label="Aster startup"><div><span class="star"></span> Aster</div></section>
-<section id="rewind" hidden aria-label="Rewind"></section>
-<footer inert aria-hidden="true">
-<button class="upcoming" data-open="calendar"><span class="day">19</span><span><span id="event-title">Northstar × Aster</span><small id="remaining"></small></span></button>
+<section id="rewind" hidden aria-label="The Information Leak"></section>
+<footer inert>
+<button disabled class="upcoming" data-open="calendar"><span class="day">19</span><span><span id="event-title">Northstar × Aster</span><small id="remaining"></small></span></button>
 <nav id="dock" aria-label="Taskbar">
-<button id="start" aria-label="Start" aria-expanded="false" aria-controls="start-panel" title="Start"><span></span></button>
-<button id="find" title="Search apps and files" aria-label="Search apps and files"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><span>Search</span></button>
+<button disabled id="start" aria-label="Start" aria-expanded="false" aria-controls="start-panel" title="Start"><span></span></button>
+<button disabled id="find" title="Search apps and files" aria-label="Search apps and files"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><span>Search</span></button>
 </nav>
 <div class="tray"><svg viewBox="0 0 60 20" width="60" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Connected, battery full">
 <path d="M1 7Q9 0 17 7M4 10Q9 6 14 10M7 13Q9 11 11 13M21 8H24L28 5V15L24 12H21ZM31 7Q34 10 31 13M34 5Q39 10 34 15"/>
 <rect x="41" y="6" width="16" height="9" rx="2"/><rect x="43" y="8" width="11" height="5" fill="currentColor" stroke="none"/><path d="M59 9V12"/>
 </svg>
-<button id="clock" data-open="calendar"></button><button id="launcher" title="Show desktop" aria-label="Show desktop"></button></div>
+<button disabled id="clock" data-open="calendar"></button><button disabled id="launcher" title="Show desktop" aria-label="Show desktop"></button></div>
 </footer>
 </div>
 </div>

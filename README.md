@@ -6,7 +6,7 @@ A first-person cybersecurity game set at Aster & Co. Three employees face decisi
 
 | Story | Your task |
 | --- | --- |
-| Rewind | Retrace Sarah Mitchell’s morning and find out how a confidential discount reached a client. |
+| The Information Leak | Retrace Sarah Mitchell’s morning and find out how a confidential discount reached a client. |
 | After Hours | Help Alex Morgan prepare employee badges as unexpected sign-in requests interrupt his shift. |
 | The Redactor | Help Daniel Brooks remove private information from paper records while preserving the evidence an auditor needs. |
 
