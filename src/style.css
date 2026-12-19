@@ -155,6 +155,34 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 
 /* After Hours */
+#night-intro{
+ position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+ background:radial-gradient(ellipse at 50% 46%,#14263b 0%,#081322 44%,#03070e 86%);
+ color:#fff6e6;font-size:min(1vw,1.78dvh);animation:reveal 1.05s ease-in-out both;
+}
+[data-stage=night-intro] #night-intro{z-index:50001}
+.ah-lines,.ah-title,.ah-lines p,.ah-lines time{grid-area:1/1}
+.ah-lines{display:grid;place-items:center}
+.ah-lines p{margin:0;font:normal 3.55em/1.2 Georgia,serif;letter-spacing:-.032em;animation:intro-line 3.5s .6s both}
+.ah-lines p:nth-child(2){animation-duration:2.55s;animation-delay:4.1s}
+.ah-lines p:nth-child(3){animation-duration:1.95s;animation-delay:6.55s;font-style:italic}
+.ah-lines p:nth-child(4){animation-duration:3s;animation-delay:8.4s;color:#ffdda6;text-shadow:0 0 .65em #ffbf632e}
+.ah-lines p span{color:#fff6e6;text-shadow:none;animation:ah-dim .65s 10.15s both}
+.ah-lines time{
+ transform:translateY(2.6em);font:normal 1.85em/1.2 "Segoe UI",Arial,sans-serif;
+ font-variant-numeric:tabular-nums;letter-spacing:.13em;color:#ffdda6;
+ text-shadow:0 0 1em #ffbf6344;animation:ah-clock 7.25s .95s both;
+}
+@keyframes ah-clock{0%,100%{opacity:0}10%,91%{opacity:1}}
+@keyframes ah-dim{to{opacity:0}}
+.ah-title{animation:rd-appear 1s 11.1s both}
+.ah-title small{font-size:1.05em;letter-spacing:.23em;text-transform:uppercase;color:#ffdda6}
+.ah-title h1{font:normal 6em/1.1 Georgia,serif;letter-spacing:-.045em;margin:.24em 0}
+.ah-title p{font-size:1.34em;color:#d4dfeb;margin:0 0 2.65em}
+.ah-title button{font-weight:bold;letter-spacing:.14em;text-transform:uppercase;border-block:1px solid #e6c797;padding:1.2em 1.8em;animation:rd-appear .7s 11.45s both}
+.ah-title button:disabled{pointer-events:none}
+.ah-title button:hover{color:#ffdda6;background:#ffffff09}
+@media(prefers-reduced-motion:reduce){.ah-lines{display:none}}
 .photo{background:url(team.png) 0 10%/300% auto}
 #night,#night-room,#phone-layer,#night-end{position:absolute;inset:0;overflow:hidden}
 #night{background:#010610;color:#edf6ff;font:clamp(14px,1.15vw,19px)/1.45 "Segoe UI",Arial,sans-serif;animation:reveal 1s both}

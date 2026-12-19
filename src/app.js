@@ -35,6 +35,9 @@ const stories=[
 ];
 const reception=$('#reception');
 const alexBadge=$('#alex-badge');
+const nightIntro=$('#night-intro');
+const nightClock=$('.ah-lines time');
+const beginNight=$('.ah-title button');
 const badgeHeading=$('#lobby h2');
 const chapter=$('#chapter');
 let hoveredBadge,focusedBadge;
@@ -51,7 +54,7 @@ function setStage(next){
  if(stage==='rewind'&&next!==stage)rewind.stop();
  if(stage==='night'&&next!==stage)night.stop();
  if(stage==='redactor'&&next!==stage)red.stop();
- if(stage==='scanning'){
+ if((stage==='scanning'||stage==='night-intro')&&next!=='night-intro'){
   alexBadge.pause();
   alexBadge.hidden=true;
  }
@@ -61,6 +64,14 @@ function setStage(next){
  }
  for(const id of pending)clearTimeout(id);
  pending.clear();
+ // Leave the title behind the laptop while the room fades in.
+ if(stage==='night-intro'&&next==='night'){
+  nightIntro.inert=true;
+  later(1050,()=>nightIntro.hidden=true);
+ }else{
+  nightIntro.hidden=next!=='night-intro';
+  nightIntro.inert=false;
+ }
  stage=next;
  document.body.dataset.stage=stage;
  $('#redactor').hidden=stage!=='redactor';
@@ -95,13 +106,39 @@ $('#play').onclick=()=>{
  later(9000,finishArrival);
  reception.play().catch(finishArrival);
 };
-function finishScan(){
- if(stage==='scanning')night.start();
+function showNightIntro(){
+ setStage('night-intro');
+ beginNight.disabled=!reduceMotion;
+ if(reduceMotion)return;
+ const [hour,minute]=night.time().split(':').map(Number);
+ const elapsed=(hour-17)*60+minute;
+ nightClock.textContent='17:00';
+ later(1300,()=>{
+  const start=performance.now();
+  function tick(){
+   const t=Math.min(1,(performance.now()-start)/2650);
+   const minutes=17*60+Math.round(elapsed*t*t*(3-2*t));
+   nightClock.textContent=Math.floor(minutes/60)+':'+String(minutes%60).padStart(2,'0');
+   if(t<1)later(32,tick);
+  }
+  tick();
+ });
+ later(11450,()=>beginNight.disabled=false);
 }
+beginNight.onclick=()=>{
+ if(stage==='night-intro'&&!beginNight.disabled)night.start();
+};
+function finishScan(){
+ if(stage==='scanning')showNightIntro();
+}
+// Start the dissolve over the last half-second of the moving hand.
+alexBadge.ontimeupdate=()=>{
+ if(!alexBadge.hidden&&alexBadge.duration-alexBadge.currentTime<=0.6)finishScan();
+};
 alexBadge.onended=alexBadge.onerror=finishScan;
 alexBadge.onplaying=()=>{if(stage==='scanning')alexBadge.hidden=false;};
 function scanBadge(){
- if(reduceMotion||alexBadge.error)return night.start();
+ if(reduceMotion||alexBadge.error)return showNightIntro();
  setStage('scanning');
  alexBadge.currentTime=0;
  later(9000,finishScan);

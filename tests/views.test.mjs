@@ -3,11 +3,11 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-function session(){
+function session(reduced=false){
  const elements=new Map();
  const element=()=>({animate(){},style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false;}},setAttribute(){},addEventListener(){},insertAdjacentHTML(){},append(child){elements.set('#'+child.id,child);},pause(){},focus(){},remove(){},querySelector(){return element();},querySelectorAll(){return []},innerHTML:'',textContent:'',hidden:false});
  const document={hidden:false,activeElement:null,querySelector(s){if(!elements.has(s))elements.set(s,element());return elements.get(s);},querySelectorAll(){return []},createElement:element,addEventListener(){},body:element()};
- const context=vm.createContext({document,window:{addEventListener(key,fn){this[key]=fn;}},innerWidth:1920,innerHeight:1080,setTimeout(fn){return fn;},clearTimeout(){},setInterval(){},Date,console,location:{reload(){}}});
+ const context=vm.createContext({document,window:{matchMedia:query=>({matches:reduced&&query.includes(": reduce")}),addEventListener(key,fn){this[key]=fn;}},innerWidth:1920,innerHeight:1080,setTimeout(fn){return fn;},clearTimeout(){},setInterval(){},Date,console,location:{reload(){}}});
  const code=['engine','rewind','night','redactor'].map(n=>readFileSync('src/'+n+'.js','utf8')).join('\n').replace(/^import .*?;\n/gm,'').replace(/^export /gm,'')+'\n'+readFileSync('src/app.js','utf8').replace(/^import .*?;\n/gm,'');
  vm.runInContext(code,context);
  elements.get("#alex-badge").play=()=>Promise.resolve();
@@ -26,10 +26,10 @@ test('standalone artifact includes all code and no remote dependencies',()=>{
  const script=html.match(/<script>([\s\S]*)<\/script>/)[1];
  assert.doesNotThrow(()=>new vm.Script(script));
 });
-test('Sarah and Daniel use defined animations for their introductory lines',()=>{
+test('All three stories use defined animations for their introductory lines',()=>{
  const css=readFileSync('src/style.css','utf8');
  const keyframes=new Set([...css.matchAll(/@keyframes\s+([\w-]+)/g)].map(match=>match[1]));
- for(const selector of ['.rw-narrative p','.rd-intro p']){
+ for(const selector of ['.rw-narrative p','.rd-intro p','.ah-lines p']){
   const rules=css.split('}').filter(rule=>rule.trim().startsWith(selector));
   const names=rules.flatMap(rule=>[...rule.matchAll(/animation:\s*([\w-]+)/g)].map(match=>match[1]));
   assert.ok(names.length,selector);
@@ -84,13 +84,30 @@ test('Alex starts after the scan, ignores extra clicks and can leave and retry',
  assert.equal(run("stage"),'lobby');
  run("alexBadge.currentTime=2;$('#pass0').onclick()");
  assert.equal(run("alexBadge.currentTime"),0);
- run("alexBadge.onended()");
+ run("alexBadge.onplaying();alexBadge.duration=4;alexBadge.currentTime=3.6;alexBadge.ontimeupdate()");
+ assert.equal(run("stage"),'night-intro');
+ assert.equal(run("alexBadge.hidden"),false);
+ run("alexBadge.onended();beginNight.onclick()");
+ assert.equal(run("stage"),'night-intro');
+ run("[...pending].at(-1)();beginNight.onclick()");
  assert.equal(run("stage"),'night');
+ assert.equal(run("nightIntro.inert"),true);
  assert.equal(run("alexBadge.hidden"),true);
 });
 test('a failed scan still starts After Hours',()=>{
  const run=session();
  run("showBadges();$('#pass0').onclick();alexBadge.onerror()");
+ assert.equal(run("stage"),'night-intro');
+ run("showBadges();beginNight.onclick()");
+ assert.equal(run("stage"),'lobby');
+ assert.equal(run("pending.size"),0);
+});
+test('reduced motion goes straight to the static Alex title',()=>{
+ const run=session(true);
+ run("showBadges();$('#pass0').onclick()");
+ assert.equal(run("stage"),'night-intro');
+ assert.equal(run("pending.size"),0);
+ run("beginNight.onclick()");
  assert.equal(run("stage"),'night');
 });
 test('Sarah and Daniel start after their title cards',()=>{
