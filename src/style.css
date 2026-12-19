@@ -430,27 +430,32 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
  .tm-history{padding:0}
  #night[data-match=true] article{width:90%}
 }
-/* HR portal */
-.hr-calendar{flex:1;display:grid;grid-template-columns:44% 56%;background:white}
+/* The first calendar pickup frame has a 43px header and 32px date rows at 1080p. */
+#night-monitor:has(.hr-calendar){
+ font:max(10px,1.25vh)/1.45 "Segoe UI",Lato,Arial,sans-serif;
+ filter:blur(.065vh) contrast(.99) saturate(.98)
+}
+#night-screen:has(.hr-calendar) .ah-brand{gap:.65em;background:#18598f}
+#night-screen:has(.hr-calendar) .ah-brand b{padding-left:.75em}
+.hr-calendar{flex:1;display:grid;grid-template-columns:44% 56%;background:#fdfdfd}
 .hr-calendar section{padding:1.35em 1.5em}
-.hr-calendar section:first-child{background:#f5f6f8;border-right:1px solid #dedfe2}
-#night-screen .hr-calendar small{font-size:.92em;text-transform:none;letter-spacing:normal;color:#565c64}
-.hr-calendar h2{font-size:1.36em;line-height:1.25;margin:.22em 0 .75em;font-weight:600}
+.hr-calendar section:first-child{background:#f4f4f7;border-right:1px solid #e8e8eb}
+#night-screen .hr-calendar small{font-size:.92em;font-weight:400;text-transform:none;letter-spacing:normal;color:#36383b}
+.hr-calendar h2{font-size:1.36em;line-height:1.25;margin:.27em 0 .7em;font-weight:600}
 .month{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;justify-items:center}
 .month span{font-size:.85em;color:#545b64;margin-bottom:.5em}
 #night .month button{background:transparent;padding:0;position:relative;width:2.38em;height:2.38em;border-radius:50%;font-weight:400}
 .month button:first-of-type{grid-column:7}
-#night .month button[aria-current]{box-shadow:inset 0 0 0 1px #1768aa;color:#14598f}
+#night .month button[aria-current]{box-shadow:inset 0 0 0 1px #7496a7;color:#416680}
 #night .month button:hover{background:#dce7f1;filter:none}
 #night .month button[aria-pressed=true]{background:#1768aa;color:white;font-weight:600}
-.month button i{position:absolute;bottom:.18em;left:calc(50% - 2px);background:#1768aa;border-radius:50%;width:4px;height:4px}
-.month button[aria-pressed=true] i{background:white}
+.month button i{position:absolute;bottom:.18em;left:50%;translate:-50%;background:currentColor;border-radius:50%;width:.22em;height:.22em}
 #night .appointment{display:grid;grid-template-columns:4em 1fr auto;align-items:center;text-align:left;width:100%;border-radius:0;
  padding:.9em .5em;background:white;border-top:1px solid #dedfe2;color:#555e68;font-weight:400}
 #night .appointment:hover{background:#edf4fa;box-shadow:none;filter:none}
 .appointment b{display:block;color:#242424;margin-bottom:.1em}
 .appointment time{font-weight:600;color:#14598f;align-self:start}
-.event-details{border-top:1px solid #dedfe2;padding-top:1em}
+.event-details{border-top:1px solid #ebebeb;padding-top:1em}
 .hr-calendar .event-details h2{font-size:1.15em;margin:0 0 .4em}
 #night .event-details button{display:block;margin-top:1em;color:#14598f;padding:.5em 0}
 #night .hr-calendar p{margin:.35em 0;color:#505860}
