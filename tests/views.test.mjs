@@ -87,12 +87,15 @@ test('reload restores only earned stamps even when leaving before reception',()=
  session(true,storage)("completeStory('sarah')");
  const run=session(true,storage);
  assert.equal(run('stage'),'intro');
- run("showBadges()");
+ run("$('#stamp1').animate=()=>{throw Error('Reduced motion')};showBadges()");
  assert.ok(run("$('#stamp0').hidden&&!$('#stamp1').hidden&&$('#stamp2').hidden"));
  assert.equal(run("badgeHeading.textContent"),'Choose your badge');
  run("completeStory('alex');completeStory('daniel')");
  const reload=session(false,storage);
- reload("for(let i=0;i<3;i++)$('#stamp'+i).animate=()=>{throw Error('Repeated award')};showBadges()");
+ reload("const stamped=[];for(let i=0;i<3;i++)$('#stamp'+i).animate=()=>stamped.push(i);showBadges()");
+ assert.equal(reload("stamped.join()"),'0,1,2');
+ reload("showBadges()");
+ assert.equal(reload("stamped.join()"),'0,1,2');
  assert.equal(reload('badgeHeading.textContent'),'All stories completed');
  assert.ok(reload("[0,1,2].every(i=>!$('#stamp'+i).hidden)"));
  assert.equal(data.get('legacy'),'untouched');

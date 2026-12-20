@@ -198,8 +198,8 @@ stories.forEach(({id,name,title,start,video},i)=>{
  }catch{
   // Storage may be unavailable for an offline file.
  }
- // Restored stamps appear without replaying the award animation.
- stamp.hidden=!completed.has(id);
+ // Reveal saved stamps on the first visit to the badges after loading.
+ stamp.hidden=true;
  pass.append(stamp);
  pass.onfocus=()=>{focusedBadge=pass;previewBadge(pass);};
  pass.onpointerenter=()=>{hoveredBadge=pass;previewBadge(pass);};
