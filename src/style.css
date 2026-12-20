@@ -218,7 +218,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #night small{display:block;text-transform:uppercase;letter-spacing:.15em;font-size:.74em;font-weight:600;color:#89e3d3}
 #night h1{font:normal clamp(27px,3.15vw,58px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:.27em 0 .55em}
 #night button{color:inherit;border-radius:9px;padding:.74em 1.1em;background:#ffffff12;transition:background .2s,box-shadow .2s;font-weight:600}
-#night button:hover{background:#ffffff24;box-shadow:0 0 0 1px #bbeaf488;filter:brightness(1.1)}
+#night button:hover:not(:where(#phone *)){background:#ffffff24;box-shadow:0 0 0 1px #bbeaf488;filter:brightness(1.1)}
 #night button.ah-primary{background:#9df0dc;color:#0a2d32}
 #night article>button,#night-end button{margin:4px 8px 4px 0}
 #night p{line-height:1.5;color:#e3eaf6}
@@ -416,7 +416,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #phone:has(> #phone-indicator:empty){grid-template-rows:48px minmax(0,1fr) 32px}
 #night #phone>#phone-indicator:empty{background:transparent;border:none;padding:0;box-shadow:none}
 #phone>#phone-indicator:empty:after{content:'';display:block;margin:auto;width:35%;height:5px;border-radius:4px;background:#ffffffe6}
-#phone>#phone-indicator:empty:hover:after{background:white}
+#phone button:active:not(.ios-tile){filter:brightness(.8)}
 @keyframes notify-slide{from{transform:translateY(calc(-100% - 60px))}}
 @media(max-width:520px){
  .sms-stamp{margin:8px 0}
