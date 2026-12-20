@@ -173,7 +173,7 @@ test('a failed scan still starts One More Request',()=>{
  assert.equal(run("stage"),'lobby');
  assert.equal(run("pending.size"),0);
 });
-test('reduced motion goes straight to the static Alex briefing',()=>{
+test('reduced motion goes straight to the static Alex title',()=>{
  const run=session(true);
  run("showBadges();$('#pass0').onclick()");
  assert.equal(run("stage"),'night-intro');

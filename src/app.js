@@ -152,7 +152,7 @@ function showNightIntro(){
   }
   tick();
  });
- later(23200,()=>beginNight.disabled=false);
+ later(20800,()=>beginNight.disabled=false);
 }
 beginNight.onclick=()=>{
  if(stage==='night-intro'&&!beginNight.disabled)night.start();
