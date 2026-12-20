@@ -109,7 +109,8 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
  margin:auto;padding:1em .5em;
 }
 :is(.ah-title,.rw-title,.rd-task) button:hover{filter:brightness(1.25);text-decoration:underline;text-underline-offset:.35em}
-#play span,#lobby h2,:is(.ah-title,.rw-title,.rd-task) button{
+#play span,#lobby h2,:is(.ah-title,.rw-title,.rd-task) button,
+:is(#sarah-stories,#night #night-stories,.rd-nav button){
  display:flex;align-items:center;justify-content:center;gap:1.15em;
  font:400 clamp(14px,min(2.1dvh,2.6vw),32px)/1.4 "Avenir Next","Segoe UI",Lato,sans-serif;
  text-transform:uppercase;letter-spacing:.25em;color:#fff2da;text-shadow:0 1px 5px #000,0 0 16px #000;
@@ -209,10 +210,14 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #night-tray{justify-content:center;background:#141e2b}
 #night-tray>span{display:grid;grid-auto-flow:column;grid-auto-columns:2.31vw;place-items:center;filter:blur(.04vh)}
 #night-tray .app-icon{width:2.26vh;height:2.26vh}
-#sarah-stories{top:1.3%;z-index:2;color:#edf6ff;font:13px/1.45 "Segoe UI",Arial,sans-serif;padding:9px 16px;border-radius:7px}
-#sarah-stories:hover{outline:1px solid #fff9}
+#sarah-stories{top:1.3%;z-index:2}
 #night #night-stories{top:3%}
-#sarah-stories,#night #night-stories{position:absolute;left:2%;background:#0009;font-size:13px;border:1px solid #ffffff40}
+#sarah-stories,#night #night-stories{position:absolute;left:2%}
+:is(#sarah-stories,#night #night-stories,.rd-nav button){
+ font-size:clamp(12px,1.2dvh,18px);gap:.65em;padding:.9em .5em;background:transparent;
+ &::before,&::after{width:2em}
+ &:hover{filter:brightness(1.25);box-shadow:none;text-decoration:underline;text-underline-offset:.35em}
+}
 /* Keep the photographed phone dark during the brief manual pickup window. */
 #night #handset,#night #handset:hover{position:absolute;inset:53.7% 1% 24% 81.6%;clip-path:polygon(0 0,58% 0,100% 100%,37% 100%);background:transparent;box-shadow:none}
 #night #handset:disabled{cursor:default}
@@ -528,9 +533,9 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .rd-page [data-word]:hover:not(.ink){background:#ab741932;outline:1px solid #ab741973}
 .rd-page .ink{color:transparent}
 .rd-page .ink:after{content:'';position:absolute;inset:.01em -.16em -.04em;background:linear-gradient(#151310,#080707 17%,#0c0b09 87%,#211f1a);clip-path:polygon(2% 2%,65% 0,100% 3%,99% 97%,62% 100%,0 98%);pointer-events:none}
-.rd-nav{position:absolute;bottom:2.6%;left:2.3%;color:#fff4de;font:.92vw/1.5 Arial,sans-serif}
+.rd-nav{position:absolute;bottom:2.6%;left:2.3%}
 .rd-result small{font-size:.77em;letter-spacing:.14em;color:#f5cf95;font-weight:bold}
-.rd-nav button,.rd-result button{border:1px solid #ffe6c375;border-radius:.4em;background:#100e0b73;padding:.58em .94em}
+.rd-result button{border:1px solid #ffe6c375;border-radius:.4em;background:#100e0b73;padding:.58em .94em}
 .rd-result button:first-of-type{background:#f9d49c;color:#231708;font-weight:bold}
 #redactor button:not(.rd-tool):hover{border-color:white;filter:brightness(1.15);box-shadow:0 0 0 1px #fff8}
 /* The nib is at (17,241) on the 1254px sprite. Both layers meet at the cuff. */
