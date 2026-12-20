@@ -53,7 +53,7 @@ function briefing(icon){
   <div class="rw-contents"><div>${docIcon}${proposalName}</div><div>${docIcon}${notesName}</div></div>
  </div>
  <div class="rw-title"><h1>Rewind</h1>
- ${control('begin','Click to begin<span class="rw-hit-area"></span>')}</div>`;
+ ${control('begin','Click to begin<span class="begin-hit-area"></span>')}</div>`;
 }
 
 function toast(icon,text,word=false){

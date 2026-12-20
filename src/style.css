@@ -115,7 +115,9 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
  &::before{transform-origin:right}
  &::after{transform-origin:left}
  &:is(:hover,:focus-visible){
-  filter:brightness(1.2);box-shadow:none;
+  box-shadow:none;
+  /* Filtering the button would limit its full-screen hit area. */
+  &:not(:has(.begin-hit-area)){filter:brightness(1.2)}
   &::before,&::after{scale:1.15 1}
  }
 }
@@ -127,6 +129,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
  &::before,&::after{content:"";width:min(5em,10vw);height:1px;background:linear-gradient(90deg,transparent,var(--rule,#ecc48a))}
  &::after{background:linear-gradient(90deg,var(--rule,#ecc48a),transparent)}
 }
+.begin-hit-area{position:absolute;inset:0}
 #play span{top:var(--prompt-y);animation:start-pulse 4.4s ease-in-out infinite}
 @keyframes start-pulse{0%,12%,100%{opacity:1}56%{opacity:.44}}
 [data-stage=arriving] #play{opacity:0}
@@ -708,9 +711,6 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .rw-title{z-index:1;animation:rd-appear .9s 26.1s both}
 .rw-title h1{font:normal 5.2em Georgia,serif;text-transform:uppercase;letter-spacing:-.045em;margin:0 0 .65em}
 .rw-title button{animation:rd-appear .6s 26.6s both}
-/* Keep the hit area relative to the full briefing even on hover. */
-.rw-title button:is(:hover,:focus-visible){filter:none}
-.rw-hit-area{position:absolute;inset:0}
 @media(prefers-reduced-motion:reduce){
  #sarah-office{opacity:.2}
  .rw-exchange,.rw-share-art{display:none}

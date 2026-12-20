@@ -146,7 +146,7 @@ export function createRedactor({$,setStage,showBadges,onComplete}){
     </p>
     <div class="rd-task">
      <h1>Black out sensitive information<br>Keep the evidence readable</h1>
-     ${action('begin','Click to begin')}
+     ${action('begin','Click to begin<span class="begin-hit-area"></span>')}
     </div>
    </section>`;
  }
