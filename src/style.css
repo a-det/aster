@@ -167,59 +167,43 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 /* One More Request */
 #night-intro{
  position:absolute;inset:0;display:grid;place-items:center;text-align:center;overflow:hidden;
- background:radial-gradient(ellipse at 75% 55%,#261910,#0e0b09 68%);
- color:#fff6e6;font-size:min(1vw,1.78dvh);animation:reveal 1.05s ease-in-out both;
+ background:#100e0c;color:#fff6e6;font-size:min(1vw,1.78dvh);
+ animation:reveal 1.05s ease-in-out both,ah-dusk 5.5s .8s ease-in-out both;
 }
-/* Daylight drifts down and right. The desk lamp stays above the right edge. */
-#night-intro::before,#night-intro::after{content:"";position:absolute;inset:0;pointer-events:none}
-#night-intro::before{
- inset:-45%;background:radial-gradient(ellipse at center,#ffd890 0%,#e68437a6 26%,#a1451600 60%);
- animation:ah-sunset 4.65s both;
-}
-@keyframes ah-sunset{
- from{transform:translate(-28%,-22%);opacity:.84}
- 50%{transform:translate(1%,1%);opacity:.52}
- 78%{opacity:.34}
- to{transform:translate(30%,22%);opacity:0}
-}
-#night-intro::after{
- background:radial-gradient(ellipse 42% 75% at 88% -9%,#ffce83b0,#ff982837 46%,transparent),
- radial-gradient(ellipse 35% 20% at 85% 105%,#c16b251f,transparent);
- animation:reveal 1.55s 3.75s both;
-}
+@keyframes ah-dusk{from{background-color:#836750}to{background-color:#100e0c}}
 [data-stage=night-intro] #night-intro{z-index:50001}
 .ah-lines,.ah-title,.ah-lines p,.ah-lines time{grid-area:1/1}
 .ah-lines,.ah-title{z-index:1}
 .ah-lines{display:grid;place-items:center;pointer-events:none}
 .ah-lines time{
  font:200 9em/1 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.04em;
- text-shadow:0 .03em .24em #371b0c66;animation:ah-clock 5.25s both;
+ animation:ah-clock 7.25s both;
 }
-@keyframes ah-clock{0%,100%{opacity:0}18%,88%{opacity:1}}
-.ah-lines p{margin:0;font:normal 3.55em/1.2 Georgia,serif;letter-spacing:-.032em;animation:intro-line 2.6s 5.25s both}
-.ah-lines p:nth-child(2){animation-delay:7.85s}
-.ah-lines p:nth-child(3){animation-duration:2s;animation-delay:10.45s;font-style:italic}
+@keyframes ah-clock{0%,100%{opacity:0}13%,91%{opacity:1}}
+.ah-lines p{margin:0;font:normal 3.55em/1.2 Georgia,serif;letter-spacing:-.032em;animation:intro-line 2.6s 7.25s both}
+.ah-lines p:nth-child(2){animation-delay:9.85s}
+.ah-lines p:nth-child(3){animation-duration:2s;animation-delay:12.45s;font-style:italic}
 .ah-lines p.ah-request{
  display:flex;white-space:pre;align-items:center;
- animation:reveal .55s 12.45s both,ah-grow 1.9s 14.45s both,ah-exit .6s 18s forwards;
+ animation:reveal .55s 14.45s both,ah-exit .65s 18.25s forwards;
 }
-@keyframes ah-grow{to{transform:scale(1.62);text-shadow:0 0 .65em #ffbf632e}}
 @keyframes ah-exit{to{opacity:0}}
-/* Collapse the surrounding words once invisible so the remaining phrase recenters. */
-.ah-edge{display:grid;grid-template-columns:1fr;animation:ah-exit .6s 14s forwards,ah-fold .95s 14.45s both}
+/* Recenter the phrase only after the surrounding words have faded. */
+.ah-edge{display:grid;grid-template-columns:1fr;animation:ah-exit .6s 16s forwards,ah-fold 1.05s 16.6s ease-in-out both}
 .ah-edge span{min-width:0}
 @keyframes ah-fold{to{grid-template-columns:0fr}}
-.ah-core{display:flex;color:#ffdda6}
-.ah-word{display:grid;grid-template-columns:1fr;animation:ah-fold 1s 15.45s both}
-.ah-word span{min-width:0;animation:ah-replace .55s 15.45s both}
-.ah-word:nth-child(even){animation-direction:reverse}
-.ah-word:nth-child(even) span{animation-direction:reverse;animation-delay:15.9s}
-@keyframes ah-replace{to{opacity:0;filter:blur(.08em);transform:translateY(-.1em)}}
-.ah-title{animation:rd-appear .9s 18.6s both}
+.ah-core{color:#ffdda6}
+.ah-lines p.ah-name{font-size:5.6em;color:#ffdda6;animation:ah-name 3.2s 19.25s both}
+@keyframes ah-name{
+ from{opacity:0;letter-spacing:-.05em}
+ 33%,76%{opacity:1}
+ to{opacity:0;letter-spacing:-.012em}
+}
+.ah-title{animation:rd-appear .9s 22.45s both}
 .ah-title h1{font:normal 4.15em/1.26 Georgia,serif;letter-spacing:-.035em;margin:0 0 .65em}
-.ah-title button{animation:rd-appear .7s 19.35s both}
+.ah-title button{animation:rd-appear .7s 23.2s both}
 .ah-title button:disabled{pointer-events:none}
-@media(prefers-reduced-motion:reduce){.ah-lines,#night-intro::before{display:none}}
+@media(prefers-reduced-motion:reduce){.ah-lines{display:none}}
 .photo{background:url(team.png) 0 10%/300% auto}
 #night,#night-room,#phone-layer,#night-end{position:absolute;inset:0;overflow:hidden}
 #night{background:#010610;color:#edf6ff;font:clamp(14px,1.15vw,19px)/1.45 "Segoe UI",Arial,sans-serif;animation:reveal 1s both}
