@@ -141,11 +141,15 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
  /* Keep letter edges stable while the glow behind the stamp fades. */
  will-change:transform;
  position:absolute;top:68%;left:7%;width:86%;transform:rotate(-6deg);
+ color:#ffe3a3;border:.1cqw solid transparent;pointer-events:none;
+ font:700 1cqw/1.82 Lato,Arial,sans-serif;letter-spacing:.115em;text-indent:.115em;
+ -webkit-text-stroke:.09cqw #60390e;paint-order:stroke fill;
+}
+.completion-stamp::before{
+ content:"";position:absolute;inset:-.1cqw;
  color:#683b0c;border:.1cqw solid;border-radius:.16cqw;
  outline:.055cqw solid;outline-offset:-.27cqw;
- font:700 1cqw/1.82 Lato,Arial,sans-serif;letter-spacing:.115em;text-indent:.115em;
- text-shadow:0 0 .055cqw #fff0cf,0 0 .07cqw #ffebc1,0 0 .14cqw #ffebc1,0 0 .24cqw #ffebc1;
- mask-image:url(stamp-grain.svg);pointer-events:none;
+ mask-image:url(stamp-grain.svg);
 }
 #pass1 .completion-stamp{transform:rotate(-4deg)}
 #pass2 .completion-stamp{transform:rotate(-7.5deg)}
