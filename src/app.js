@@ -191,7 +191,6 @@ stories.forEach(({id,name,title,start,video},i)=>{
  const stamp=document.createElement('span');
  stamp.id='stamp'+i;
  stamp.className='completion-stamp';
- stamp.textContent='COMPLETED';
  try{
   if(window.localStorage.getItem(stampKey(id))==='1')completed.add(id);
  }catch{

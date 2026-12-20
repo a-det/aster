@@ -17,7 +17,7 @@ test('standalone artifact includes all code and no remote dependencies',()=>{
  const html=readFileSync('dist/index.html','utf8');
  assert.ok(!html.includes('src="src/app.js"'));
  assert.equal(html.match(/data:video\/mp4;base64,/g)?.length,8);
- for(const name of ['badges.jpg','reception.mp4','alex-badge.mp4','sarah-badge.mp4','sarah-office.mp4','daniel-badge.mp4']){
+ for(const name of ['badges.jpg','completed.svg','stamp-grain.svg','reception.mp4','alex-badge.mp4','sarah-badge.mp4','sarah-office.mp4','daniel-badge.mp4']){
   assert.ok(html.includes(readFileSync('src/'+name).toString('base64')));
  }
  assert.doesNotMatch(html,/sessionStorage|Reset progress|Continue The Information Leak/);
