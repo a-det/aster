@@ -108,7 +108,17 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 :is(.ah-title,.rw-title,.rd-task) button{
  margin:auto;padding:1em .5em;
 }
-:is(.ah-title,.rw-title,.rd-task) button:hover{filter:brightness(1.25);text-decoration:underline;text-underline-offset:.35em}
+:is(.ah-title,.rw-title,.rd-task) button,
+:is(#sarah-stories,#night #night-stories,.rd-nav button){
+ transition:filter .25s ease;
+ &::before,&::after{transition:scale .25s ease}
+ &::before{transform-origin:right}
+ &::after{transform-origin:left}
+ &:is(:hover,:focus-visible){
+  filter:brightness(1.2);box-shadow:none;
+  &::before,&::after{scale:1.15 1}
+ }
+}
 #play span,#lobby h2,:is(.ah-title,.rw-title,.rd-task) button,
 :is(#sarah-stories,#night #night-stories,.rd-nav button){
  display:flex;align-items:center;justify-content:center;gap:1.15em;
@@ -220,7 +230,6 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
   height:.8em;background:linear-gradient(90deg,#ecc48a,#ecc48a40);
   clip-path:polygon(0 50%,20% 0,23% 8%,9% 45%,100% 45%,100% 55%,9% 55%,23% 92%,20% 100%);
  }
- &:hover{filter:brightness(1.25);box-shadow:none;text-decoration:underline;text-underline-offset:.35em}
 }
 /* Keep the photographed phone dark during the brief manual pickup window. */
 #night #handset,#night #handset:hover{position:absolute;inset:53.7% 1% 24% 81.6%;clip-path:polygon(0 0,58% 0,100% 100%,37% 100%);background:transparent;box-shadow:none}
@@ -541,7 +550,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .rd-result small{font-size:.77em;letter-spacing:.14em;color:#f5cf95;font-weight:bold}
 .rd-result button{border:1px solid #ffe6c375;border-radius:.4em;background:#100e0b73;padding:.58em .94em}
 .rd-result button:first-of-type{background:#f9d49c;color:#231708;font-weight:bold}
-#redactor button:not(.rd-tool):hover{border-color:white;filter:brightness(1.15);box-shadow:0 0 0 1px #fff8}
+.rd-result button:hover{border-color:white;filter:brightness(1.15);box-shadow:0 0 0 1px #fff8}
 /* The nib is at (17,241) on the 1254px sprite. Both layers meet at the cuff. */
 .rd-hand{position:fixed;left:0;top:0;width:82vw;aspect-ratio:1;pointer-events:none;will-change:translate;
  translate:-1.356% -19.219%;transform-origin:1.356% 19.219%;
