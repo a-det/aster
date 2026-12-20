@@ -197,12 +197,34 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
  const deck=$('#rewind'),intro=$('#briefing');
  let state=null,active=false,frame,previous,age;
  let menu='',notice='',dismissed='',cursor,lines,lastText,hold=0,press=null,outcome=null,after=0;
+ const office=$('#sarah-office'),copy=$('.rw-copy');
+ function cancelOffice(){
+  office.onended=office.onerror=null;
+  office.pause();
+  intro.classList.remove('rotating');
+  copy.inert=false;
+ }
  function start(){
   setStage('briefing');
-  intro.innerHTML=briefing(icon);
+  if(office.currentTime)office.currentTime=0;
+  copy.innerHTML=briefing(icon);
+ }
+ function playOffice(){
+  const finish=()=>{
+   // Ignore events and rejected play promises from a previous visit.
+   if(office.onended!==finish)return;
+   enter({scene:'opening'});
+   $('.display').animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'});
+  };
+  office.onended=office.onerror=finish;
+  office.play().catch(finish);
  }
  intro.onclick=e=>{
-  if(e.target.closest('[data-rw="begin"]'))enter({scene:'opening'});
+  if(copy.inert||!e.target.closest('[data-rw="begin"]'))return;
+  if(reduceMotion||office.error)return enter({scene:'opening'});
+  copy.inert=true;
+  intro.classList.add('rotating');
+  playOffice();
  };
  function enter(next){
   state=next;
@@ -243,6 +265,10 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
   deck.innerHTML='';
  }
  function suspend(){
+  if(office.onended){
+   if(document.hidden)office.pause();
+   else playOffice();
+  }
   if(!active)return;
   previous=performance.now();
   press=null;
@@ -472,5 +498,5 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
   if(scene!==state.scene||scene==='won'&&age>=6500)return;
   frame=requestAnimationFrame(tick);
  }
- return {start,stop,time:()=>deskTime(1)};
+ return {start,stop,cancelOffice,time:()=>deskTime(1)};
 }

@@ -16,8 +16,8 @@ function session(reduced=false){
 test('standalone artifact includes all code and no remote dependencies',()=>{
  const html=readFileSync('dist/index.html','utf8');
  assert.ok(!html.includes('src="src/app.js"'));
- assert.equal(html.match(/data:video\/mp4;base64,/g)?.length,7);
- for(const name of ['reception.jpg','badges.jpg','reception.mp4','alex-badge.mp4','sarah-badge.mp4','daniel-badge.mp4']){
+ assert.equal(html.match(/data:video\/mp4;base64,/g)?.length,8);
+ for(const name of ['reception.jpg','badges.jpg','reception.mp4','alex-badge.mp4','sarah-badge.mp4','sarah-office.mp4','daniel-badge.mp4']){
   assert.ok(html.includes(readFileSync('src/'+name).toString('base64')));
  }
  assert.doesNotMatch(html,/localStorage|sessionStorage|Reset progress|Continue The Information Leak/);
@@ -152,10 +152,48 @@ test('Sarah’s briefing shows the folder, both documents and no permission less
  const run=session();
  run('rewind.start()');
  assert.equal(run('stage'),'briefing');
- const html=run("$('#briefing').innerHTML");
+ const html=run("$('.rw-copy').innerHTML");
  assert.match(html,/Yesterday, you shared a folder.*External Client/s);
  assert.match(html,/Commercial Proposal.docx.*Internal Negotiation Notes.docx.*Click to begin/s);
  assert.doesNotMatch(html,/12%|Manage Access|internal use only|STEP/i);
+});
+test('Sarah starts one rotation and ignores a late completion after leaving',()=>{
+ const run=session();
+ run(`
+  const office=$('#sarah-office');
+  let plays=0;
+  office.play=()=>{plays++;return Promise.resolve();};
+  const begin=()=>$('#briefing').onclick({target:{closest:()=>true}});
+  rewind.start();
+  begin();
+  begin();
+  const finish=office.onended;
+ `);
+ assert.equal(run('plays'),1);
+ assert.equal(run('stage'),'briefing');
+ assert.equal(run("$('#rewind').innerHTML"),'');
+ run('office.currentTime=2;showBadges();rewind.start();begin();finish()');
+ assert.equal(run('office.currentTime'),0);
+ assert.equal(run('plays'),2);
+ assert.equal(run('stage'),'briefing');
+ run('showBadges()');
+ assert.equal(run('office.onended'),null);
+});
+test('Sarah can read Outlook with reduced motion or failed video playback',async()=>{
+ for(const reduced of [true,false]){
+  const run=session(reduced);
+  run(`
+   const performance={now:()=>0},requestAnimationFrame=()=>1,cancelAnimationFrame=()=>{};
+   let plays=0;
+   $('#sarah-office').play=()=>{plays++;return Promise.reject(Error('Playback unavailable'));};
+   rewind.start();
+   $('#briefing').onclick({target:{closest:()=>true}});
+  `);
+  await Promise.resolve();
+  assert.equal(run('plays'),reduced?0:1);
+  assert.equal(run('stage'),'rewind');
+  assert.match(run("$('#rewind').innerHTML"),/10:07 AM/);
+ }
 });
 test('Outlook repeats the opening on failure and delivers the signed agreement on success',()=>{
  const run=session();
@@ -197,7 +235,9 @@ test('releasing early restores Outlook, a full hold starts a fresh morning and l
   hold.toggleAttribute=hold.setPointerCapture=hold.style.setProperty=()=>{};
   const press=()=>$('#rewind').onpointerdown({target:{closest:()=>hold},button:0,pointerId:1});
   rewind.start();
+  $('#sarah-office').play=()=>Promise.resolve();
   $('#briefing').onclick({target:{closest:()=>true}});
+  $('#sarah-office').onended();
   advance(7000);
   press();
   advance(1250);

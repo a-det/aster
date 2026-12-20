@@ -53,6 +53,7 @@ function previewBadge(badge){
  if(!reduceMotion)badgeHeading.animate([{opacity:0},{opacity:1}],180);
 }
 function setStage(next){
+ if(stage==='briefing'&&next!==stage)rewind.cancelOffice();
  if(stage==='rewind'&&next!==stage)rewind.stop();
  if(stage==='night'&&next!==stage)night.stop();
  if(stage==='redactor'&&next!==stage)red.stop();
