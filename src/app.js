@@ -80,7 +80,7 @@ function setStage(next){
  document.body.dataset.stage=stage;
  $('#redactor').hidden=stage!=='redactor';
  $('#night').hidden=stage!=='night';
- $('#sarah-stories').hidden=stage!=='briefing'&&stage!=='rewind';
+ $('#sarah-stories').hidden=stage!=='rewind';
  $('#lid').hidden=stage!=='rewind';
  $('#briefing').hidden=stage!=='briefing';
  $('#rewind').hidden=stage!=='rewind';
