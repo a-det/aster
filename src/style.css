@@ -846,8 +846,7 @@ button.rw-row:active{background:#cfe8ff}
 
 /* Notifications and the time loop */
 .rw-notifications{position:absolute;bottom:1.25em;right:1.28em;z-index:5}
-.rw-notice{width:23.8em;padding:1em 1.25em 1.4em;border:1px solid #fff9;border-radius:.72em;
- background:linear-gradient(120deg,#f8fbfffa,#edf1fffa);box-shadow:0 .6em 2em #11183b36,0 .05em .26em #0002;animation:rw-notify .42s both}
+.rw-notice{width:23.8em;padding:1em 1.25em 1.4em;border-radius:.72em;animation:rw-notify .42s both}
 .rw-notifications:has(>.rw-join){inset:50% auto auto 50%;transform:translate(-50%,-50%)}
 .rw-join{animation:rw-arrive .25s both;font-size:1.13em;background:#ffe5e6;border:0;
  box-shadow:0 .7em 2em #31101a42,0 .12em .35em #31071624}
@@ -858,6 +857,11 @@ button.rw-row:active{background:#cfe8ff}
 .rw-notice header button{font-size:1.45em;padding:0 .1em;line-height:1}
 .rw-notice>div{align-items:center;gap:.92em;margin-top:1.08em}
 .rw-notice p{margin:.15em 0 0;font-size:.97em}
+.rw-teams{
+ background:#dadfff;border:1px solid #a2a9df;border-radius:.65em;color:#192434;
+ box-shadow:0 .18em .5em #09183d40,0 .85em 2em #020e3066;
+}
+.rw-teams header{display:flex;align-items:center;gap:.55em;color:#414687;font-size:.84em;font-weight:600}
 .rw-notice,.rw-notice header,.rw-notice>div>div{transition:opacity .2s,box-shadow .25s,border-color .2s,background-color .2s}
 .rw-notice.rw-flight{box-shadow:none;background:transparent;border-color:transparent;pointer-events:none}
 .rw-flight header,.rw-flight>div>div{opacity:0}
@@ -876,10 +880,8 @@ button.rw-row:active{background:#cfe8ff}
 .rw-opening .rw-notifications{
  position:relative;inset:auto;display:flex;flex-direction:column;gap:.55em;
  margin:-2.45em 0 0 auto;width:66%;padding:1em 1.35em;font-size:.91em;
- background:#dadfff;border:1px solid #a2a9df;border-radius:.65em;
- box-shadow:0 .18em .5em #09183d40,0 .85em 2em #020e3066;animation:rw-arrive .4s backwards;
+ animation:rw-arrive .4s backwards;
 }
-.rw-opening .rw-notifications header{display:flex;align-items:center;gap:.55em;color:#414687;font-size:.84em;font-weight:600}
 .rw-opening .app-icon{width:1.45em;height:1.45em}
 .rw-opening strong{font-size:.92em}
 .rw-opening .rw-notifications p{margin-top:.22em}

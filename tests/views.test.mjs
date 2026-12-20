@@ -207,7 +207,11 @@ test('Outlook repeats the opening on failure and delivers the signed agreement o
 test('Word and Teams identify each sender by role and company',()=>{
  const run=session();
  assert.match(run("toast(icon,'Joined',true)"),/rw-join.*rw-elena">EC.*External Client.*Northstar.*Joined/s);
- assert.doesNotMatch(run("toast(icon,greeting)"),/rw-join/);
+ assert.match(run("opening(icon)"),/rw-notifications rw-teams/);
+ assert.doesNotMatch(run("toast(icon,'Joined',true)"),/rw-teams/);
+ for(const text of ['greeting','finance','blocked']){
+  assert.match(run('toast(icon,'+text+')'),/rw-notice rw-teams.*Microsoft Teams.*dismiss.*Supervisor/s);
+ }
  assert.match(run("toast(icon,greeting)"),/rw-priya">S<.*Supervisor.*Aster &amp; Co./s);
  for(const view of ["briefing(icon)","opening(icon)","outlook(icon)","accessPanel(newMorning(),'links')"])
   assert.doesNotMatch(run(view).replace(/<[^>]*>/g,''),/Elena|Priya/i);

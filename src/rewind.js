@@ -62,7 +62,7 @@ function briefing(icon){
 
 function toast(icon,text,word=false){
  const sender=word?'elena':'priya';
- return `<aside class="rw-notice${word?' rw-join':''}" role="status"><header>${icon(word?'document':'chat')} Microsoft ${word?'Word':'Teams'}<span>···</span>${control('dismiss','×')}</header>
+ return `<aside class="rw-notice ${word?'rw-join':'rw-teams'}" role="status"><header>${icon(word?'document':'chat')} Microsoft ${word?'Word':'Teams'}<span>···</span>${control('dismiss','×')}</header>
  <div>${face(sender)}<div>${contactLine(sender)}<p>${text}</p></div></div></aside>`;
 }
 const systemButtons='<span class="rw-controls">─　　 □　　 ×</span>';
@@ -97,7 +97,7 @@ function opening(icon){
  <p>If you can apply that discount, we're ready to sign today.</p>
  <p>Best,<br>Northstar</p>
  </section></article>
- <aside class="rw-notifications" role="status" hidden>
+ <aside class="rw-notifications rw-teams" role="status" hidden>
  <header>${icon('chat')} Microsoft Teams</header>
  <div>${contactLine('priya')}
  <p>Sarah, how did Northstar find out? That was strictly confidential.</p></div></aside>
