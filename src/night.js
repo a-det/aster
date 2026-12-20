@@ -261,11 +261,12 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         return '<nav class="phone-tabs" aria-label="Phone" style="--tab:' + phoneTabs.indexOf(page) + '">' +
             '<i class="tab-highlight"></i>' + phoneTabs.map((id,i) => `<button data-ah="${id}" aria-current="${page === id ? 'page' : 'false'}"><svg aria-hidden="true" viewBox="0 0 24 24">${icons[i]}</svg>${['Calls','Contacts','Keypad'][i]}</button>`).join('') + '</nav>';
     }
+    const receiver = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2Q3 2 2 5C1 12 12 23 19 22Q22 21 22 19L22 17Q22 16 21 15.5L17 14Q16 13.6 15 14.5L13.5 16C11 15 9 13 8 10.5L9.5 9Q10.4 8 10 7L8.5 3Q8 2 7 2Z"/></svg>';
     function keypad() {
         const labels = ['', 'ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ', '', '+', ''];
         return '<div class="dial-pad"><output aria-live="polite">' + digits + '</output>' +
             Array.from('123456789*0#', (key,i) => button('digit' + key, key + '<span>' + labels[i] + '</span>')).join('') +
-            '<button class="dial-call" aria-label="Call" data-ah="dial">' + icon('phone') + '</button>' +
+            '<button class="dial-call" aria-label="Call" data-ah="dial">' + receiver + '</button>' +
             '<button class="erase" aria-label="Delete digit" data-ah="erase">⌫</button>' +
             '<div role="status">' + hint + '</div></div>';
     }
@@ -287,7 +288,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         if (phoneTabs.includes(page)) {
             const it = contact('IT', 'IT Service Desk', 'Work · Ext. 101');
             const canCall = incidentSteps.includes(s.step);
-            const serviceDesk = canCall ? button('directory', it + icon('phone'), 'contact-call') : it;
+            const serviceDesk = canCall ? button('directory', it + receiver, 'contact-call') : it;
             const content = page === 'recent' ? '<h1>Calls</h1>' +
                 '<div class="contact-group">Favorites</div>' + serviceDesk +
                 '<div class="contact-group">Recents</div>' + contact('RF', 'Rachel Foster', 'Yesterday') :
@@ -304,7 +305,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
             }
             const pair = dinnerReplies[s.reply];
             return '<div class="sms-person"><i>SM</i>Sarah Mitchell</div><div class="sms-thread">' +
-                '<div class="sms-stamp">Text Message · Today 21:47</div>' +
+                '<div class="sms-stamp">Text Message</div>' +
                 sms('Are you seriously still at work?') + sms('We’re already at the restaurant!') + sms('When are you getting here?') +
                 (pair ? sms(pair[0], true) + sms(pair[1]) : '') +
                 (s.step === 'again' ? '<div class="sms typing" role="status" aria-label="Sarah is typing"><i></i><i></i><i></i></div>' :
@@ -324,16 +325,15 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         }
         if (['contact', 'warning', 'decision'].includes(s.step)) {
             const followUps = rounds.slice(1, (s.round ?? 0) + 1).map((r, i) =>
-                '<div class="sms-stamp">' + r.time + '</div>' +
                 sms(i ? `The new number is ${r.number}.` : `That didn’t work. The next one is ${r.number}.`)
             ).join('');
             const sent = replies[s.sms], pending = s.step === 'decision';
             const banner = button('request', icon('authenticator') + '<span><b>Authenticator</b><em>Outlook · New sign-in request</em></span>›', 'signin-banner');
             return '<div class="sms-person"><i>?</i>' + sender + '</div>' +
                 '<div class="sms-thread">' + (pending ? banner : '') +
-                '<div class="sms-stamp">Text Message · Today 21:49</div>' +
+                '<div class="sms-stamp">Text Message</div>' +
                 sms(firstText) +
-                (sent ? sms(sent[0], true) + '<div class="sms-stamp">21:50</div>' + sms(sent[1]) + sms(instruction) : pending ? '' :
+                (sent ? sms(sent[0], true) + sms(sent[1]) + sms(instruction) : pending ? '' :
                     '<div class="sms-choices">Reply to this number</div>' + Object.entries(replies).map(([id, [text]]) => button(id, text, 'sms-reply')).join('')) +
                 followUps + '</div>';
         }
@@ -471,7 +471,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
                 }, { readingTime: true });
             }
             if (thread && ['warning', 'decision'].includes(s.step)) {
-                const latest = thread.querySelectorAll(s.round ? '.sms-stamp:nth-last-child(2), .sms:last-child' : '.sms.mine ~ *');
+                const latest = thread.querySelectorAll(s.round ? '.sms:last-child' : '.sms.mine ~ .sms');
                 const banner = s.round && thread.querySelector('.signin-banner');
                 const scroll = () => { thread.scrollTop = thread.scrollHeight; };
                 if (animateReply) {
@@ -481,7 +481,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
                     const reveal = el => { el.hidden = false; scroll(); };
                     for (const el of latest) {
                         later(delay, () => { if (thread.isConnected) reveal(el); });
-                        if (el.matches('.sms')) delay += el.nextElementSibling?.matches('.sms') ? 1400 : 3500;
+                        delay += el.nextElementSibling?.matches('.sms') ? 1400 : 3500;
                     }
                     if (banner) later(delay, () => {
                         if (!thread.isConnected) return;

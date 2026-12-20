@@ -482,6 +482,7 @@ test('the follow-up texts and simulated requests agree and the third miss closes
  run("let show; const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>show=fn});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');show();press('approve');press('day23');press('event0');show();press('deny');show();press('read');press('leaving');show();show();press('read');press('channel');show()");
  for(const n of [67,24,58]){
   assert.equal(run("$('#phone-layer').hidden"),false);
+  assert.doesNotMatch(run("$('#phone-app').innerHTML"),/Today|21:[0-9]{2}/);
   assert.match(run("$('#phone-app').innerHTML"),new RegExp(n+'[^<]*</div></div>$'));
   assert.equal(run("$('#phone-app').innerHTML.includes('New sign-in request')"),true);
   run("press('spring');press('request')");
