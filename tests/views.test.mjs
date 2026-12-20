@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 function session(reduced=false){
  const elements=new Map();
- const element=()=>({animate(){},style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false;}},setAttribute(){},addEventListener(){},insertAdjacentHTML(){},append(child){elements.set('#'+child.id,child);},pause(){},focus(){},remove(){},querySelector(){return element();},querySelectorAll(){return []},innerHTML:'',textContent:'',hidden:false});
+ const element=()=>({animate(){},getAnimations(){return []},style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false;}},setAttribute(){},addEventListener(){},insertAdjacentHTML(){},append(child){elements.set('#'+child.id,child);},pause(){},focus(){},remove(){},querySelector(){return element();},querySelectorAll(){return []},innerHTML:'',textContent:'',hidden:false});
  const document={hidden:false,activeElement:null,querySelector(s){if(!elements.has(s))elements.set(s,element());return elements.get(s);},querySelectorAll(){return []},createElement:element,addEventListener(){},body:element()};
  const context=vm.createContext({document,window:{matchMedia:query=>({matches:reduced&&query.includes(": reduce")}),addEventListener(key,fn){this[key]=fn;}},innerWidth:1920,innerHeight:1080,setTimeout(fn){return fn;},clearTimeout(){},setInterval(){},Date,console,location:{reload(){}}});
  const code=['engine','rewind','night','redactor'].map(n=>readFileSync('src/'+n+'.js','utf8')).join('\n').replace(/^import .*?;\n/gm,'').replace(/^export /gm,'')+'\n'+readFileSync('src/app.js','utf8').replace(/^import .*?;\n/gm,'');
@@ -17,7 +17,7 @@ test('standalone artifact includes all code and no remote dependencies',()=>{
  const html=readFileSync('dist/index.html','utf8');
  assert.ok(!html.includes('src="src/app.js"'));
  assert.equal(html.match(/data:video\/mp4;base64,/g)?.length,8);
- for(const name of ['reception.jpg','badges.jpg','reception.mp4','alex-badge.mp4','sarah-badge.mp4','sarah-office.mp4','daniel-badge.mp4']){
+ for(const name of ['badges.jpg','reception.mp4','alex-badge.mp4','sarah-badge.mp4','sarah-office.mp4','daniel-badge.mp4']){
   assert.ok(html.includes(readFileSync('src/'+name).toString('base64')));
  }
  assert.doesNotMatch(html,/localStorage|sessionStorage|Reset progress|Continue The Information Leak/);
@@ -43,16 +43,41 @@ test('the offline build includes the three-sided monitor',()=>{
 test('arrival plays once, waits for the clip and returns to a fresh opening on history navigation',()=>{
  const run=session();
  assert.equal(run("stage"),'intro');
+ assert.equal(run("!$('#entrance').hidden&&!reception.hidden"),true);
  run("let plays=0;reception.play=()=>{plays++;return Promise.resolve()};$('#play').onclick();$('#play').onclick()");
  assert.equal(run("plays"),1);
  assert.equal(run("stage"),'arriving');
- run("reception.onplaying();reception.onended()");
+ run("reception.currentTime=5;reception.ended=true;reception.onended()");
  assert.equal(run("stage"),'lobby');
- run("$('#pass0').onclick();window.pagehide({persisted:true})");
+ assert.equal(run("!$('#entrance').hidden&&!reception.hidden"),true);
+ run("$('#pass0').onclick()");
+ assert.equal(run("!$('#entrance').hidden&&!reception.hidden"),true);
+ assert.equal(run("stage"),'scanning');
+ run("alexBadge.onplaying()");
+ assert.equal(run("$('#entrance').hidden&&!alexBadge.hidden"),true);
+ run("showBadges()");
+ assert.equal(run("!$('#entrance').hidden&&!reception.hidden&&alexBadge.hidden"),true);
+ run("window.pagehide({persisted:true})");
  assert.equal(run("pending.size"),0);
  assert.equal(run("stage"),'intro');
+ assert.equal(run("!$('#entrance').hidden&&!reception.hidden"),true);
+ assert.equal(run("reception.currentTime"),0);
  run("reception.error=true;$('#play').onclick()");
+ assert.equal(run("$('#entrance').hidden"),true);
  assert.equal(run("stage"),'lobby');
+});
+test('badge previews only start short fades after the opening reveal',()=>{
+ const run=session();
+ run(`let fades=0;
+ const reveal={animationName:'reveal',playState:'running'};
+ badgeHeading.getAnimations=()=>[reveal];
+ badgeHeading.animate=()=>fades++;
+ showBadges()`);
+ assert.equal(run('fades'),0);
+ run("$('#pass0').onpointerenter()");
+ assert.equal(run('fades'),0);
+ run("reveal.playState='finished';$('#pass0').onpointerleave()");
+ assert.equal(run('fades'),1);
 });
 test('badge previews follow pointer and keyboard focus until a story is selected',()=>{
  const run=session();

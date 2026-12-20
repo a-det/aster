@@ -50,7 +50,9 @@ function previewBadge(badge){
  const heading=badge?.dataset.title??'Choose your badge';
  if(badgeHeading.textContent===heading)return;
  badgeHeading.textContent=heading;
- if(!reduceMotion)badgeHeading.animate([{opacity:0},{opacity:1}],180);
+ // The opening reveal also covers any preview changes during its fade.
+ if(reduceMotion||badgeHeading.getAnimations().some(a=>a.animationName==='reveal'&&a.playState!=='finished'))return;
+ badgeHeading.animate([{opacity:0},{opacity:1}],180);
 }
 function setStage(next){
  if(stage==='briefing'&&next!==stage)rewind.cancelOffice();
@@ -62,10 +64,7 @@ function setStage(next){
   activeScan.hidden=true;
   activeScan=null;
  }
- if(stage==='arriving'){
-  reception.pause();
-  reception.hidden=true;
- }
+ if(stage==='arriving')reception.pause();
  for(const id of pending)clearTimeout(id);
  pending.clear();
  // Leave the title behind the laptop while the room fades in.
@@ -85,7 +84,10 @@ function setStage(next){
  $('#briefing').hidden=stage!=='briefing';
  $('#rewind').hidden=stage!=='rewind';
  $('#arrival').hidden=['briefing','rewind','night','redactor'].includes(stage);
- $('#entrance').hidden=$('#play').hidden=!['intro','arriving'].includes(stage);
+ // Keep the final frame behind the menu until the selected clip starts.
+ const holdReception=(stage==='lobby'||stage==='scanning')&&reception.ended&&!reception.error;
+ $('#play').hidden=!['intro','arriving'].includes(stage);
+ $('#entrance').hidden=$('#play').hidden&&!holdReception;
  $('#lobby').hidden=stage!=='lobby';
  $('#arrival').inert=!['intro','lobby'].includes(stage);
 }
@@ -102,7 +104,6 @@ $('#sarah-stories').onclick=showBadges;
 function finishArrival(){
  if(stage==='arriving')showBadges();
 }
-reception.onplaying=()=>{if(stage==='arriving')reception.hidden=false;};
 reception.onended=reception.onerror=finishArrival;
 $('#play').onclick=()=>{
  if(stage!=='intro')return;
@@ -145,7 +146,11 @@ function scanBadge(video,proceed){
   if(!video.hidden&&video.duration-video.currentTime<=0.6)finishScan();
  };
  video.onended=video.onerror=finishScan;
- video.onplaying=()=>{if(stage==='scanning'&&activeScan===video)video.hidden=false;};
+ video.onplaying=()=>{
+  if(stage!=='scanning'||activeScan!==video)return;
+  $('#entrance').hidden=true;
+  video.hidden=false;
+ };
  video.currentTime=0;
  later(9000,finishScan);
  video.play().catch(error=>{

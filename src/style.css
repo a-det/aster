@@ -94,7 +94,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #arrival,#entrance,#play,#lobby{position:absolute;inset:0;overflow:hidden}
 #arrival{background:#030609;color:#fff;z-index:50000}
 #counter{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:clamp(100vw,177.4074dvh,142vw);max-width:245dvh;aspect-ratio:1916/1080;container-type:inline-size;background:url(badges.jpg) center/cover}
-#entrance{background:#030609 url(reception.jpg) center/cover}
+#entrance{background:#030609}
 #counter video{display:block;width:100%;height:100%}
 #play{
  --prompt-y:calc(50% + min(23dvh,18vw));
