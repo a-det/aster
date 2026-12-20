@@ -63,7 +63,7 @@
   <button id="phone-alert" hidden></button>
   <button id="phone-indicator" data-ah="spring" aria-label="Home"></button>
  </section></div>
- <section id="night-end" hidden></section>
+ <section id="night-end" role="dialog" aria-modal="true" aria-labelledby="night-outcome" hidden></section>
 </main>
 <section id="redactor" hidden aria-label="The Redactor"></section>
 <button id="sarah-stories" hidden>Menu</button>
@@ -89,6 +89,8 @@
 </footer>
 </div>
 </div>
+
+<section id="sarah-end" class="rd-shade" role="dialog" aria-modal="true" aria-labelledby="sarah-outcome" hidden></section>
 
 <script type="module">
 if(location.protocol==='file:') location.replace('dist/index.html');

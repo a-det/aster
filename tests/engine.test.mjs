@@ -15,7 +15,7 @@ test('exploration is untimed until the first opening of the notes',()=>{
  advanceNotes(state,4000);
  openFile(state,'notes');
  assert.equal(state.elapsed,9000);
- assert.equal(advanceNotes(state,46000),'opening');
+ assert.equal(advanceNotes(state,46000),'lost');
  assert.deepEqual([0,.5,1].map(deskTime),['08:53','09:30','10:07']);
 });
 
@@ -52,7 +52,7 @@ test('view or edit access leaks the limit, including after a last-second change'
   openFile(state,'notes');
   assert.equal(advanceNotes(state,54999),undefined);
   state.elena=elena;
-  assert.equal(advanceNotes(state,1),elena==='none'?'won':'opening');
+  assert.equal(advanceNotes(state,1),elena==='none'?'won':'lost');
  }
 });
 
@@ -64,7 +64,19 @@ test('restoring supervisor access allows typing to finish without waiting throug
   assert.equal(state.elapsed,28000);
  }
  state.priya='edit';
- advanceNotes(state,2000);
- assert.equal(state.elapsed,50000);
- assert.equal(advanceNotes(state,5000),'won');
+ advanceNotes(state,1750);
+ assert.match(noteText(state.elapsed)[2],/^Maximum/);
+ assert.equal(advanceNotes(state,1750),'won');
+});
+
+test('removing the client finishes the notes within 3.5 seconds without erasing any text',()=>{
+ for(const elapsed of [0,4999,8000,16000,22000,23000,25000,49000,50500,53000,54999]){
+  const state={...newMorning(),window:'notes',elapsed,elena:'none'};
+  const duration=Math.min(3500,leakTiming.limit-elapsed);
+  const original=noteText(elapsed);
+  assert.equal(advanceNotes(state,duration-1),undefined);
+  assert.ok(noteText(state.elapsed).every((line,i)=>line.startsWith(original[i])));
+  assert.equal(advanceNotes(state,1),'won');
+  assert.deepEqual(noteText(state.elapsed),noteText(leakTiming.limit));
+ }
 });

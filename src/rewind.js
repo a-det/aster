@@ -6,11 +6,7 @@ const shapes={
  share:'M13 3l8 7-8 7v-4Q5 13 3 21 2 7 13 7Z',
  people:'M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20v-2q0-4 7-4t7 4v2M16 5q6 2 0 6M18 14q4 0 4 5',
  link:'M10 14l4-4M7 12l-2 2a4 4 0 0 0 6 6l3-3M10 7l3-3a4 4 0 0 1 6 6l-2 2',
- mail:'M2 5h20v14H2zM2 6l10 7 10-7',
- calendar:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2',
  trash:'M3 6h18M5 6l1 15h12l1-15M9 6V3h6v3M10 10v7M14 10v7',
- flag:'M5 21V4q4-3 8 0t7 0v10q-4 3-7 0t-8 0',
- send:'M3 3l19 9-19 9 2-9ZM5 12h17',
  file:'M5 2h10l4 4v16H5zM14 2v5h5M9 12h6M9 16h6',
  copy:'M9 8h11v13H9zM5 16H4V3h11v2',
  edit:'M3 21l1-5L18 2l4 4L8 20ZM15 5l4 4',
@@ -105,33 +101,18 @@ function opening(icon){
  </div>`;
 }
 
-function outlook(icon){
- const mail=[
- ['elena','Re: Commercial proposal','We’ve reviewed your proposal…','10:07 AM'],
- ['priya','Re: November forecast','Thanks, I’ll have a look after the call.','9:28 AM'],
- ['Aster & Co.','Weekly news','Welcome to the latest edition of…','9:12 AM'],
- ['Ben Watson','Team lunch','Shall we book the same place?','8:33 AM'],
- ['Commercial Team','Quarterly review','The meeting room has changed.','Yesterday'],
- ['IT Service Desk','Office maintenance','On Friday evening we’ll be…','Yesterday']
- ];
- return `<article class="rw-outlook rw-window">
- <header>${icon('mail')} Outlook <div>${glyph('search')} Search</div>${face('sarah')}${systemButtons}</header>
- <div class="rw-tabs">☰　 <b>Home</b>　 View　 Help</div>
- <div class="rw-command"><b>${glyph('mail')} New mail　⌄</b>${glyph('trash')} Delete　 ▣ Archive <i></i> ↶ Reply　 ↶ Reply all　 ➜ Forward <i></i> ${glyph('flag')} Flag　 ◷ Snooze　 •••</div>
- <div class="rw-inbox">
- <aside>${icon('mail')}${icon('calendar')}${glyph('people')}${icon('document')}${icon('chat')}</aside>
- <section><strong>⌄　Favorites</strong><b>${glyph('mail')} Inbox</b>${glyph('file')} Drafts<br>${glyph('send')} Sent Items<br>${glyph('trash')} Deleted Items<hr>
- <strong>⌄　Sarah Mitchell</strong>${glyph('mail')} Inbox<br>▣　 Archive<br>${glyph('flag')} Flagged<br>⏱　 Snoozed</section>
- <div class="rw-mail-list"><strong>Inbox　　 <small>☰　 ⇅</small></strong><div>⌄　 Today</div>
- ${mail.map(([name,subject,line,time],i)=>`<section class="${i===0?'rw-new':''}">${contacts[name]?face(name):'<span class="rw-face">'+name[0]+'</span>'}<div>${contacts[name]?contactName(name):`<b>${name}</b>`}<time>${time}</time><div>${subject}</div><small>${line}</small></div></section>`).join('')}</div>
- <div class="rw-reader">
- <div class="rw-new"><h2>Re: Commercial proposal</h2>
- <article><header>${face('elena')}<div>${contactLine('elena')}<div>To:　Sarah Mitchell</div></div><span>↶　 ↶　 ➜　 ···<br>10:07 AM</span></header>
- <div class="rw-pdf">Signed Agreement.pdf　⌄</div>
- <p>Hi Sarah,</p>
- <p>We've reviewed your proposal and we're happy to proceed at the agreed price.</p><p>You'll find the signed agreement attached.</p>
- <p>Best,</p><div class="rw-signature">✧　NORTHSTAR <small>${contactName('elena')}</small></div></article></div></div>
- </div></article>`;
+function sarahResult(won){
+ const heading=won?'Information protected':'Information leaked';
+ const subtitle=won?'Agreement signed at full price':'Confidential data exposed to the client';
+ const reason=won?'You removed the client’s access before the supervisor added the discount limit. Northstar signed at the original price.':
+  'The client still had access to the internal notes and discovered your maximum discount of 12%.';
+ const stories=control('stories','Other stories');
+ return `<div class="rd-result${won?'':' rejected'}">
+ <small>${won?'MINIGAME COMPLETE':'GAME OVER'}</small>
+ <h1 id="sarah-outcome">${heading}</h1>
+ <strong>${subtitle}</strong><p>${reason}</p>
+ ${won?'':'<p>In Word, look for a way to remove the client’s access to the internal notes.</p>'}
+ ${won?stories+control('again','Play again'):control('retry','Rewind')+stories}</div>`;
 }
 
 function wordWindow(icon,notes){
@@ -195,7 +176,7 @@ function accessPanel(state,menu){
 }
 
 export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete}){
- const deck=$('#rewind'),intro=$('#briefing');
+ const deck=$('#rewind'),intro=$('#briefing'),end=$('#sarah-end');
  let state=null,active=false,frame,previous,age;
  let menu='',notice='',dismissed='',cursor,lines,lastText,hold=0,press=null,outcome=null,after=0;
  const office=$('#sarah-office'),copy=$('.rw-copy');
@@ -226,9 +207,14 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
   intro.classList.add('rotating');
   playOffice();
  };
+ function clearResult(){
+  end.hidden=true;
+  end.innerHTML='';
+  deck.inert=$('#sarah-stories').inert=false;
+ }
  function enter(next){
+  clearResult();
   state=next;
-  if(state.scene==='won')onComplete();
   active=true;
   previous=performance.now();
   age=after=hold=0;
@@ -236,7 +222,6 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
   menu=notice=dismissed='';
   setStage('rewind');
   const morning=state.scene==='morning';
-  deck.style.opacity='';
   if(state.scene==='fade'){
    $('#sarah-stories').hidden=true;
    $('footer').inert=true;
@@ -246,24 +231,14 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
    $('footer').inert=true;
   }else{
    deck.innerHTML=explorer(icon)+'<div class="rw-document"></div><div class="rw-notifications"></div>';
-   if(morning){
-    displayFile(state.window);
-   }else{
-    deck.insertAdjacentHTML('beforeend',outlook(icon)+
-     `<div class="rw-finish" hidden>${control('again','Play again')}${control('stories','Other stories')}</div>`);
-    $('.rw-explorer').inert=true;
-    $('.rw-notifications').hidden=true;
-    $('.rw-notifications').innerHTML=toast(icon,'They signed at full price! Great work, Sarah.');
-    $('.rw-notifications button').hidden=true;
-    $('.rw-outlook').classList.add('rw-arrival');
-    updateDock('mail');
-   }
+   displayFile(state.window);
   }
   clock(morning?0:1);
   cancelAnimationFrame(frame);
   frame=requestAnimationFrame(tick);
  }
  function stop(){
+  clearResult();
   active=false;
   cancelAnimationFrame(frame);
   state=press=cursor=lines=lastText=null;
@@ -282,7 +257,7 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
  window.addEventListener?.('pagehide',suspend);
  window.addEventListener?.('blur',()=>{press=null;});
  function updateDock(app){
-  $('footer').inert=app==='mail';
+  $('footer').inert=false;
   for(const name of ['drive','document','mail','chat']){
    const button=$('#dock [data-app="'+name+'"]');
    button.disabled=name==='mail'||(name==='document'&&state.elapsed==null&&state.window!=='proposal');
@@ -368,6 +343,15 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
   menu=id;
   $('.rw-over').innerHTML=menu?accessPanel(state,menu):'';
  }
+ function revealNotes(){
+  if(state.window!=='notes')displayFile('notes');
+  showMenu('');
+  $('.rw-notifications').innerHTML='';
+  $('.rw-word').classList.remove('rw-restored');
+  $('.rw-canvas').scrollTop=0;
+  deck.inert=$('footer').inert=true;
+  paintNotes();
+ }
  function morningClick(action){
   if(action==='dismiss'){
    dismissed=notice;
@@ -383,6 +367,7 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
   const [name,role]=action.split('-');
   if(state.window==='notes'&&['priya','elena'].includes(name)&&Object.hasOwn(roleLabels,role)){
    state[name]=role;
+   if(state.elena==='none'&&state.priya==='edit')return revealNotes();
    dismissed='';
    paintNotes();
    notifications();
@@ -399,18 +384,29 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
   $('.rw-filebar span').textContent=count+(count===1?' item':' items');
   $('.rw-browser section p').hidden=!!count;
  };
+ end.onclick=e=>{
+  const action=e.target.closest('[data-rw]')?.dataset.rw;
+  if(end.hidden)return;
+  if(action==='stories')return showBadges();
+  if(action==='again')return enter({scene:'opening'});
+  if(action!=='retry')return;
+  if(reduceMotion)return enter(newMorning());
+  end.hidden=true;
+  state.scene='retry';
+  age=0;
+  previous=performance.now();
+  frame=requestAnimationFrame(tick);
+ };
  deck.onclick=e=>{
   const action=e.target.closest('[data-rw]')?.dataset.rw;
-  if(state.scene==='won'&&action==='stories')return showBadges();
-  if(state.scene==='won'&&action==='again')return enter({scene:'opening'});
-  if(state.scene!=='morning'||outcome)return;
+  if(state.scene!=='morning'||deck.inert)return;
   sync(performance.now());
   if(outcome)return;
   if(action)morningClick(action);
   else if(menu&&!e.target.closest('.rw-pop'))showMenu('');
  };
  $('#dock').onclick=e=>{
-  if(!active||outcome||state.scene!=='morning')return;
+  if(!active||deck.inert||state.scene!=='morning')return;
   const app=e.target.closest('button')?.dataset.app;
   if(app==='drive')displayFile('files');
   if(app==='document')displayFile(state.elapsed===null?'proposal':'notes');
@@ -441,12 +437,7 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
  deck.onfocusout=()=>{if(typeof press==='string')press=null;};
  deck.oncontextmenu=e=>{if(e.target.closest('.rw-hold'))e.preventDefault();};
  function rewindMail(ms){
-  const won=state.scene==='won';
   if(age>=4200&&$('.rw-notifications').hidden)$('.rw-notifications').hidden=false;
-  if(won){
-   if(age>=6500)$('.rw-finish').hidden=false;
-   return;
-  }
   if(age<6800)return;
   if($('.rw-prompt').hidden)$('.rw-prompt').hidden=false;
   if(!hold&&press===null)return;
@@ -478,35 +469,39 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
    $('.rw-fade').style.opacity=1-progress*progress*(3-2*progress);
    return;
   }
-  if(state.scene!=='morning')return rewindMail(ms);
+  if(state.scene==='opening')return rewindMail(ms);
+  if(state.scene==='retry'){
+   const progress=Math.min(1,age/800);
+   if(progress===1)return enter(newMorning());
+   state.elapsed=leakTiming.limit*(1-progress);
+   paintNotes();
+   const word=$('.rw-word');
+   word.style.animation='none';
+   word.style.scale=1-.12*progress;
+   word.style.opacity=1-progress*progress;
+   return;
+  }
   if(outcome){
    after+=ms;
-   const p=Math.min(1,Math.max(0,(after-2450)/1800));
-   clock(p*p*(3-2*p));
-   deck.style.opacity=1-p;
-   if(p===1){
-    deck.style.opacity='';
-    enter({scene:outcome});
-   }
+   if(after<1500)return;
+   const won=outcome==='won';
+   if(won)onComplete();
+   $('#sarah-stories').inert=true;
+   end.innerHTML=sarahResult(won);
+   end.hidden=false;
+   end.querySelector('button').focus({preventScroll:true});
    return;
   }
   outcome=advanceNotes(state,ms);
-  if(outcome){
-   if(state.window!=='notes')displayFile('notes');
-   $('.rw-notifications').innerHTML='';
-   showMenu('');
-   $('footer').inert=true;
-   $('.rw-word').classList.remove('rw-restored');
-   $('.rw-canvas').scrollTop=0;
-  }
+  if(outcome)return revealNotes();
   if(state.window==='notes')paintNotes();
-  notifications();
+  if(!deck.inert)notifications();
  }
  function tick(now){
   if(!active)return;
   const scene=state.scene;
   sync(now);
-  if(scene!==state.scene||scene==='won'&&age>=6500)return;
+  if(scene!==state.scene||!end.hidden)return;
   frame=requestAnimationFrame(tick);
  }
  return {start,stop,cancelOffice,time:()=>deskTime(1)};

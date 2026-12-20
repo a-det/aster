@@ -112,8 +112,6 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
     const root = $('#night'), screen = $('#night-screen'), layer = $('#phone-layer'), app = $('#phone-app');
     const button = (a, label, c = '') => `<button data-ah="${a}" class="${c}">${label}</button>`;
     const primary = (a, label) => button(a, label, 'ah-primary');
-    const note = (who, body) => `<div class="ah-message"><strong>${who}</strong><p>${body}</p></div>`;
-    const title = (k, t) => `<small>${k}</small><h1>${t}</h1>`;
     const phoneAvailable = () => state.step === 'verify' || incidentSteps.includes(state.step);
     let notification = 0;
     const pickup = $('#login-pickup'), putdown = $('#login-putdown');
@@ -338,65 +336,63 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         }
         return heading('messages', 'Messages') + '<h1>Messages</h1>';
     }
-    function ending() {
+    function ending(won) {
         const s = state;
-        if (s.step === 'protected' && s.calledAt) {
-            const sawText = ['contact', 'warning', 'decision'].includes(s.calledDuring);
-            return title(`After Hours　 /　 Friday ${time()}　 /　 Minigame complete`, 'Account protected') +
-                note('You called the IT Service Desk', 'You reached IT using the number saved in Contacts. The team blocked the sign-in attempt and confirmed your account is safe.') +
-                (sawText ? '<p>IT confirmed they never sent that text. By calling a number you already knew, you uncovered the impersonation.</p>'
-                    : '<p>You spotted a sign-in you didn’t start and reported it before anyone got in.</p>') +
-                '<p>If you get an unexpected request, deny it and call IT using a trusted number.</p>' +
-                primary('stories', 'Other stories') + button('again-play', 'Play again');
+        let heading, subtitle, reason;
+        if (won) {
+            heading = 'Account protected';
+            if (s.calledAt) {
+                subtitle = 'You called the IT Service Desk';
+                reason = ['contact', 'warning', 'decision'].includes(s.calledDuring)
+                    ? 'IT blocked the sign-in and confirmed that the text from “Michael” was fake.'
+                    : 'IT blocked the sign-in and confirmed your account is safe.';
+            } else {
+                subtitle = 'IT alerted automatically';
+                reason = 'You denied another unexpected sign-in request, triggering a security alert.';
+            }
+        } else if (s.step === 'suspended') {
+            heading = 'Account locked';
+            subtitle = 'IT alerted';
+            reason = s.lockedDuring === 'verify'
+                ? 'You picked the wrong number three times. Your laptop showed 42.'
+                : 'You guessed three times on requests you didn’t start. Deny these requests instead.';
+        } else {
+            heading = 'Account compromised';
+            subtitle = 'Unauthorized sign-in approved';
+            reason = s.lostAt
+                ? 'You approved a sign-in you didn’t start, giving someone else access to your account.'
+                : `You chose ${currentRound(s).number} from the fake IT text and gave the attacker access to your account.`;
         }
-        if (s.step === 'protected') {
-            return title(`After Hours　 /　 Friday ${time()}　 /　 Minigame complete`, 'Account protected') +
-                note('IT alerted automatically', 'Denying the repeated sign-in request triggered an alert at Aster. The IT Service Desk confirmed that no one else accessed your account.') +
-                '<p>“Michael” was impersonating IT. The repeated requests were meant to wear you down. That’s called MFA fatigue.</p>' +
-                (s.round ? '<p>Guessing could have let someone in. ' : '<p>') +
-                'If you didn’t start the sign-in, choose “No, it’s not me” and report the suspicious text using a trusted contact.</p>' +
-                primary('stories', 'Other stories') + button('again-play', 'Play again');
-        }
-        if (s.step === 'suspended') {
-            const guidance = s.lockedDuring === 'verify'
-                ? 'You started this sign-in. The portal showed 42 on your PC. Match that number in Authenticator instead of guessing.'
-                : 'Only match a number when you start a sign-in yourself. For unexpected requests, choose “No, it’s not me” and call the IT Service Desk through Contacts.';
-            return title(`After Hours　 /　 Friday ${time()}　 /　 Game over`, 'Account locked') +
-                note('IT alerted', 'Three incorrect number selections locked your account. The IT Service Desk has been notified.') +
-                '<p>' + guidance + '</p>' +
-                primary('again-play', 'Try again') + button('stories', 'Other stories');
-        }
-        if (s.step === 'lost') return title(`After Hours　 /　 Friday ${time()}　 /　 Game over`, 'Account compromised') +
-            note('HR Portal　 ·　 Sign-in approved', s.lostAt ?
-                'You selected a number for a sign-in you didn’t start. Someone else gained access to Alex’s account.' :
-                `You selected ${currentRound(s).number} in Authenticator. That gave someone else access to Alex’s account.`) +
-            '<p>Earlier, the portal showed you a number when you signed in. This time, you were already working in the portal and your PC showed no number.</p>' +
-            '<p>Choose “No, it’s not me” for unexpected requests. If you’ve already approved one, contact the IT Service Desk immediately using the number in Contacts.</p>' +
-            primary('again-play', 'Try again') + button('stories', 'Other stories');
+        const actions = won
+            ? primary('stories', 'Other stories') + button('again-play', 'Play again')
+            : primary('again-play', 'Try again') + button('stories', 'Other stories');
+        return `<small>${won ? 'Minigame complete' : 'Game over'}</small><h1 id="night-outcome">${heading}</h1><strong>${subtitle}</strong><p>${reason}</p>${actions}`;
     }
     let laptopHTML;
     function draw(animateReply = false) {
         const ticket = ++notification;
 
         const s = state, done = closedSteps.includes(s.step);
-        if (s.step === 'protected') onComplete?.();
+        const end = $('#night-end');
+        end.hidden = !done;
+        layer.inert = done;
+        $('#night-stories').inert = $('#handset').inert = phoneUp || done;
+        if (done) {
+            // Leave both displays and the held phone exactly as the player saw them.
+            screen.inert = true;
+            const won = s.step === 'protected';
+            if (won) onComplete?.();
+            end.innerHTML = `<div class="rd-result${won ? '' : ' rejected'}">${ending(won)}</div>`;
+            end.querySelector('button').focus({ preventScroll: true });
+            return;
+        }
         if (s.step !== 'verify') pickup.hidden = true;
         if (s.step !== 'push') calendarPickup.hidden = true;
         // Keep the phone in the same position throughout the incident.
         if (s.step !== 'verify' || !phoneUp) {
             root.dataset.held = phoneUp && incidentSteps.includes(s.step) ? 'calendar' : 'false';
         }
-        const end = $('#night-end');
-        end.hidden = !done;
-        $('#night-stories').inert = phoneUp || done;
-        $('#handset').inert = phoneUp;
-        $('#night-monitor').hidden = $('#handset').hidden = done;
-        layer.hidden = !phoneUp || done;
-        if (done) {
-            end.innerHTML = '<div>' + ending() + '</div>';
-            end.querySelector('button').focus({ preventScroll: true });
-            return;
-        }
+        layer.hidden = !phoneUp;
         const chatting = s.step === 'intro';
         screen.classList.toggle('teams', chatting);
         // Keep the sign-in card in place under the first frame during the dissolve.
@@ -520,6 +516,14 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
     }
     function act(action) {
         if (moving) return;
+        if (closedSteps.includes(state.step)) {
+            if (action === 'stories') return showBadges();
+            if (action === 'again-play') {
+                stop();
+                start();
+            }
+            return;
+        }
         hint = '';
         if (state.step === 'again' && phoneUp) {
             if (action !== 'read' || $('#phone-alert').hidden) return;
@@ -587,6 +591,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
             const retry = state.step === 'decision' && next.step === 'decision';
             state = next;
             page = '';
+            if (closedSteps.includes(state.step)) return draw();
             if (action === 'mismatch' && state.step === 'verify') {
                 hint = 'That number doesn’t match. Check the number on the computer.';
                 return draw();

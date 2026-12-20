@@ -2,10 +2,12 @@
 export const auditFiles=[
  {
   ref:'EX–0194',title:'Travel expense claim',
-  lesson:'The expense can be verified without disclosing where the employee lives.',
+  exposed:fields=>`You didn’t fully hide Alex’s ${fields} before sending the claim.`,
+  missing:fields=>`You covered ${fields}, so the auditor couldn’t verify the expense.`,
+  lesson:'You hid Alex’s name and address but kept the expense details visible.',
   fields:[
-   ['Employee','Alex Morgan'],['Home address','16 Alder Lane, Bristol'],
-   ['Travel date','12 November 2026',true],['Business purpose','Recruitment fair',true],['Amount claimed','£184.50',true]
+   ['name','Alex Morgan'],['home address','16 Alder Lane, Bristol'],
+   ['the travel date','12 November 2026',true],['the purpose of the trip','Recruitment fair',true],['the amount claimed','£184.50',true]
   ],
   body:`<p>Finance Division　 /　 Staff reimbursements　　　　　　　　　　 Form TR–06</p>
    <h3>01　 Claimant details</h3>
@@ -24,10 +26,12 @@ export const auditFiles=[
  },
  {
   ref:'PR–1130',title:'Payroll register',
-  lesson:'Checking both rows kept personal banking details out of the audit file.',
+  exposed:fields=>`You sent the payroll register without fully hiding ${fields}.`,
+  missing:fields=>`You covered ${fields}, which the auditor needed to check the payroll.`,
+  lesson:'You hid both employees’ names and bank details but kept their pay visible.',
   fields:[
-   ['Department','Finance',true],['Employee','Leo Ward'],['Bank account','0014 2719'],['Gross pay','£3,420',true],
-   ['Department','Design',true],['Employee','Nina Cole'],['Bank account','0026 8471'],['Gross pay','£3,680',true]
+   ['department','Finance',true],['name','Leo Ward'],['bank account number','0014 2719'],['gross pay','£3,420',true],
+   ['department','Design',true],['name','Nina Cole'],['bank account number','0026 8471'],['gross pay','£3,680',true]
   ],
   body:`<p>UK payroll　 /　 Monthly cycle　　　　　　　　　　　　　　　 November 2026</p>
    <h3>Pay run　 2026 / 11</h3>
@@ -46,10 +50,12 @@ export const auditFiles=[
  },
  {
   ref:'AC–482',title:'Service agreement',
-  lesson:'The agreed fee stayed visible. The private negotiating limit and repeated contact details stayed inside Aster.',
+  exposed:fields=>`You didn’t fully hide ${fields} before sharing the agreement.`,
+  missing:fields=>`The auditor couldn’t check the agreement because you covered ${fields}.`,
+  lesson:'You protected private details in all three documents and kept the audit evidence visible.',
   fields:[
-   ['Supplier','Vale Studio Ltd',true],['Start date','1 November 2026',true],['Monthly fee','£8,500',true],
-   ['Negotiation ceiling','£11,000'],['Contact name','Riley James'],['Personal mobile','07700 900452'],['Personal email','riley.james@example.com']
+   ['the supplier’s name','Vale Studio Ltd',true],['the start date','1 November 2026',true],['the monthly fee','£8,500',true],
+   ['the negotiation ceiling','£11,000'],['the contact person’s name','Riley James'],['the personal mobile number','07700 900452'],['the personal email address','riley.james@example.com']
   ],
   body:`<p>This agreement is made between Aster & Co. Ltd (“Aster”) and @0 (“Supplier”), for the provision of design and production services.</p>
    <h3>1.　 Appointment and services</h3>
@@ -88,15 +94,35 @@ export function printAudit(doc){
  });
  return {html,groups,count};
 }
+const auditList=new Intl.ListFormat('en',{type:'conjunction'});
+function payrollFields(rows){
+ const names=rows.map(fields=>auditList.format(fields));
+ if(names[0]===names[1])return 'the '+names[0]+' in each row';
+ return names.map((name,i)=>name && 'the '+name+' in row '+(i+1)).filter(Boolean).join(' and ');
+}
+
 export function auditReview(index,ink){
  const doc=auditFiles[index],{groups}=printAudit(doc);
  const exposed=[],missing=[];
- doc.fields.forEach(([label,,keep],i)=>{
+ doc.fields.forEach(([,,keep],i)=>{
   if(groups[i].some(id=>keep?ink.includes(id):!ink.includes(id))){
-   (keep?missing:exposed).push(label+(index===1?' (row '+(i<4?1:2)+')':''));
+   (keep?missing:exposed).push(i);
   }
  });
- return {exposed,missing,ok:!exposed.length&&!missing.length};
+ function describe(indices){
+  const labels=indices.map(i=>doc.fields[i][0]);
+  if(index!==1)return auditList.format(labels);
+  // Keep the row number unambiguous without repeating employee names.
+  const rows=[[],[]];
+  indices.forEach((i,j)=>rows[i<4?0:1].push(labels[j]));
+  return payrollFields(rows);
+ }
+ const feedback=[];
+ if(exposed.length)feedback.push(doc.exposed(describe(exposed)));
+ if(missing.length)feedback.push(doc.missing(describe(missing)));
+ const ok=!feedback.length;
+ if(ok)feedback.push(doc.lesson);
+ return {ok,feedback};
 }
 
 export function createRedactor({$,setStage,showBadges,onComplete}){
@@ -129,19 +155,16 @@ export function createRedactor({$,setStage,showBadges,onComplete}){
   draw();
  }
  const action=(id,label)=>`<button data-red="${id}">${label}</button>`;
- function result(doc,{ok,exposed,missing}){
+ function result({ok,feedback}){
   const done=ok&&state.index===auditFiles.length-1;
   if(done)onComplete();
   const stories=action('stories','Other stories');
   const primary=done?stories:ok?action('next','Next document　→'):action('retry','Retry document');
-  const title=done?'Audit complete':ok?'Copy accepted':exposed.length?'Private data disclosed':'Evidence missing';
+  const title=done?'Audit complete':ok?'Copy accepted':'Copy rejected';
   return `<div class="rd-shade"><div class="rd-result${ok?'':' rejected'}" role="status">
-   <small>EXTERNAL AUDIT　 /　 ${doc.ref}　 ·　 DELIVERED</small>
+   ${done?'<small>MINIGAME COMPLETE</small>':''}
    <h1>${title}</h1>
-   ${exposed.length?'<p>Maya received private information: '+exposed.join(', ')+'.</p>':''}
-   ${missing.length?'<p>The auditor could not verify the following: '+missing.join(', ')+'.</p>':''}
-   <p>${ok?doc.lesson:'The copy has already left your desk. Try again with a fresh copy of this document.'}</p>
-   ${done?'<p>All three copies were accepted. You shared only the evidence needed for the review.</p>':''}
+   ${feedback.map(sentence=>'<p>'+sentence+'</p>').join('')}
    ${primary}
    ${done?action('again','Play again'):stories}</div></div>`;
  }
@@ -160,7 +183,7 @@ export function createRedactor({$,setStage,showBadges,onComplete}){
    </div>
    <div class="rd-nav">${action('stories','Menu')}</div>
    <div class="rd-hand" hidden></div></div>
-   ${review?result(doc,review):''}`;
+   ${review?result(review):''}`;
   const page=root.querySelector('.rd-page');
   const words=page.querySelectorAll('[data-word]');
   for(const id of state.ink)words[id]?.classList.add('ink');

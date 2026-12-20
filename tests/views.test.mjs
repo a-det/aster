@@ -269,14 +269,12 @@ test('Sarah can read Outlook with reduced motion or failed video playback',async
   assert.match(run("$('#rewind').innerHTML"),/Re: Commercial proposal/);
  }
 });
-test('Outlook repeats the opening on failure and delivers the signed agreement on success',()=>{
+test('Outlook introduces the leak before the first rewind',()=>{
  const run=session();
  const first=run('opening(icon)');
  assert.match(first,/External Client.*maximum discount of 12%.*Microsoft Teams<\/header>.*Supervisor.*Aster &amp; Co..*strictly confidential.*Hold to rewind/s);
  assert.doesNotMatch(first,/Outlook\s*\/|10:07 AM|Inbox/);
  assert.doesNotMatch(first,/rw-inbox|rw-explorer|rw-command/);
- assert.match(run('outlook(icon)'),/Signed Agreement.pdf/);
- assert.doesNotMatch(run('outlook(icon)'),/12%/);
 });
 test('Word and Teams identify each sender by role and company',()=>{
  const run=session();
@@ -287,7 +285,7 @@ test('Word and Teams identify each sender by role and company',()=>{
   assert.match(run('toast(icon,'+text+')'),/rw-notice rw-teams.*Microsoft Teams.*dismiss.*Supervisor/s);
  }
  assert.match(run("toast(icon,greeting)"),/rw-priya">S<.*Supervisor.*Aster &amp; Co./s);
- for(const view of ["briefing(icon)","opening(icon)","outlook(icon)","accessPanel(newMorning(),'links')"])
+ for(const view of ["briefing(icon)","opening(icon)","accessPanel(newMorning(),'links')"])
   assert.doesNotMatch(run(view).replace(/<[^>]*>/g,''),/Elena|Priya/i);
 });
 test('the internal file has document-level sharing, separate from the client proposal',()=>{
@@ -301,6 +299,80 @@ test('the internal file has document-level sharing, separate from the client pro
  assert.doesNotMatch(panel,/Copy Link|Share…/);
  assert.doesNotMatch(run('wordWindow(icon,false)'),/INTERNAL ONLY|12%| Share<\/button>/);
  assert.match(run("accessPanel(newMorning(),'elena')"),/Supervisor.*Can edit.*External Client.*Access through Northstar folder.*Can view.*Remove access/s);
+});
+function startSarahMorning(reduced=false){
+ const run=session(reduced);
+ run(`
+  let ms=0,frame;
+  const performance={now:()=>ms};
+  const requestAnimationFrame=callback=>{frame=callback;};
+  const cancelAnimationFrame=()=>{};
+  const advance=duration=>frame(ms+=duration);
+  const hold=$('.rw-hold');
+  hold.setPointerCapture=hold.style.setProperty=()=>{};
+  $('.rw-presence').lastElementChild={style:{}};
+  const tap=(rw,selector='#rewind')=>$(selector).onclick({target:{closest:()=>({dataset:{rw}})}});
+  rewind.start();
+  $('#sarah-office').error=true;
+  $('#briefing').onclick({target:{closest:()=>true}});
+  advance(7000);
+  $('#rewind').onpointerdown({target:{closest:()=>hold},button:0,pointerId:1});
+  advance(2500);
+  tap('notes');
+ `);
+ return run;
+}
+test('Sarah sees the limit for 1.5 seconds before winning, including after restoring editing',()=>{
+ for(const paused of [false,true]){
+  const run=startSarahMorning();
+  if(paused)run("tap('priya-view')");
+  run("tap('elena-none')");
+  if(paused){
+   run('advance(60000)');
+   assert.match(run("$('.rw-over').innerHTML"),/Manage Access/);
+   assert.equal(run("$('#rw-limit').textContent"),'');
+   run("tap('priya-edit')");
+  }
+  assert.equal(run("$('.rw-over').innerHTML"),'');
+  assert.ok(run("$('#rewind').inert && $('footer').inert"));
+  run('advance(3500)');
+  assert.equal(run("$('#rw-limit').textContent"),'Maximum approved discount: 12%');
+  run('advance(1499)');
+  assert.ok(run("$('#sarah-end').hidden && !completed.has('sarah')"));
+  run('advance(1)');
+  assert.match(run("$('#sarah-end').innerHTML"),/Information protected.*Agreement signed at full price.*Other stories.*Play again/s);
+  assert.doesNotMatch(run("$('#sarah-end').innerHTML"),/In Word/);
+  assert.ok(run("completed.has('sarah')"));
+  run("tap('again','#sarah-end')");
+  assert.ok(run("$('#sarah-end').hidden && !$('#rewind').inert"));
+  assert.match(run("$('#rewind').innerHTML"),/Hold to rewind/);
+ }
+});
+test('a leak returns to the notes and Rewind skips the email and clears permissions',()=>{
+ const run=startSarahMorning();
+ run("tap('elena-edit');tap('proposal');advance(55000);advance(1499)");
+ assert.ok(run("$('#sarah-end').hidden && $('#rw-limit').textContent.endsWith('12%')"));
+ run('advance(1)');
+ assert.match(run("$('#sarah-end').innerHTML"),/rejected.*Information leaked.*Confidential data exposed to the client.*12%.*In Word, look for a way to remove the client’s access to the internal notes.*Rewind.*Other stories/s);
+ assert.doesNotMatch(run("$('#sarah-end').innerHTML"),/Share|Manage Access/);
+ assert.ok(run("!completed.has('sarah')"));
+ run("tap('retry','#sarah-end');advance(400);advance(400)");
+ assert.ok(run("$('#sarah-end').hidden && !$('#rewind').inert && !document.hidden"));
+ assert.match(run("$('#clock').textContent"),/^08:53/);
+ assert.doesNotMatch(run("$('#rewind').innerHTML"),/Hold to rewind/);
+ run("tap('notes');tap('people')");
+ assert.match(run("$('.rw-over').innerHTML"),/External Client.*Can view/s);
+ run("advance(55000);advance(1500);tap('stories','#sarah-end')");
+ assert.ok(run("stage==='lobby' && $('#sarah-end').hidden && !completed.has('sarah')"));
+});
+test('reduced motion skips the retry animation but preserves the reading pause',()=>{
+ const run=startSarahMorning(true);
+ run("advance(55000);advance(1499)");
+ assert.ok(run("$('#sarah-end').hidden"));
+ run("advance(1);tap('retry','#sarah-end')");
+ assert.ok(run("$('#sarah-end').hidden && !$('#rewind').inert"));
+ assert.match(run("$('#rewind').innerHTML"),/rw-explorer/);
+ assert.equal(run("$('.rw-document').innerHTML"),'');
 });
 test('releasing early restores Outlook, a full hold starts a fresh morning and leaving discards it',()=>{
  const run=session();
@@ -393,8 +465,8 @@ test('the offline chapter embeds every app icon and uses the simulated number ma
  run("press('mismatch')");
  assert.match(run("$('#phone-app').innerHTML"),/doesn’t match/);
  run("press('mismatch');press('mismatch')");
- assert.match(run("$('#night-end').innerHTML"),/21:43.*Account locked.*IT alerted.*42/);
- assert.equal(run("$('#phone-layer').hidden"),true);
+ assert.match(run("$('#night-end').innerHTML"),/Game over.*Account locked.*<strong>IT alerted<\/strong>.*three times.*42/);
+ assert.ok(run("!$('#phone-layer').hidden && $('#phone-layer').inert && $('#night-end').innerHTML.includes('rejected')"));
 });
 test('HR sign-in keeps the Windows taskbar and hides the portal header',()=>{
  const run=session();
@@ -440,6 +512,18 @@ test('all three sign-in requests show number selection, only Alex’s own reques
  run("press('spring');press('recent');press('contacts')");
  assert.match(run("$('#phone-app').innerHTML"),/Contacts.*IT Service Desk.*Work · Ext\. 101/s);
 });
+test('any number on the first unexpected request explains the unauthorized sign-in',()=>{
+ for(const action of ['approve','miss']){
+  const run=session();
+  run(`let lift;
+   const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
+   const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
+   sim.start();tap('portal');tap('signin');lift();tap('approve');tap('day23');tap('event0');lift();tap('${action}')`);
+  const end=run("$('#night-end').innerHTML");
+  assert.match(end,/Game over.*Account compromised.*<strong>Unauthorized sign-in approved<\/strong>.*You approved a sign-in you didn’t start/);
+  assert.doesNotMatch(end,/fake IT text/);
+ }
+});
 test('Michael gives the number before the Outlook sign-in appears',()=>{
  for(const choice of ['ask','channel']){
   const run=session();
@@ -461,15 +545,16 @@ test('Michael gives the number before the Outlook sign-in appears',()=>{
   assert.doesNotMatch(run("$('#phone-app').innerHTML"),/Let it expire|data-ah=.ignore/);
   if(choice==='ask'){
    run("press('approve')");
-   assert.equal(run("$('#phone-layer').hidden && $('#night-monitor').hidden && !$('#night-end').hidden"),true);
-   assert.match(run("$('#night-end').innerHTML"),/Game over.*Account compromised.*Try again/);
+   assert.equal(run("!$('#phone-layer').hidden && $('#phone-layer').inert && !$('#night-monitor').hidden && !$('#night-end').hidden"),true);
+   assert.match(run("$('#night-end').innerHTML"),/Game over.*Account compromised.*<strong>Unauthorized sign-in approved<\/strong>.*chose 67.*Try again/);
+   assert.doesNotMatch(run("$('#night-end').innerHTML"),/After Hours|Friday|21:/);
    assert.equal(run("completed.size"),0);
    continue;
   }
   run("press('spring');press('messages');press('spring');press('request');press('deny')");
-  assert.equal(run("$('#phone-layer').hidden && $('#night-monitor').hidden && !$('#night-end').hidden"),true);
+  assert.equal(run("!$('#phone-layer').hidden && $('#phone-layer').inert && !$('#night-monitor').hidden && !$('#night-end').hidden"),true);
   assert.ok(run("completed.has('alex')"));
-  assert.match(run("$('#night-end').innerHTML"),/Account protected.*IT alerted automatically.*Other stories.*Play again/);
+  assert.match(run("$('#night-end').innerHTML"),/Minigame complete.*Account protected.*<strong>IT alerted automatically<\/strong>.*You denied another.*Other stories.*Play again/);
  }
 });
 test('the iPhone home indicator keeps the phone raised on repeat taps',()=>{
@@ -502,8 +587,8 @@ test('the follow-up texts and simulated requests agree and the third miss closes
   assert.match(run("$('#phone-app').innerHTML"),new RegExp('data-ah="approve"[^>]*>'+n+'</button>'));
   run("press('miss')");
  }
- assert.equal(run("$('#phone-layer').hidden"),true);
- assert.match(run("$('#night-end').innerHTML"),/Account locked.*IT alerted/);
+ assert.ok(run("!$('#phone-layer').hidden && $('#phone-layer').inert && $('#night-end').innerHTML.includes('rejected')"));
+ assert.match(run("$('#night-end').innerHTML"),/Account locked.*<strong>IT alerted<\/strong>.*guessed three times/);
 });
 
 test('leaving the calendar discards the shift and cancels the pending phone pickup',()=>{
@@ -564,7 +649,9 @@ test('IT can be called from Phone or Contacts throughout the incident, including
    run("const cancelled=next;tap('hangup');tap('directory');cancelled()");
    assert.equal(run("$('#night-end').hidden"),true);
    run('next()');
-   assert.match(run("$('#night-end').innerHTML"),/Account protected.*You called the IT Service Desk/);
+   const end=run("$('#night-end').innerHTML");
+   assert.match(end,/Account protected.*<strong>You called the IT Service Desk<\/strong>.*IT blocked the sign-in/);
+   assert.match(end,actions.startsWith(again)?/text from “Michael” was fake/:/confirmed your account is safe/);
   }
  }
 });
@@ -633,6 +720,8 @@ test('retry clears the rejected sheet and a correct submission advances to the n
   const view=()=>run("$('#redactor').innerHTML");
   const ref=run(`auditFiles[${index}].ref`);
   run(`mark(printAudit(auditFiles[${index}]).groups[0][0]);clickRed('submit')`);
+  assert.match(view(),/Copy rejected[\s\S]*fully hid/);
+  if(index>0)assert.match(view(),/covered/);
   assert.match(view(),/data-red="retry">Retry document/);
   run("clickRed('retry')");
   assert.ok(view().includes(ref));
@@ -643,6 +732,9 @@ test('retry clears the rejected sheet and a correct submission advances to the n
   }`);
   assert.match(view(),/rd-stamp accepted.*SUBMITTED[\s\S]+rd-result"[\s\S]+(Copy accepted|Audit complete)/);
   const result=view().split('role="status"').at(-1);
+  assert.doesNotMatch(result,/EXTERNAL AUDIT|DELIVERED/);
+  assert.equal(result.includes('MINIGAME COMPLETE'),index===2);
+  assert.equal(result.match(/<p>/g).length,1);
   const buttons=Array.from(result.matchAll(/data-red="(.*?)"/g),match=>match[1]);
   assert.deepEqual(buttons,index===2?['stories','again']:['next','stories']);
   assert.equal(run("completed.has('daniel')"),index===2);
@@ -654,6 +746,21 @@ test('retry clears the rejected sheet and a correct submission advances to the n
  assert.equal(run("$('#stamp2').hidden"),false);
 });
 
+test('locking the account leaves the login video and Authenticator in place',()=>{
+ const run=session();
+ run(`let lift;
+ const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
+ const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
+ const up=$('#login-pickup');
+ up.play=()=>Promise.resolve();
+ $('#login-putdown').play=()=>{throw Error('Unexpected putdown')};
+ sim.start();tap('portal');tap('signin');lift();up.onended();
+ tap('mismatch');tap('mismatch');
+ const lastScreen=$('#phone-app').innerHTML;
+ tap('mismatch');`);
+ assert.ok(run("!up.hidden && $('#night').dataset.held==='login' && !$('#night-end').hidden"));
+ assert.ok(run("$('#phone-app').innerHTML===lastScreen && $('#phone-layer').inert"));
+});
 test('Monday pickup keeps the phone in hand through denial and messages',()=>{
  const run=session();
  run(`let lift, plays=[];
@@ -680,7 +787,11 @@ test('Monday pickup keeps the phone in hand through denial and messages',()=>{
  run("second.onended();tap('deny');lift();tap('read')");
  assert.ok(run("second.hidden && !$('#phone-layer').hidden && plays.length===3 && $('#night').dataset.held==='calendar'"));
  run("tap('directory');lift()");
- assert.ok(run("$('#phone-layer').hidden && $('#night').dataset.held==='false' && plays.length===3"));
+ assert.ok(run("!$('#phone-layer').hidden && $('#phone-layer').inert && $('#night').dataset.held==='calendar' && plays.length===3"));
+ assert.doesNotMatch(run("$('#night-end').innerHTML"),/rejected/);
+ run("tap('again-play')");
+ assert.ok(run("$('#night-end').hidden && $('#phone-layer').hidden && !$('#phone-layer').inert && $('#night').dataset.held==='false'"));
+ assert.match(run("$('#night-screen').innerHTML"),/Microsoft Teams/);
 });
 
 test('sign-in blends the ready video over the login card and back to the calendar',()=>{

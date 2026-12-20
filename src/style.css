@@ -220,11 +220,8 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #night button{color:inherit;border-radius:9px;padding:.74em 1.1em;background:#ffffff12;transition:background .2s,box-shadow .2s;font-weight:600}
 #night button:hover:not(:where(#phone *)){background:#ffffff24;box-shadow:0 0 0 1px #bbeaf488;filter:brightness(1.1)}
 #night button.ah-primary{background:#9df0dc;color:#0a2d32}
-#night article>button,#night-end button{margin:4px 8px 4px 0}
+#night article>button{margin:4px 8px 4px 0}
 #night p{line-height:1.5;color:#e3eaf6}
-.ah-message{border:1px solid #dae7ff22;background:linear-gradient(115deg,#c7e4ff19,#d3e2ff0d);padding:1.2em;margin:1em 0;border-radius:13px;box-shadow:0 10px 24px #020e1926}
-.ah-message strong{font-size:.92em;color:#ffdaae}
-.ah-message p{margin:.4em 0 0}
 /* Match the dominant colors in the opening frame of login-pickup.mp4. */
 #night-screen:has(.login-brand){--login-blue:#195a8c;background:#f3f5f6}
 .login-brand{display:flex;align-items:center;gap:.45em;color:var(--login-blue);font-size:1.1em;margin-bottom:1.25em}
@@ -259,9 +256,11 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #phone h1{font:600 1.8em/1.1 "Segoe UI",Arial,sans-serif}
 #phone button{display:block;width:100%;margin-bottom:9px;padding:.86em}
 #phone>button{margin:0;border-radius:0;font-size:.9em}
-#night-end{background:#040b17e8;backdrop-filter:blur(8px);display:flex;overflow:auto;padding:5vh 5vw;animation:reveal .9s both}
-#night-end>div{margin:auto;width:min(100%,740px);animation:welcome .7s .3s both}
-#night-end small{color:#ffcf95}
+#night-end{background:#0d0e0caf;backdrop-filter:blur(5px);display:flex;overflow:auto;padding:5vh 5vw;animation:reveal .4s both}
+#night-end .rd-result{margin:auto;width:min(100%,40em);font-size:clamp(16px,1vw,20px)}
+#night #night-end small,#night-end .rd-result>strong,#sarah-end strong{color:#f5cf95}
+#night-end .rd-result>p,#sarah-end p{margin-top:.35em}
+#night #night-end button.ah-primary{background:#f9d49c;color:#231708}
 @media(max-width:940px),(max-height:650px){
  #night #night-stories{top:1%;padding:7px}
  #night-screen article{width:90%}
@@ -703,6 +702,8 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
  .rw-title{margin-top:36em;font-size:.8em}
 }
 
+#sarah-end{z-index:3}
+#sarah-end .rd-result{width:min(90vw,40em);font-size:clamp(16px,1vw,20px)}
 /* Sarah's Windows desktop */
 #rewind{position:relative;min-height:0;color:#242528;font:1.5vh/1.42 "Segoe UI",Arial,sans-serif;user-select:none;overflow:hidden}
 body[data-stage=rewind] .lights{opacity:.42}
@@ -728,7 +729,7 @@ footer button:disabled:hover{background:transparent}
 .rw-window>header,.rw-command,.rw-tabs,.rw-notice header,.rw-notice>div,.rw-path,.rw-path>*,.rw-person,.rw-ribbon,.rw-ribbon>div{display:flex;align-items:center}
 .rw-window>header{height:3.2em;flex:none;padding:0 1.3em;gap:1em;font-size:.93em}
 .rw-window>header>.app-icon,.rw-explorer header .app-icon{width:1.4em;height:1.4em}
-.rw-controls,.rw-command>span,.rw-status span,.rw-mail-list small:first-child{margin-left:auto}
+.rw-controls,.rw-command>span,.rw-status span{margin-left:auto}
 .rw-command{gap:1.55em;padding:.85em 1.4em;font-size:.95em;background:#fff;border-block:1px solid #e6e8ed}
 .rw-command i{height:1.45em;width:1px;background:#d5d5d5}
 .rw-command .rw-glyph{color:#166aa3}
@@ -743,14 +744,14 @@ footer button:disabled:hover{background:transparent}
 .rw-path div svg,.rw-browser aside b svg,.rw-row svg{color:#0875d1}
 .rw-path div svg,.rw-browser aside b svg{fill:currentColor}
 .rw-browser{display:grid;grid-template-columns:21% 1fr;flex:1;min-height:0}
-.rw-browser aside,.rw-inbox section{font-size:.94em;line-height:2.45em}
+.rw-browser aside{font-size:.94em;line-height:2.45em}
 .rw-browser aside{line-height:2.2em;border-right:1px solid #ededed;padding:1em .45em 0 1.95em;overflow:hidden}
 .rw-browser aside .app-icon{width:1.18em;height:1.18em}
 .rw-browser aside>.rw-glyph,.rw-browser aside>span{color:#1773b5;margin-right:.66em}
 .rw-browser aside>b{margin-left:-1.3em;display:block;font-weight:400}
 .rw-browser aside>div{padding-left:.6em}
 .rw-here{padding-left:4.1em;margin-left:-2.1em;background:#ededed;border-radius:.28em}
-.rw-browser hr,.rw-inbox hr{border:0;border-bottom:1px solid #ddd;margin:.65em .8em .65em 0}
+.rw-browser hr{border:0;border-bottom:1px solid #ddd;margin:.65em .8em .65em 0}
 .rw-browser section{padding:.35em 1em}
 .rw-row{display:grid;grid-template-columns:39% 10% 20% 20% 11%;text-align:left;width:100%;font-size:.95em;padding:0;line-height:2.65em;color:#54575d;border-radius:.24em}
 div.rw-row{color:#3f5065;font-size:.87em;margin-bottom:.6em}
@@ -764,44 +765,10 @@ button.rw-row:active{background:#cfe8ff}
 .rw-filebar,.rw-status{display:flex;align-items:center;justify-content:space-between;font-size:.83em;padding:.56em 1em;color:#52535a;background:#fafafa;border-top:1px solid #ececec}
 .rw-filebar b{color:#135da2}
 
-/* Outlook */
-.rw-outlook{inset:4% 4.5% 5%;border-radius:.6em;background:#edf3f9}
-.rw-outlook>header{background:linear-gradient(110deg,#085194,#0876ce);color:white;font-size:1.05em}
-.rw-outlook .rw-controls{margin-left:1em}
-.rw-outlook>header>div,.rw-word>header>div:first-of-type{background:#ffffffeb;color:#485365;border-radius:.37em;font-size:.92em;padding:.4em 1.1em;width:33%;margin-left:10%;margin-right:auto;display:flex;align-items:center;gap:.85em}
+.rw-word>header>div:first-of-type{background:#ffffffeb;color:#485365;border-radius:.37em;font-size:.92em;padding:.4em 1.1em;width:33%;margin-left:10%;margin-right:auto;display:flex;align-items:center;gap:.85em}
 .rw-tabs{gap:1.55em;padding:.15em 1.4em;font-size:.96em;min-height:2.75em;white-space:nowrap}
 .rw-tabs b{border-bottom:.2em solid #1669b5;padding-top:.28em}
-.rw-outlook .rw-command{margin:0 .8em .6em 3.8em;box-shadow:0 1px 3px #0001;border-radius:.42em;padding:.4em .8em;gap:1.1em}
-.rw-outlook .rw-command b,.rw-blue{background:#096fc6;color:#fff;padding:.46em .95em;border-radius:.3em}
-.rw-outlook .rw-command b svg{color:white;margin-right:.55em}
-.rw-inbox{display:grid;grid-template-columns:3.5em 15.5% 26% 1fr;min-height:0;flex:1}
-.rw-inbox>aside{display:flex;flex-direction:column;align-items:center;gap:2em;color:#0166ac;padding-top:.8em}
-.rw-inbox>aside .rw-glyph{font-size:1.3em}
-.rw-inbox>section{padding:.6em}
-.rw-inbox>section b,.rw-inbox>section strong{display:block}
-.rw-inbox>section b{background:#c8e5fb;color:#113e6c;border-radius:.32em}
-.rw-inbox>section .rw-glyph{margin:0 .6em 0 1.1em}
-.rw-mail-list,.rw-reader h2,.rw-reader article{background:#fff;border-radius:.5em;box-shadow:0 1px 3px #32456818}
-.rw-mail-list{overflow:hidden}
-.rw-mail-list>strong,.rw-mail-list>div{display:flex;padding:.75em 1.4em;align-items:center}
-.rw-mail-list>div{font-size:.87em;background:#f8f9fc;padding-block:.42em}
-.rw-mail-list>section{align-items:center;border-bottom:1px solid #e4e6ed;display:flex;gap:.85em;padding:1em;line-height:1.6em}
-.rw-mail-list>section>div{flex:1}
-.rw-mail-list time{float:right;color:#456592;font-size:.88em}
-.rw-mail-list section small{color:#626672;font-size:.96em}
-.rw-mail-list .rw-new{background:#d7edff;box-shadow:inset .24em 0 #086ec8}
-.rw-reader{padding:0 .8em;overflow:auto}
-.rw-reader h2{padding:.75em 1em;margin:0 0 .55em;font-size:1.22em}
-.rw-reader article{padding:1.35em 1.55em 1.9em;font-size:1.12em;line-height:1.58}
-.rw-reader header{display:flex;align-items:center;gap:1em;margin-bottom:1.65em;font-size:.92em}
-.rw-reader header>div div{color:#555;font-size:.9em}
-.rw-reader header>span{margin-left:auto;color:#356291;font-size:.86em;text-align:right}
-.rw-reader p,.rw-signature,.rw-pdf{margin-left:3em}
-.rw-pdf{display:inline-block;padding:.55em .9em;border-radius:.32em;border:1px solid #ddd}
-.rw-pdf:before{content:'PDF';background:#bb2720;color:white;font-size:.73em;padding:.3em;margin-right:.9em}
-.rw-signature{color:#134e6d;font-weight:bold;letter-spacing:.05em}
-.rw-signature small{display:block;letter-spacing:normal;color:#636873;font-weight:400}
-.rw-arrival .rw-new{animation:rw-arrive .45s .7s backwards}
+.rw-blue{background:#096fc6;color:#fff;padding:.46em .95em;border-radius:.3em}
 @keyframes rw-arrive{from{opacity:0;transform:translateY(-.55em)}}
 
 /* Word and the shared document */
@@ -927,6 +894,3 @@ button.rw-row:active{background:#cfe8ff}
 .rw-hold:hover{background:#122c4e}
 .rw-hold span{width:2.65em;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#11243f 58%,transparent 60%),conic-gradient(#ffce91 var(--arc),#667a96 0)}
 .rw-hold svg{fill:white;stroke-width:1}
-.rw-finish{position:absolute;bottom:9%;left:50%;transform:translateX(-50%);display:flex;gap:.65em}
-.rw-finish button{background:#102039;color:white;border-radius:.38em;padding:.83em 1.5em;box-shadow:0 .35em 1em #111a3340;animation:welcome .5s both}
-.rw-finish button:hover{background:#26558c}
