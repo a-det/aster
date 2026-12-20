@@ -173,7 +173,7 @@ test('a failed scan still starts One More Request',()=>{
  assert.equal(run("stage"),'lobby');
  assert.equal(run("pending.size"),0);
 });
-test('reduced motion goes straight to the static Alex title',()=>{
+test('reduced motion goes straight to the static Alex briefing',()=>{
  const run=session(true);
  run("showBadges();$('#pass0').onclick()");
  assert.equal(run("stage"),'night-intro');
@@ -682,7 +682,7 @@ test('leaving an audit always brings back the introduction on reentry',()=>{
   clickRed('submit');
  `);
  const view=()=>run("$('#redactor').innerHTML");
- assert.match(view(),/<p class="rd-secret">Some information must remain confidential\.<\/p>[\s\S]+stamp each copy[\s\S]+SUBMITTED[\s\S]+data-red="begin"/);
+ assert.match(view(),/<p class="rd-secret">Some information must remain confidential<\/p>[\s\S]+stamp each copy[\s\S]+SUBMITTED[\s\S]+data-red="begin"/);
  assert.doesNotMatch(view(),/data-word=|data-red="submit"/);
  run("clickRed('begin')");
  assert.match(view(),/data-word=/);

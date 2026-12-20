@@ -142,17 +142,17 @@ function showNightIntro(){
  const [hour,minute]=night.time().split(':').map(Number);
  const elapsed=(hour-17)*60+minute;
  nightClock.textContent='17:00';
- later(1300,()=>{
+ later(900,()=>{
   const start=performance.now();
   function tick(){
-   const t=Math.min(1,(performance.now()-start)/2650);
+   const t=Math.min(1,(performance.now()-start)/3450);
    const minutes=17*60+Math.round(elapsed*t*t*(3-2*t));
    nightClock.textContent=Math.floor(minutes/60)+':'+String(minutes%60).padStart(2,'0');
    if(t<1)later(32,tick);
   }
   tick();
  });
- later(11450,()=>beginNight.disabled=false);
+ later(19350,()=>beginNight.disabled=false);
 }
 beginNight.onclick=()=>{
  if(stage==='night-intro'&&!beginNight.disabled)night.start();
