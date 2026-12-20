@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="211" height="43">
+  <filter id="ink" color-interpolation-filters="sRGB">
+    <feTurbulence baseFrequency=".48" numOctaves="2" seed="7"/>
+    <feComponentTransfer>
+      <feFuncA type="linear" slope="1.7" intercept=".32"/>
+    </feComponentTransfer>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#ink)"/>
+</svg>
