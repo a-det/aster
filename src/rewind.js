@@ -214,8 +214,7 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
   const finish=()=>{
    // Ignore events and rejected play promises from a previous visit.
    if(office.onended!==finish)return;
-   enter({scene:'opening'});
-   $('.display').animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'});
+   enter({scene:office.ended?'fade':'opening'});
   };
   office.onended=office.onerror=finish;
   office.play().catch(finish);
@@ -237,7 +236,11 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
   setStage('rewind');
   const morning=state.scene==='morning';
   deck.style.opacity='';
-  if(state.scene==='opening'){
+  if(state.scene==='fade'){
+   $('#sarah-stories').hidden=true;
+   $('footer').inert=true;
+   deck.innerHTML='<div class="rw-fade"></div>';
+  }else if(state.scene==='opening'){
    deck.innerHTML=opening(icon);
    $('footer').inert=true;
   }else{
@@ -468,6 +471,12 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
   previous=now;
   if(document.hidden)return;
   age+=ms;
+  if(state.scene==='fade'){
+   const progress=age/1200;
+   if(progress>=1)return enter({scene:'opening'});
+   $('.rw-fade').style.opacity=1-progress*progress*(3-2*progress);
+   return;
+  }
   if(state.scene!=='morning')return rewindMail(ms);
   if(outcome){
    after+=ms;

@@ -886,9 +886,10 @@ button.rw-row:active{background:#cfe8ff}
 .rw-flight header,.rw-flight>div>div{opacity:0}
 .rw-flight .rw-face{transform-origin:top left}
 /* Only the opening isolates the two messages from Sarah's desktop. */
-.display:has(.rw-opening){grid-template-rows:1fr}
-.display:has(.rw-opening) footer{display:none}
-#rewind:has(.rw-opening){display:grid;place-items:center;background:#061b4c85}
+.display:has(.rw-opening,.rw-fade){grid-template-rows:1fr}
+.display:has(.rw-opening,.rw-fade) footer{display:none}
+.rw-fade{position:absolute;inset:0;background:black}
+#rewind:has(.rw-opening,.rw-fade){display:grid;place-items:center;background:#061b4c85}
 .rw-opening{position:relative;width:min(92vw,98vh);padding-bottom:10vh;color:#192434;font-size:1.55em}
 .rw-letter{border-radius:.65em;box-shadow:0 .7em 2.4em #020e303d;width:93%;overflow:hidden;background:#e5f1ff;animation:rw-arrive .45s backwards}
 .rw-letter header{display:flex;align-items:center;gap:.8em;padding:.9em 1.5em;background:linear-gradient(#f3f7ff,#e4edfa);font-size:.76em}

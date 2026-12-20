@@ -268,7 +268,16 @@ test('releasing early restores Outlook, a full hold starts a fresh morning and l
   rewind.start();
   $('#sarah-office').play=()=>Promise.resolve();
   $('#briefing').onclick({target:{closest:()=>true}});
+  $('#sarah-office').ended=true;
   $('#sarah-office').onended();
+ `);
+ assert.match(run("$('#rewind').innerHTML"),/rw-fade/);
+ assert.equal(run("$('#sarah-stories').hidden"),true);
+ assert.equal(run("advance(600);$('.rw-fade').style.opacity"),.5);
+ run("advance(600)");
+ assert.match(run("$('#rewind').innerHTML"),/Re: Commercial proposal/);
+ assert.equal(run("$('#sarah-stories').hidden"),false);
+ run(`
   advance(7000);
   press();
   advance(1250);
