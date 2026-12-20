@@ -1,6 +1,6 @@
 # Aster
 
-[Play online](https://a-det.github.io/Aster/) · [Download for offline play](https://github.com/a-det/Aster/releases/latest/download/index.html)
+[Play online](https://a-det.github.io/aster/) · [Download for offline play](https://github.com/a-det/aster/releases/latest/download/index.html)
 
 A first-person cybersecurity game set at Aster & Co. Three employees face decisions about confidential information, unexpected sign-in requests and document redaction.
 
