@@ -94,11 +94,19 @@ test('reload restores only earned stamps even when leaving before reception',()=
  const reload=session(false,storage);
  reload("const stamped=[];for(let i=0;i<3;i++)$('#stamp'+i).animate=()=>stamped.push(i);showBadges()");
  assert.equal(reload("stamped.join()"),'0,1,2');
- reload("showBadges()");
- assert.equal(reload("stamped.join()"),'0,1,2');
+ reload("$('#pass1').onclick();$('#sarah-stories').onclick()");
+ assert.equal(reload("stamped.join()"),'0,1,2,0,1,2');
  assert.equal(reload('badgeHeading.textContent'),'All stories completed');
  assert.ok(reload("[0,1,2].every(i=>!$('#stamp'+i).hidden)"));
  assert.equal(data.get('legacy'),'untouched');
+});
+test('returning to the menu animates previous and new stamps together',()=>{
+ const run=session();
+ run("const stamped=[];for(let i=0;i<3;i++)$('#stamp'+i).animate=()=>stamped.push(i)");
+ run("completeStory('alex');showBadges();stamped.length=0");
+ run("completeStory('sarah');$('#sarah-stories').onclick()");
+ assert.equal(run("stamped.join()"),'0,1');
+ assert.ok(run("$('#stamp2').hidden"));
 });
 test('blocked storage keeps earned stamps in memory',()=>{
  const blocked=()=>{throw Error('Storage disabled')};

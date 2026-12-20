@@ -114,10 +114,9 @@ function showBadges(){
   const pass=$('#pass'+i);
   const stamp=$('#stamp'+i);
   const earned=completed.has(id);
-  const fresh=earned&&stamp.hidden;
   stamp.hidden=!earned;
   pass.setAttribute('aria-label',name+' · '+title+(earned?' · Completed':''));
-  if(fresh&&!reduceMotion)stamp.animate([
+  if(earned&&!reduceMotion)stamp.animate([
    {scale:1.55,opacity:0},{scale:.95,opacity:1,offset:.75},{scale:1,opacity:1}
   ],{duration:320,delay:250,fill:'backwards'});
  });
@@ -198,7 +197,6 @@ stories.forEach(({id,name,title,start,video},i)=>{
  }catch{
   // Storage may be unavailable for an offline file.
  }
- // Reveal saved stamps on the first visit to the badges after loading.
  stamp.hidden=true;
  pass.append(stamp);
  pass.onfocus=()=>{focusedBadge=pass;previewBadge(pass);};
