@@ -145,7 +145,6 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
  background:url(completed.svg) center/7.6cqw auto no-repeat;
  border:.1cqw solid #683b0c;border-radius:.16cqw;
  outline:.055cqw solid #683b0c;outline-offset:-.27cqw;
- mask-image:url(stamp-grain.svg);
 }
 #pass1 .completion-stamp{transform:rotate(-4deg)}
 #pass2 .completion-stamp{transform:rotate(-7.5deg)}
