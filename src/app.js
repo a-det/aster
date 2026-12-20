@@ -28,13 +28,15 @@ function later(ms,fn,{readingTime=false}={}){
 const rewind=createRewind({$,icon,setStage,showBadges,reduceMotion});
 const night=createAfterHours({$,icon,setStage,showBadges,later,reduceMotion});
 const red=createRedactor({$,setStage,showBadges});
+const alexBadge=$('#alex-badge');
+const sarahBadge=$('#sarah-badge');
+let activeScan;
 const stories=[
- {name:'Alex Morgan',title:'After Hours',game:night},
- {name:'Sarah Mitchell',title:'The Information Leak',game:rewind},
+ {name:'Alex Morgan',title:'After Hours',game:night,video:alexBadge},
+ {name:'Sarah Mitchell',title:'The Information Leak',game:rewind,video:sarahBadge},
  {name:'Daniel Brooks',title:'The Redactor',game:red}
 ];
 const reception=$('#reception');
-const alexBadge=$('#alex-badge');
 const nightIntro=$('#night-intro');
 const nightClock=$('.ah-lines time');
 const beginNight=$('.ah-title button');
@@ -54,9 +56,10 @@ function setStage(next){
  if(stage==='rewind'&&next!==stage)rewind.stop();
  if(stage==='night'&&next!==stage)night.stop();
  if(stage==='redactor'&&next!==stage)red.stop();
- if((stage==='scanning'||stage==='night-intro')&&next!=='night-intro'){
-  alexBadge.pause();
-  alexBadge.hidden=true;
+ if(activeScan&&next!=='night-intro'){
+  activeScan.pause();
+  activeScan.hidden=true;
+  activeScan=null;
  }
  if(stage==='arriving'){
   reception.pause();
@@ -128,25 +131,26 @@ function showNightIntro(){
 beginNight.onclick=()=>{
  if(stage==='night-intro'&&!beginNight.disabled)night.start();
 };
-function finishScan(){
- if(stage==='scanning')showNightIntro();
-}
-// Start the dissolve over the last half-second of the moving hand.
-alexBadge.ontimeupdate=()=>{
- if(!alexBadge.hidden&&alexBadge.duration-alexBadge.currentTime<=0.6)finishScan();
-};
-alexBadge.onended=alexBadge.onerror=finishScan;
-alexBadge.onplaying=()=>{if(stage==='scanning')alexBadge.hidden=false;};
-function scanBadge(){
- if(reduceMotion||alexBadge.error)return showNightIntro();
+function scanBadge(video,proceed){
+ if(!video||reduceMotion||video.error)return proceed();
  setStage('scanning');
- alexBadge.currentTime=0;
+ activeScan=video;
+ function finishScan(){
+  if(stage==='scanning'&&activeScan===video)proceed();
+ }
+ // Keep the moving hand behind the title as it fades in.
+ if(video===alexBadge)video.ontimeupdate=()=>{
+  if(!video.hidden&&video.duration-video.currentTime<=0.6)finishScan();
+ };
+ video.onended=video.onerror=finishScan;
+ video.onplaying=()=>{if(stage==='scanning'&&activeScan===video)video.hidden=false;};
+ video.currentTime=0;
  later(9000,finishScan);
- alexBadge.play().catch(error=>{
+ video.play().catch(error=>{
   if(error.name!=='AbortError')finishScan();
  });
 }
-stories.forEach(({name,title,game},i)=>{
+stories.forEach(({name,title,game,video},i)=>{
  const pass=document.createElement('button');
  pass.id='pass'+i;
  pass.className='employee';
@@ -156,13 +160,16 @@ stories.forEach(({name,title,game},i)=>{
  pass.onpointerenter=()=>{hoveredBadge=pass;previewBadge(pass);};
  pass.onblur=()=>{focusedBadge=null;previewBadge(hoveredBadge);};
  pass.onpointerleave=()=>{hoveredBadge=null;previewBadge(focusedBadge);};
- pass.onclick=()=>{
-  if(stage!=='lobby')return;
-  if(game===night)return scanBadge();
+ function startStory(){
+  if(game===night)return showNightIntro();
+  if(game===rewind)return rewind.start();
   $('#chapter h2').textContent=title;
   $('#chapter span').textContent=name+'　·　'+game.time();
   setStage('chapter');
   later(2350,game.start);
+ }
+ pass.onclick=()=>{
+  if(stage==='lobby')scanBadge(video,startStory);
  };
  $('#passes').append(pass);
 });
