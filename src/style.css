@@ -476,7 +476,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .phone-tabs svg{width:24px;height:24px;fill:currentColor}
 .dial-pad{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;max-width:min(100%,36vh);margin:auto;gap:clamp(5px,.8vh,9px) 0;align-content:center;min-height:100%}
 .dial-pad output,.dial-pad div{grid-column:1/-1;min-height:1.2em}
-.dial-pad output{font-size:1.7em}
+.dial-pad output{font-size:1.7em;line-height:1.2}
 .dial-pad div{font-size:.85em;color:#ddd;text-align:center;line-height:1.25;min-height:2.5em;text-wrap:balance}
 #phone-app .dial-pad button{display:grid;align-content:center;justify-items:center;width:min(8vh,72px);aspect-ratio:1;border-radius:50%;background:#303033;color:white;font-size:clamp(19px,3.8vh,32px);font-weight:400;line-height:1.05;padding:0;margin:0}
 .dial-pad button span:not(.brand){font-size:9px;min-height:1em;font-weight:600;letter-spacing:1.5px}
