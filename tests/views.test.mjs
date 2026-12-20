@@ -438,7 +438,7 @@ test('all three sign-in requests show number selection, only Alex’s own reques
   assert.doesNotMatch(phone,/>Approve<\/button>/);
  }
  run("press('spring');press('recent');press('contacts')");
- assert.match(run("$('#phone-app').innerHTML"),/Contacts.*Work.*IT Service Desk/s);
+ assert.match(run("$('#phone-app').innerHTML"),/Contacts.*IT Service Desk.*Work · Ext\. 101/s);
 });
 test('Michael gives the number before the Outlook sign-in appears',()=>{
  for(const choice of ['ask','channel']){
@@ -551,7 +551,12 @@ test('IT can be called from Phone or Contacts throughout the incident, including
    run(`tap('${tab}')`);
    if(tab==='keypad') run("tap('digit1');tap('digit0');tap('digit1');tap('dial')");
    else {
-    assert.match(run("$('#phone-app').innerHTML"),/data-ah="directory".*IT Service Desk/s);
+    const pane=run("$('#phone-app').innerHTML").split('<nav')[0];
+    assert.match(pane,/data-ah="directory".*IT Service Desk/s);
+    if(tab==='contacts'){
+     assert.doesNotMatch(pane,/contact-group|Rachel Foster|<svg/);
+     assert.equal(pane.match(/class="contact-row"/g).length,1);
+    }else assert.match(pane,/Recents.*Rachel Foster/s);
     run("tap('directory')");
    }
    assert.match(run("$('#phone-app').innerHTML"),/Calling….*IT Service Desk/s);

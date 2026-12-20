@@ -274,7 +274,10 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         const s = state;
         const heading = (id, label) => `<div class="mobile-head">${icon(id)}${label}</div>`;
         const sms = (text, mine = false) => `<div class="sms ${mine ? 'mine' : ''}">${text}</div>`;
-        const contact = (initials, name, sub) => `<div class="contact-row"><i>${initials}</i><span>${name}<em>${sub}</em></span></div>`;
+        const contact = (initials, name, sub, callable = false) => {
+            const row = `<i>${initials}</i><span>${name}<em>${sub}</em></span>`;
+            return callable ? button('directory', row, 'contact-row') : `<div class="contact-row">${row}</div>`;
+        };
         if (page === 'calling') {
             return `<div class="it-call">
                 <div role="status">Calling…</div><h1>IT Service Desk</h1>Work · Ext. 101
@@ -286,16 +289,14 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         }
         if (page === 'spring') return springboard();
         if (phoneTabs.includes(page)) {
-            const it = contact('IT', 'IT Service Desk', 'Work · Ext. 101');
             const canCall = incidentSteps.includes(s.step);
-            const serviceDesk = canCall ? button('directory', it + receiver, 'contact-call') : it;
+            const it = contact('IT', 'IT Service Desk', 'Work · Ext. 101', page === 'contacts' && canCall);
+            const favorite = page === 'recent' && canCall ? button('directory', it + receiver, 'contact-call') : it;
             const content = page === 'recent' ? '<h1>Calls</h1>' +
-                '<div class="contact-group">Favorites</div>' + serviceDesk +
+                '<div class="contact-group">Favorites</div>' + favorite +
                 '<div class="contact-group">Recents</div>' + contact('RF', 'Rachel Foster', 'Yesterday') :
                 page === 'keypad' ? keypad() :
-                '<h1>Contacts</h1><div class="contact-group">Work　 ·　 Aster &amp; Co.</div>' +
-                serviceDesk +
-                contact('RF', 'Rachel Foster', 'HR Director · Ext. 204');
+                '<h1>Contacts</h1>' + it;
             return '<div class="phone-pane">' + content + '</div>' + phoneNavigation();
         }
         if (dinnerSteps.includes(s.step)) {
