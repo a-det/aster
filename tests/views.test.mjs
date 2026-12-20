@@ -228,6 +228,7 @@ test('Sarah’s briefing shows the folder, both documents and no permission less
  run('rewind.start()');
  assert.equal(run('stage'),'briefing');
  const html=run("$('.rw-copy').innerHTML");
+ assert.doesNotMatch(html,/\.<\/p>/);
  assert.match(html,/Yesterday, you shared a folder.*External Client/s);
  assert.match(html,/Commercial Proposal.docx.*Internal Negotiation Notes.docx.*Click to begin/s);
  assert.doesNotMatch(html,/12%|Manage Access|internal use only|STEP/i);

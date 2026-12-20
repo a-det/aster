@@ -40,11 +40,11 @@ const blocked="I can’t edit our notes anymore. Can you give me editing access 
 function briefing(icon){
  const partners=`<div class="rw-partners"><b><i class="star"></i> Aster &amp; Co.</b><div class="rw-thread"></div><b><i>✧</i> Northstar</b></div>`;
  return `<div class="rw-narrative">
-  <p>Aster &amp; Co. is negotiating a contract <br>with Northstar.</p>
-  <p>Both companies have been exchanging <br>commercial documents.</p>
-  <p>Yesterday, you shared a folder <br>with an ${contactName('elena')} from Northstar.</p>
-  <p>At the time, it contained only <br>the commercial proposal.</p>
-  <p>This morning, your ${contactName('priya')} <br>added a new document.</p>
+  <p>Aster &amp; Co. is negotiating a contract <br>with Northstar</p>
+  <p>Both companies have been exchanging <br>commercial documents</p>
+  <p>Yesterday, you shared a folder <br>with an ${contactName('elena')} from Northstar</p>
+  <p>At the time, it contained only <br>the commercial proposal</p>
+  <p>This morning, your ${contactName('priya')} <br>added a new document</p>
  </div>
  <div class="rw-exchange">${partners}${[1,2,3].map(()=>icon('document')).join('')}</div>
  <div class="rw-share-art">
@@ -53,7 +53,7 @@ function briefing(icon){
   <div class="rw-contents"><div>${docIcon}${proposalName}</div><div>${docIcon}${notesName}</div></div>
  </div>
  <div class="rw-title"><h1>Rewind</h1>
- ${control('begin','Click to begin')}</div>`;
+ ${control('begin','Click to begin<span class="rw-hit-area"></span>')}</div>`;
 }
 
 function toast(icon,text,word=false){
