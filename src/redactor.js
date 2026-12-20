@@ -239,5 +239,5 @@ export function createRedactor({$,setStage,showBadges}){
   }
   if(cmd==='submit'){state.submitted=true;draw(true);}
  }
- return {start,stop,time:()=>'15:40'};
+ return {start,stop};
 }

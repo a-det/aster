@@ -91,7 +91,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #lid{overflow:hidden}
 
 /* Reception. Keep the footage, stills and interactive badges in the same frame. */
-#arrival,#entrance,#play,#lobby,#chapter{position:absolute;inset:0;overflow:hidden}
+#arrival,#entrance,#play,#lobby{position:absolute;inset:0;overflow:hidden}
 #arrival{background:#030609;color:#fff;z-index:50000}
 #counter{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:clamp(100vw,177.4074dvh,142vw);max-width:245dvh;aspect-ratio:1916/1080;container-type:inline-size;background:url(badges.jpg) center/cover}
 #entrance{background:#030609 url(reception.jpg) center/cover}
@@ -133,25 +133,6 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
  content:"";position:absolute;top:106%;left:18%;width:64%;height:3px;
  background:#ffe3ae;box-shadow:0 0 12px #f4b76488;pointer-events:none;
 }
-/* Show the opening credit only after selection. */
-#chapter{
- --title-y:calc(50% + min(26.5dvh,19vw));
- pointer-events:none;text-align:center;color:#fff7e8;
- background:radial-gradient(ellipse 52% 17% at 50% var(--title-y),#080604e6,transparent),
-            linear-gradient(transparent 61%,#09060473 87%,#09060499);
- transition:opacity .25s,display .25s allow-discrete;
-}
-#chapter[hidden]{opacity:0}
-@starting-style{#chapter{opacity:0}}
-#chapter h2,#chapter span{position:absolute;top:var(--title-y);left:0;width:100%;margin:0;text-shadow:0 2px 12px #0009}
-#chapter h2{transform:translateY(-50%);font:normal min(6.1dvh,7.3vw)/1.1 Baskerville,"Times New Roman","TeX Gyre Termes",serif;letter-spacing:.025em}
-#chapter span{display:none;transform:translateY(2.2em);font:400 min(2.05dvh,2.8vw) "Avenir Next","Segoe UI",Lato,sans-serif;letter-spacing:.14em;color:#efd4ac}
-[data-stage=chapter] #chapter span{display:block;animation:reveal .45s both}
-[data-stage=chapter] #lobby{opacity:0;transition:opacity .35s}
-[data-stage=chapter] #counter{animation:dim-counter 2.35s both}
-[data-stage=chapter] #chapter{animation:fade-credit 2.35s both}
-@keyframes dim-counter{30%,72%{opacity:.6}100%{opacity:0}}
-@keyframes fade-credit{76%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 
 /* After Hours */
@@ -486,7 +467,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
  from{clip-path:polygon(0 0,-1% 0,-2% 60%,-4% 100%,0 100%)}
  to{clip-path:polygon(0 0,104% 0,103% 60%,101% 100%,0 100%)}
 }
-/* Continue the chapter title on black, then bring up the paper under the ink. */
+/* Start on black, then bring up the paper under the ink. */
 #redactor:has(.rd-intro){background:#030609;animation:none}
 .rd-intro{position:absolute;inset:0;display:grid;place-items:center;text-align:center;
  isolation:isolate}

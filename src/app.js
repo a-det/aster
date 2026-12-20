@@ -30,18 +30,18 @@ const night=createAfterHours({$,icon,setStage,showBadges,later,reduceMotion});
 const red=createRedactor({$,setStage,showBadges});
 const alexBadge=$('#alex-badge');
 const sarahBadge=$('#sarah-badge');
+const danielBadge=$('#daniel-badge');
 let activeScan;
 const stories=[
- {name:'Alex Morgan',title:'After Hours',game:night,video:alexBadge},
- {name:'Sarah Mitchell',title:'The Information Leak',game:rewind,video:sarahBadge},
- {name:'Daniel Brooks',title:'The Redactor',game:red}
+ {name:'Alex Morgan',title:'After Hours',start:showNightIntro,video:alexBadge},
+ {name:'Sarah Mitchell',title:'The Information Leak',start:rewind.start,video:sarahBadge},
+ {name:'Daniel Brooks',title:'The Redactor',start:red.start,video:danielBadge}
 ];
 const reception=$('#reception');
 const nightIntro=$('#night-intro');
 const nightClock=$('.ah-lines time');
 const beginNight=$('.ah-title button');
 const badgeHeading=$('#lobby h2');
-const chapter=$('#chapter');
 let hoveredBadge,focusedBadge;
 function previewBadge(badge){
  if(stage!=='lobby')return;
@@ -84,8 +84,7 @@ function setStage(next){
  $('#rewind').hidden=stage!=='rewind';
  $('#arrival').hidden=['briefing','rewind','night','redactor'].includes(stage);
  $('#entrance').hidden=$('#play').hidden=!['intro','arriving'].includes(stage);
- $('#lobby').hidden=!['lobby','chapter'].includes(stage);
- chapter.hidden=stage!=='chapter';
+ $('#lobby').hidden=stage!=='lobby';
  $('#arrival').inert=!['intro','lobby'].includes(stage);
 }
 function playIntro(){
@@ -150,7 +149,7 @@ function scanBadge(video,proceed){
   if(error.name!=='AbortError')finishScan();
  });
 }
-stories.forEach(({name,title,game,video},i)=>{
+stories.forEach(({name,title,start,video},i)=>{
  const pass=document.createElement('button');
  pass.id='pass'+i;
  pass.className='employee';
@@ -160,16 +159,8 @@ stories.forEach(({name,title,game,video},i)=>{
  pass.onpointerenter=()=>{hoveredBadge=pass;previewBadge(pass);};
  pass.onblur=()=>{focusedBadge=null;previewBadge(hoveredBadge);};
  pass.onpointerleave=()=>{hoveredBadge=null;previewBadge(focusedBadge);};
- function startStory(){
-  if(game===night)return showNightIntro();
-  if(game===rewind)return rewind.start();
-  $('#chapter h2').textContent=title;
-  $('#chapter span').textContent=name+'　·　'+game.time();
-  setStage('chapter');
-  later(2350,game.start);
- }
  pass.onclick=()=>{
-  if(stage==='lobby')scanBadge(video,startStory);
+  if(stage==='lobby')scanBadge(video,start);
  };
  $('#passes').append(pass);
 });

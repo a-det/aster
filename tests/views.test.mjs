@@ -10,14 +10,14 @@ function session(reduced=false){
  const context=vm.createContext({document,window:{matchMedia:query=>({matches:reduced&&query.includes(": reduce")}),addEventListener(key,fn){this[key]=fn;}},innerWidth:1920,innerHeight:1080,setTimeout(fn){return fn;},clearTimeout(){},setInterval(){},Date,console,location:{reload(){}}});
  const code=['engine','rewind','night','redactor'].map(n=>readFileSync('src/'+n+'.js','utf8')).join('\n').replace(/^import .*?;\n/gm,'').replace(/^export /gm,'')+'\n'+readFileSync('src/app.js','utf8').replace(/^import .*?;\n/gm,'');
  vm.runInContext(code,context);
- for(const id of ["#alex-badge","#sarah-badge"])elements.get(id).play=()=>Promise.resolve();
+ for(const id of ["#alex-badge","#sarah-badge","#daniel-badge"])elements.get(id).play=()=>Promise.resolve();
  return expression=>vm.runInContext(expression,context);
 }
 test('standalone artifact includes all code and no remote dependencies',()=>{
  const html=readFileSync('dist/index.html','utf8');
  assert.ok(!html.includes('src="src/app.js"'));
- assert.equal(html.match(/data:video\/mp4;base64,/g)?.length,6);
- for(const name of ['reception.jpg','badges.jpg','reception.mp4','alex-badge.mp4','sarah-badge.mp4']){
+ assert.equal(html.match(/data:video\/mp4;base64,/g)?.length,7);
+ for(const name of ['reception.jpg','badges.jpg','reception.mp4','alex-badge.mp4','sarah-badge.mp4','daniel-badge.mp4']){
   assert.ok(html.includes(readFileSync('src/'+name).toString('base64')));
  }
  assert.doesNotMatch(html,/localStorage|sessionStorage|Reset progress|Continue The Information Leak/);
@@ -57,29 +57,25 @@ test('arrival plays once, waits for the clip and returns to a fresh opening on h
 test('badge previews follow pointer and keyboard focus until a story is selected',()=>{
  const run=session();
  run('showBadges()');
- assert.equal(run("$('#chapter').hidden"),true);
  run("$('#pass0').onpointerenter()");
- assert.equal(run("$('#chapter').hidden"),true);
  assert.equal(run("$('#lobby h2').textContent"),'After Hours');
  run("$('#pass0').onpointerleave()");
  assert.equal(run("$('#lobby h2').textContent"),'Choose your badge');
  run("$('#pass1').onfocus()");
  assert.equal(run("$('#lobby h2').textContent"),'The Information Leak');
  run("$('#pass0').onpointerenter();$('#pass0').onpointerleave()");
- assert.equal(run("$('#chapter').hidden"),true);
  assert.equal(run("$('#lobby h2').textContent"),'The Information Leak');
  run("$('#pass1').onblur()");
- assert.equal(run("$('#chapter').hidden"),true);
  assert.equal(run("$('#lobby h2').textContent"),'Choose your badge');
  run("$('#pass2').onclick();$('#pass2').onblur();$('#pass0').onpointerenter()");
- assert.equal(run("$('#chapter').hidden"),false);
- assert.equal(run("$('#chapter h2').textContent"),'The Redactor');
+ assert.equal(run("$('#lobby').hidden"),true);
+ assert.equal(run("activeScan===danielBadge"),true);
 });
 test('Alex starts after the scan, ignores extra clicks and can leave and retry',()=>{
  const run=session();
  run("showBadges();$('#pass0').onclick();alexBadge.onplaying();$('#pass1').onclick()");
  assert.equal(run("stage"),'scanning');
- assert.equal(run("alexBadge.hidden || !chapter.hidden"),false);
+ assert.equal(run("alexBadge.hidden"),false);
  run("showBadges();alexBadge.onended()");
  assert.equal(run("stage"),'lobby');
  run("alexBadge.currentTime=2;$('#pass0').onclick()");
@@ -127,18 +123,30 @@ test('Sarah’s full scan leads straight to her briefing',()=>{
  assert.equal(run("stage"),'scanning');
  run("sarahBadge.onended()");
  assert.equal(run("stage"),'briefing');
- assert.equal(run("chapter.hidden && sarahBadge.hidden"),true);
+ assert.equal(run("sarahBadge.hidden"),true);
  assert.equal(run("pending.size"),0);
 });
-test('Daniel starts after his title card',()=>{
+test('Daniel scans the right badge in full before the audit and can retry',()=>{
  const run=session();
  run("showBadges();$('#pass2').onfocus()");
  assert.equal(run("$('#lobby h2').textContent"),'The Redactor');
- run("$('#pass2').onclick()");
- assert.equal(run("stage"),'chapter');
- assert.equal(run("$('#chapter h2').textContent"),'The Redactor');
- assert.equal(run("$('#chapter span').textContent"),'Daniel Brooks　·　15:40');
- assert.equal(run("[...pending][0]();stage"),'redactor');
+ run("$('#pass2').onclick();danielBadge.onplaying();danielBadge.currentTime=2;showBadges()");
+ assert.equal(run("danielBadge.hidden"),true);
+ run("danielBadge.onended()");
+ assert.equal(run("stage"),'lobby');
+ run("$('#pass2').onclick();danielBadge.onplaying();$('#pass1').onclick()");
+ assert.equal(run("danielBadge.currentTime"),0);
+ assert.equal(run("danielBadge.hidden"),false);
+ run("danielBadge.duration=4;danielBadge.currentTime=3.6;danielBadge.ontimeupdate?.()");
+ assert.equal(run("stage"),'scanning');
+ run("danielBadge.onended()");
+ assert.equal(run("stage"),'redactor');
+ assert.equal(run("danielBadge.hidden"),true);
+ assert.match(run("$('#redactor').innerHTML"),/An external auditor has arrived/);
+});
+test('Daniel can start the audit with reduced motion or a failed scan',()=>{
+ assert.equal(session(true)("showBadges();$('#pass2').onclick();stage"),'redactor');
+ assert.equal(session()("showBadges();$('#pass2').onclick();danielBadge.onerror();stage"),'redactor');
 });
 test('Sarah’s briefing shows the folder, both documents and no permission lesson',()=>{
  const run=session();
