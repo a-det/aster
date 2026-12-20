@@ -80,6 +80,7 @@ function setStage(next){
  document.body.dataset.stage=stage;
  $('#redactor').hidden=stage!=='redactor';
  $('#night').hidden=stage!=='night';
+ $('#sarah-stories').hidden=stage!=='briefing'&&stage!=='rewind';
  $('#lid').hidden=stage!=='rewind';
  $('#briefing').hidden=stage!=='briefing';
  $('#rewind').hidden=stage!=='rewind';
@@ -97,6 +98,7 @@ function showBadges(){
  hoveredBadge=focusedBadge=null;
  previewBadge(null);
 }
+$('#sarah-stories').onclick=showBadges;
 function finishArrival(){
  if(stage==='arriving')showBadges();
 }

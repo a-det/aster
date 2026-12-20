@@ -56,8 +56,8 @@ function briefing(icon){
   <div class="rw-recipient"><div class="rw-thread"></div>${face('elena')}<b>${contactName('elena')}<small>Northstar</small></b></div>
   <div class="rw-contents"><div>${docIcon}${proposalName}</div><div>${docIcon}${notesName}</div></div>
  </div>
- <div class="rw-title"><h1>The Information Leak</h1><p>Sarah Mitchell <span>·</span> Commercial Lead <span>·</span> Aster &amp; Co.</p>
- ${control('begin','Click to begin　→')}</div>`;
+ <div class="rw-title"><h1>The Information Leak</h1>
+ ${control('begin','Click to begin')}</div>`;
 }
 
 function toast(icon,text,word=false){

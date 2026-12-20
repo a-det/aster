@@ -119,9 +119,8 @@ export function createRedactor({$,setStage,showBadges}){
      <strong>SUBMITTED</strong>
     </p>
     <div class="rd-task">
-     <small>External audit　 /　 Three documents</small>
      <h1>Black out sensitive information.<br>Keep the evidence readable.</h1>
-     ${action('begin','Click to begin　→')}
+     ${action('begin','Click to begin')}
     </div>
    </section>`;
  }
