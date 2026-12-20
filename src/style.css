@@ -643,7 +643,6 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .rw-folder{position:absolute;width:10em;height:7em;background:linear-gradient(135deg,#237be3,#07328c);border-radius:.7em;
  transform:translateX(-11em);animation:rw-folder 7.2s 10.1s both;perspective:27em;box-shadow:0 .7em 2em #020b2788}
 @keyframes rw-folder{0%{transform:translateY(1em) scale(.8)}20%{transform:none}40%,80%{transform:translateX(-11em)}100%{transform:translateX(-15em)}}
-.rw-folder:before{position:absolute;content:'';inset:-1em 54% 76% 0;background:#237be3;border-radius:.7em .7em 0 0;transform:skewX(25deg);transform-origin:left bottom}
 .rw-folder:after,.rw-folder i{content:'';position:absolute;inset:9% 0 0;border-radius:.5em;transform-origin:bottom;animation:rw-open 1s 16s both}
 .rw-folder:after{background:linear-gradient(150deg,#6ddaff,#1783eb 63%,#0756ce);border-top:2px solid #abe6ff}
 @keyframes rw-open{to{transform:rotateX(-43deg)}}
