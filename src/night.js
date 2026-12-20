@@ -301,7 +301,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         if (dinnerSteps.includes(s.step)) {
             if (denied()) {
                 return heading('authenticator', 'Microsoft Authenticator') +
-                    '<div class="auth-box"><h1>Sign-in denied</h1><p>We blocked that sign-in attempt.</p></div>';
+                    '<div class="auth-box denied"><h1>Sign-in denied</h1><p>We blocked that sign-in attempt.</p></div>';
             }
             const pair = dinnerReplies[s.reply];
             return '<div class="sms-person"><i>SM</i>Sarah Mitchell</div><div class="sms-thread">' +
