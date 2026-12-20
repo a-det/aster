@@ -82,9 +82,10 @@ test('wins survive replay and browser history',()=>{
  assert.ok(run("[0,1,2].every(i=>!$('#stamp'+i).hidden)"));
 });
 test('reload restores only earned stamps even when leaving before reception',()=>{
- const data=new Map([['legacy','untouched'],['business-as-usual.completed.alex','invalid']]);
+ const data=new Map([['legacy','untouched'],['aster.completed.alex','invalid']]);
  const storage={getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value)};
  session(true,storage)("completeStory('sarah')");
+ assert.equal(data.get('aster.completed.sarah'),'1');
  const run=session(true,storage);
  assert.equal(run('stage'),'intro');
  run("$('#stamp1').animate=()=>{throw Error('Reduced motion')};showBadges()");

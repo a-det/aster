@@ -26,7 +26,7 @@ function later(ms,fn,{readingTime=false}={}){
  pending.add(id);
 }
 const completed=new Set();
-const stampKey=id=>'business-as-usual.completed.'+id;
+const stampKey=id=>'aster.completed.'+id;
 function completeStory(id){
  if(completed.has(id))return;
  completed.add(id);
