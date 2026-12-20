@@ -198,7 +198,7 @@ test('Sarah can read Outlook with reduced motion or failed video playback',async
 test('Outlook repeats the opening on failure and delivers the signed agreement on success',()=>{
  const run=session();
  const first=run('opening(icon)');
- assert.match(first,/External Client.*maximum discount of 12%.*Supervisor.*Aster &amp; Co..*strictly confidential.*Hold to rewind/s);
+ assert.match(first,/External Client.*maximum discount of 12%.*Microsoft Teams<\/header>.*Supervisor.*Aster &amp; Co..*strictly confidential.*Hold to rewind/s);
  assert.doesNotMatch(first,/rw-inbox|rw-explorer|rw-command/);
  assert.match(run('outlook(icon)'),/Signed Agreement.pdf/);
  assert.doesNotMatch(run('outlook(icon)'),/12%/);

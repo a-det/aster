@@ -98,7 +98,9 @@ function opening(icon){
  <p>If you can apply that discount, we're ready to sign today.</p>
  <p>Best,<br>Northstar</p>
  </section></article>
- <aside class="rw-notifications" role="status" hidden>${icon('chat')}<div>${contactLine('priya')}
+ <aside class="rw-notifications" role="status" hidden>
+ <header>${icon('chat')} Microsoft Teams</header>
+ <div>${contactLine('priya')}
  <p>Sarah, how did Northstar find out? That was strictly confidential.</p></div></aside>
  <div class="rw-prompt" hidden>${control('hold','<span>'+glyph('rewind')+'</span>Hold to rewind','rw-hold')}</div>
  </div>`;
