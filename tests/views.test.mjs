@@ -552,9 +552,10 @@ test('IT can be called from Phone or Contacts throughout the incident, including
    if(tab==='keypad') run("tap('digit1');tap('digit0');tap('digit1');tap('dial')");
    else {
     const pane=run("$('#phone-app').innerHTML").split('<nav')[0];
-    assert.match(pane,/data-ah="directory".*IT Service Desk/s);
+    assert.match(pane,/data-ah="directory" class="contact-row".*IT Service Desk/s);
+    assert.doesNotMatch(pane,/<svg/);
     if(tab==='contacts'){
-     assert.doesNotMatch(pane,/contact-group|Rachel Foster|<svg/);
+     assert.doesNotMatch(pane,/contact-group|Rachel Foster/);
      assert.equal(pane.match(/class="contact-row"/g).length,1);
     }else assert.match(pane,/Recents.*Rachel Foster/s);
     run("tap('directory')");

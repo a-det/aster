@@ -290,10 +290,9 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         if (page === 'spring') return springboard();
         if (phoneTabs.includes(page)) {
             const canCall = incidentSteps.includes(s.step);
-            const it = contact('IT', 'IT Service Desk', 'Work · Ext. 101', page === 'contacts' && canCall);
-            const favorite = page === 'recent' && canCall ? button('directory', it + receiver, 'contact-call') : it;
+            const it = contact('IT', 'IT Service Desk', 'Work · Ext. 101', canCall);
             const content = page === 'recent' ? '<h1>Calls</h1>' +
-                '<div class="contact-group">Favorites</div>' + favorite +
+                '<div class="contact-group">Favorites</div>' + it +
                 '<div class="contact-group">Recents</div>' + contact('RF', 'Rachel Foster', 'Yesterday') :
                 page === 'keypad' ? keypad() :
                 '<h1>Contacts</h1>' + it;
