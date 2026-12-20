@@ -59,6 +59,7 @@ function setStage(next){
  if(stage==='rewind'&&next!==stage)rewind.stop();
  if(stage==='night'&&next!==stage)night.stop();
  if(stage==='redactor'&&next!==stage)red.stop();
+ if(stage==='scanning')badgeHeading.getAnimations().forEach(animation=>animation.cancel());
  if(activeScan&&next!=='night-intro'){
   activeScan.pause();
   activeScan.hidden=true;
@@ -88,7 +89,8 @@ function setStage(next){
  const holdReception=(stage==='lobby'||stage==='scanning')&&reception.ended&&!reception.error;
  $('#play').hidden=!['intro','arriving'].includes(stage);
  $('#entrance').hidden=$('#play').hidden&&!holdReception;
- $('#lobby').hidden=stage!=='lobby';
+ $('#lobby').hidden=!['lobby','scanning'].includes(stage);
+ $('#passes').hidden=stage!=='lobby';
  $('#arrival').inert=!['intro','lobby'].includes(stage);
 }
 function playIntro(){
@@ -136,7 +138,10 @@ beginNight.onclick=()=>{
 };
 function scanBadge(video,proceed){
  if(!video||reduceMotion||video.error)return proceed();
+ // A quick selection can interrupt either the opening reveal or a preview.
+ const opacity=getComputedStyle(badgeHeading).opacity;
  setStage('scanning');
+ badgeHeading.animate([{opacity},{opacity:0}],{duration:450,easing:'ease-in-out',fill:'forwards'});
  activeScan=video;
  function finishScan(){
   if(stage==='scanning'&&activeScan===video)proceed();

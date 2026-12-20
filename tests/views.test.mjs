@@ -7,7 +7,7 @@ function session(reduced=false){
  const elements=new Map();
  const element=()=>({animate(){},getAnimations(){return []},style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false;}},setAttribute(){},addEventListener(){},insertAdjacentHTML(){},append(child){elements.set('#'+child.id,child);},pause(){},focus(){},remove(){},querySelector(){return element();},querySelectorAll(){return []},innerHTML:'',textContent:'',hidden:false});
  const document={hidden:false,activeElement:null,querySelector(s){if(!elements.has(s))elements.set(s,element());return elements.get(s);},querySelectorAll(){return []},createElement:element,addEventListener(){},body:element()};
- const context=vm.createContext({document,window:{matchMedia:query=>({matches:reduced&&query.includes(": reduce")}),addEventListener(key,fn){this[key]=fn;}},innerWidth:1920,innerHeight:1080,setTimeout(fn){return fn;},clearTimeout(){},setInterval(){},Date,console,location:{reload(){}}});
+ const context=vm.createContext({document,getComputedStyle:()=>({opacity:'0.4'}),window:{matchMedia:query=>({matches:reduced&&query.includes(": reduce")}),addEventListener(key,fn){this[key]=fn;}},innerWidth:1920,innerHeight:1080,setTimeout(fn){return fn;},clearTimeout(){},setInterval(){},Date,console,location:{reload(){}}});
  const code=['engine','rewind','night','redactor'].map(n=>readFileSync('src/'+n+'.js','utf8')).join('\n').replace(/^import .*?;\n/gm,'').replace(/^export /gm,'')+'\n'+readFileSync('src/app.js','utf8').replace(/^import .*?;\n/gm,'');
  vm.runInContext(code,context);
  for(const id of ["#alex-badge","#sarah-badge","#daniel-badge"])elements.get(id).play=()=>Promise.resolve();
@@ -93,7 +93,8 @@ test('badge previews follow pointer and keyboard focus until a story is selected
  run("$('#pass1').onblur()");
  assert.equal(run("$('#lobby h2').textContent"),'Choose your badge');
  run("$('#pass2').onclick();$('#pass2').onblur();$('#pass0').onpointerenter()");
- assert.equal(run("$('#lobby').hidden"),true);
+ assert.equal(run("$('#lobby').hidden"),false);
+ assert.equal(run("$('#passes').hidden"),true);
  assert.equal(run("activeScan===danielBadge"),true);
 });
 test('Alex starts after the scan, ignores extra clicks and can leave and retry',()=>{
