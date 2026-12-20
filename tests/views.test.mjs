@@ -489,7 +489,7 @@ test('leaving an audit always brings back the introduction on reentry',()=>{
   clickRed('submit');
  `);
  const view=()=>run("$('#redactor').innerHTML");
- assert.match(view(),/confidential[\s\S]+stamp each copy[\s\S]+SUBMITTED[\s\S]+data-red="begin"/);
+ assert.match(view(),/<p class="rd-secret">Some information must remain confidential\.<\/p>[\s\S]+stamp each copy[\s\S]+SUBMITTED[\s\S]+data-red="begin"/);
  assert.doesNotMatch(view(),/data-word=|data-red="submit"/);
  run("clickRed('begin')");
  assert.match(view(),/data-word=/);

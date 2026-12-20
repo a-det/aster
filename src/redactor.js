@@ -114,7 +114,7 @@ export function createRedactor({$,setStage,showBadges}){
   root.innerHTML=`<section class="rd-intro" aria-label="External audit">
     <p>An external auditor has arrived at Aster &amp; Co.</p>
     <p>Three documents are waiting on your desk.</p>
-    <p>Some information must remain <span>confidential.</span></p>
+    <p class="rd-secret">Some information must remain confidential.</p>
     <p class="rd-demo">Once you're done, stamp each copy.
      <strong>SUBMITTED</strong>
     </p>
