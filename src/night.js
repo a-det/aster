@@ -141,13 +141,13 @@ export function createOneMoreRequest({ $, icon, setStage, showBadges, later, red
             clip.hidden = true;
             return complete(false);
         }
-        moving = root.inert = true;
+        moving = screen.inert = $('#handset').inert = true;
         const ended = () => finish(true);
         const timeout = setTimeout(() => finish(false), 7000);
         cancelPlayback = () => {
             clearTimeout(timeout);
             clip.onended = clip.onerror = null;
-            moving = root.inert = false;
+            moving = false;
             cancelPlayback = null;
         };
         function finish(success) {
@@ -376,7 +376,8 @@ export function createOneMoreRequest({ $, icon, setStage, showBadges, later, red
         const end = $('#night-end');
         end.hidden = !done;
         layer.inert = done;
-        $('#night-stories').inert = $('#handset').inert = phoneUp || done;
+        $('#night-stories').hidden = done;
+        $('#handset').inert = phoneUp || done;
         if (done) {
             // Leave both displays and the held phone exactly as the player saw them.
             screen.inert = true;
@@ -515,9 +516,9 @@ export function createOneMoreRequest({ $, icon, setStage, showBadges, later, red
         ], { duration: 220, easing: 'ease-out' });
     }
     function act(action) {
+        if (action === 'stories') return showBadges();
         if (moving) return;
         if (closedSteps.includes(state.step)) {
-            if (action === 'stories') return showBadges();
             if (action === 'again-play') {
                 stop();
                 start();
@@ -539,7 +540,6 @@ export function createOneMoreRequest({ $, icon, setStage, showBadges, later, red
         if (action === 'directory' && incidentSteps.includes(state.step)) {
             return callIT();
         }
-        if (action === 'stories' && !phoneUp) return showBadges();
         if (action === 'phone' && $('#handset').disabled) return;
         if (action === 'spring' && page === 'spring') return;
         if (phoneTabs.includes(action)) {

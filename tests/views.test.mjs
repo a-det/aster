@@ -609,6 +609,23 @@ test('leaving the calendar discards the shift and cancels the pending phone pick
  assert.equal(run("night.time()"),'21:42');
  assert.equal(run("night.phoneOpen()"),false);
 });
+test('Menu exits during phone movement, authentication, messages and calls',()=>{
+ for(const steps of ['', 'ended()', "ended();tap('approve')", "ended();tap('approve');down.onended();tap('day23');tap('event0');tap('phone');tap('deny')",
+   "ended();tap('approve');down.onended();tap('day23');tap('event0');tap('phone');tap('directory')"]){
+  const run=session();
+  run(`const up=$('#login-pickup'), down=$('#login-putdown');
+   up.play=down.play=()=>Promise.resolve();
+   const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
+   night.start();tap('portal');tap('signin');tap('phone');
+   const ended=up.onended;
+   ${steps}`);
+  assert.ok(run("!$('#night').inert && !$('#night-stories').hidden && !$('#night-stories').inert"));
+  run("tap('stories');ended()");
+  assert.ok(run("stage==='lobby' && !pending.size && !night.phoneOpen() && up.hidden && down.hidden"));
+  run('night.start()');
+  assert.ok(run("!$('#night-screen').inert && $('#phone-layer').hidden"));
+ }
+});
 test('a cached page discards a phone video in progress',()=>{
  const run=session();
  run(`const clip=$('#login-pickup');
