@@ -157,7 +157,7 @@ export function createRedactor({$,setStage,showBadges}){
     ${stamp?`<strong class="rd-stamp ${review.ok?'accepted':'rejected'}">SUBMITTED</strong>`:''}
     <button class="rd-tool" data-red="submit" aria-label="Stamp and submit this document" title="Stamp and submit"></button>
    </div>
-   <div class="rd-nav">${action('stories','←　Stories')}</div>
+   <div class="rd-nav">${action('stories','Menu')}</div>
    <div class="rd-hand" hidden></div></div>
    ${review?result(doc,review):''}`;
   const page=root.querySelector('.rd-page');

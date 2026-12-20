@@ -215,7 +215,11 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #sarah-stories,#night #night-stories{position:absolute;left:2%}
 :is(#sarah-stories,#night #night-stories,.rd-nav button){
  font-size:clamp(12px,1.2dvh,18px);gap:.65em;padding:.9em .5em;background:transparent;
- &::before,&::after{width:2em}
+ &::before,&::after{width:2em;filter:drop-shadow(0 1px 2px #000)}
+ &::before{
+  height:.8em;background:linear-gradient(90deg,#ecc48a,#ecc48a40);
+  clip-path:polygon(0 50%,20% 0,23% 8%,9% 45%,100% 45%,100% 55%,9% 55%,23% 92%,20% 100%);
+ }
  &:hover{filter:brightness(1.25);box-shadow:none;text-decoration:underline;text-underline-offset:.35em}
 }
 /* Keep the photographed phone dark during the brief manual pickup window. */
