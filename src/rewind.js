@@ -88,9 +88,8 @@ function explorer(icon){
 function opening(icon){
  return `<div class="rw-opening">
  <article class="rw-letter">
- <header>${icon('mail')} Outlook　 /　 Northstar ${systemButtons}</header>
+ <header>${icon('mail')} Outlook ${systemButtons}</header>
  <section>
- <div class="rw-stamp">10:07 AM　 /　 Inbox</div>
  <h2>Re: Commercial proposal</h2>
  <div class="rw-sender">${face('elena')}<div>${contactName('elena')}<br>Northstar</div></div>
  <p>Hi Sarah,</p>

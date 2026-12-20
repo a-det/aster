@@ -870,17 +870,16 @@ button.rw-row:active{background:#cfe8ff}
 .rw-letter{border-radius:.65em;box-shadow:0 .7em 2.4em #020e303d;width:93%;overflow:hidden;background:#fff;animation:rw-arrive .45s backwards}
 .rw-letter header{display:flex;align-items:center;gap:.8em;padding:.9em 1.5em;background:linear-gradient(#f3f7ff,#e4edfa);font-size:.76em}
 .rw-letter section{padding:1.5em 2.5em 1.8em}
-.rw-stamp{font-size:.69em;color:#20579a;letter-spacing:.18em;text-transform:uppercase}
 .rw-letter h2{margin:.18em 0 .55em;font-size:1.62em;letter-spacing:-.03em}
 .rw-sender{display:flex;align-items:center;gap:.85em;font-size:.8em;color:#475369}
 .rw-opening p{margin:.54em 0 0}
 .rw-opening .rw-notifications{
  position:relative;inset:auto;display:flex;flex-direction:column;gap:.55em;
  margin:-2.45em 0 0 auto;width:66%;padding:1em 1.35em;font-size:.91em;
- background:#e9edfc;border:1px solid #a9b5d1;border-radius:.65em;
+ background:#dadfff;border:1px solid #a2a9df;border-radius:.65em;
  box-shadow:0 .18em .5em #09183d40,0 .85em 2em #020e3066;animation:rw-arrive .4s backwards;
 }
-.rw-opening .rw-notifications header{display:flex;align-items:center;gap:.55em;color:#394669;font-size:.84em;font-weight:600}
+.rw-opening .rw-notifications header{display:flex;align-items:center;gap:.55em;color:#414687;font-size:.84em;font-weight:600}
 .rw-opening .app-icon{width:1.45em;height:1.45em}
 .rw-opening strong{font-size:.92em}
 .rw-opening .rw-notifications p{margin-top:.22em}
