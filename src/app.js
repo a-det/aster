@@ -1,6 +1,6 @@
 import {createRedactor} from './redactor.js';
 import {createRewind} from './rewind.js';
-import {createAfterHours} from './night.js';
+import {createOneMoreRequest} from './night.js';
 const $=selector=>document.querySelector(selector);
 const art={
  folder:'<path fill="#f3a322" d="M2 8Q2 5 5 5H13L16 8H28Q30 8 30 10V25H2Z"/><path fill="#ffdb6b" d="M2 9H14L17 7H28Q30 7 30 10V25Q30 27 28 27H4Q2 27 2 25Z"/><path fill="#ffc442" d="M2 14H30V25Q30 27 28 27H4Q2 27 2 25Z"/>',
@@ -37,15 +37,15 @@ function completeStory(id){
  }
 }
 const rewind=createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete:()=>completeStory('sarah')});
-const night=createAfterHours({$,icon,setStage,showBadges,later,reduceMotion,onComplete:()=>completeStory('alex')});
+const night=createOneMoreRequest({$,icon,setStage,showBadges,later,reduceMotion,onComplete:()=>completeStory('alex')});
 const red=createRedactor({$,setStage,showBadges,onComplete:()=>completeStory('daniel')});
 const alexBadge=$('#alex-badge');
 const sarahBadge=$('#sarah-badge');
 const danielBadge=$('#daniel-badge');
 let activeScan;
 const stories=[
- {id:'alex',name:'Alex Morgan',title:'After Hours',start:showNightIntro,video:alexBadge},
- {id:'sarah',name:'Sarah Mitchell',title:'The Information Leak',start:rewind.start,video:sarahBadge},
+ {id:'alex',name:'Alex Morgan',title:'One More Request',start:showNightIntro,video:alexBadge},
+ {id:'sarah',name:'Sarah Mitchell',title:'Rewind',start:rewind.start,video:sarahBadge},
  {id:'daniel',name:'Daniel Brooks',title:'The Redactor',start:red.start,video:danielBadge}
 ];
 const reception=$('#reception');

@@ -106,7 +106,7 @@ export function nightMove(s, action) {
     }
     return s;
 }
-export function createAfterHours({ $, icon, setStage, showBadges, later, reduceMotion = false, onComplete }) {
+export function createOneMoreRequest({ $, icon, setStage, showBadges, later, reduceMotion = false, onComplete }) {
     let state = null, phoneUp = false, page = '', hint = '';
     const time = () => shiftTime(state);
     const root = $('#night'), screen = $('#night-screen'), layer = $('#phone-layer'), app = $('#phone-app');

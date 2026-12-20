@@ -164,7 +164,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 
-/* After Hours */
+/* One More Request */
 #night-intro{
  position:absolute;inset:0;display:grid;place-items:center;text-align:center;
  background:radial-gradient(ellipse at 50% 46%,#14263b 0%,#081322 44%,#03070e 86%);
@@ -643,7 +643,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
  left:48.542%;top:34.352%;width:12.656%;height:47.778%;zoom:calc(100vh / 1370px)
 }
 
-/* The Information Leak · opening titles */
+/* Rewind · opening titles */
 #briefing{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;
  background:#030609;color:#fff;text-align:center;font-size:min(1vw,1.8vh)}
 #briefing:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 62%,#143366,#09192e 44%,#030609 83%);animation:rw-glow 25.9s both}

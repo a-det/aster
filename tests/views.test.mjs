@@ -20,7 +20,7 @@ test('standalone artifact includes all code and no remote dependencies',()=>{
  for(const name of ['badges.jpg','completed.svg','reception.mp4','alex-badge.mp4','sarah-badge.mp4','sarah-office.mp4','daniel-badge.mp4']){
   assert.ok(html.includes(readFileSync('src/'+name).toString('base64')));
  }
- assert.doesNotMatch(html,/sessionStorage|Reset progress|Continue The Information Leak/);
+ assert.doesNotMatch(html,/sessionStorage|Reset progress|Continue Rewind/);
  assert.ok(!html.includes('href="src/style.css"'));
  assert.ok(!/<(?:script|link)[^>]+(?:src|href)="https?:/.test(html));
  const script=html.match(/<script>([\s\S]*)<\/script>/)[1];
@@ -131,13 +131,13 @@ test('badge previews follow pointer and keyboard focus until a story is selected
  const run=session();
  run('showBadges()');
  run("$('#pass0').onpointerenter()");
- assert.equal(run("$('#lobby h2').textContent"),'After Hours');
+ assert.equal(run("$('#lobby h2').textContent"),'One More Request');
  run("$('#pass0').onpointerleave()");
  assert.equal(run("$('#lobby h2').textContent"),'Choose your badge');
  run("$('#pass1').onfocus()");
- assert.equal(run("$('#lobby h2').textContent"),'The Information Leak');
+ assert.equal(run("$('#lobby h2').textContent"),'Rewind');
  run("$('#pass0').onpointerenter();$('#pass0').onpointerleave()");
- assert.equal(run("$('#lobby h2').textContent"),'The Information Leak');
+ assert.equal(run("$('#lobby h2').textContent"),'Rewind');
  run("$('#pass1').onblur()");
  assert.equal(run("$('#lobby h2').textContent"),'Choose your badge');
  run("$('#pass2').onclick();$('#pass2').onblur();$('#pass0').onpointerenter()");
@@ -164,7 +164,7 @@ test('Alex starts after the scan, ignores extra clicks and can leave and retry',
  assert.equal(run("nightIntro.inert"),true);
  assert.equal(run("alexBadge.hidden"),true);
 });
-test('a failed scan still starts After Hours',()=>{
+test('a failed scan still starts One More Request',()=>{
  const run=session();
  run("showBadges();$('#pass0').onclick();alexBadge.onerror()");
  assert.equal(run("stage"),'night-intro');
@@ -415,7 +415,7 @@ test('releasing early restores Outlook, a full hold starts a fresh morning and l
 test('incoming phone events lift once and manual pickup cancels a pending lift',()=>{
  const run=session();
  run(`let queue=[];
- const demo=createAfterHours({$,icon,setStage,showBadges,later:(_,callback)=>queue.push(callback)});
+ const demo=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,callback)=>queue.push(callback)});
  const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
  demo.start();tap('portal');tap('signin');`);
  for(const actions of [[],['approve','day23','event0']]){
@@ -457,7 +457,7 @@ test('the offline chapter embeds every app icon and uses the simulated number ma
   assert.ok(html.includes(readFileSync('src/icons/'+name+'.jpg').toString('base64')));
  }
  const run=session();
- run("let showPhone; const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>showPhone=fn});sim.start()");
+ run("let showPhone; const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>showPhone=fn});sim.start()");
  assert.match(run("$('#night-screen').innerHTML"),/Microsoft Teams.*Everyone else has gone home. I’m still here if you need anything.*so late, Alex.*HR calendar.*Open company portal/s);
  run("const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');showPhone()");
  assert.match(run("$('#night-screen').innerHTML"),/match-code">42/);
@@ -482,7 +482,7 @@ test('HR sign-in keeps the Windows taskbar and hides the portal header',()=>{
 test('raising and using the phone keeps the laptop login panel mounted',()=>{
  const run=session();
  run(`let lift, writes=0;
- const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
+ const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
  const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
  sim.start();tap('portal');tap('signin');
  const laptop=$('#night-screen');
@@ -497,7 +497,7 @@ test('raising and using the phone keeps the laptop login panel mounted',()=>{
 });
 test('all three sign-in requests show number selection, only Alex’s own request has a PC number',()=>{
  const run=session();
- run("let show; const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>show=fn});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin')");
+ run("let show; const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>show=fn});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin')");
  for(const [index,actions] of [[],['approve','day23','event0'],['deny']].entries()){
   for(const a of actions)run(`press('${a}')`);
   run(index===2 ? "show();press('read');press('leaving');show();show();press('read');press('ask');show();press('request')" : 'show()');
@@ -516,7 +516,7 @@ test('any number on the first unexpected request explains the unauthorized sign-
  for(const action of ['approve','miss']){
   const run=session();
   run(`let lift;
-   const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
+   const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
    const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
    sim.start();tap('portal');tap('signin');lift();tap('approve');tap('day23');tap('event0');lift();tap('${action}')`);
   const end=run("$('#night-end').innerHTML");
@@ -527,7 +527,7 @@ test('any number on the first unexpected request explains the unauthorized sign-
 test('Michael gives the number before the Outlook sign-in appears',()=>{
  for(const choice of ['ask','channel']){
   const run=session();
-  run("let show; const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>show=fn,onComplete:()=>completeStory('alex')});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');show();press('approve');press('day23');press('event0');show();press('deny');show();press('read');press('leaving');show();show();press('read')");
+  run("let show; const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>show=fn,onComplete:()=>completeStory('alex')});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');show();press('approve');press('day23');press('event0');show();press('deny');show();press('read');press('leaving');show();show();press('read')");
   assert.doesNotMatch(run("$('#phone-app').innerHTML"),/End conversation|Who can confirm|data-ah="request"/);
   run("press('spring');press('request')");
   assert.match(run("$('#phone-app').innerHTML"),/No pending requests/);
@@ -547,7 +547,7 @@ test('Michael gives the number before the Outlook sign-in appears',()=>{
    run("press('approve')");
    assert.equal(run("!$('#phone-layer').hidden && $('#phone-layer').inert && !$('#night-monitor').hidden && !$('#night-end').hidden"),true);
    assert.match(run("$('#night-end').innerHTML"),/Game over.*Account compromised.*<strong>Unauthorized sign-in approved<\/strong>.*chose 67.*Try again/);
-   assert.doesNotMatch(run("$('#night-end').innerHTML"),/After Hours|Friday|21:/);
+   assert.doesNotMatch(run("$('#night-end').innerHTML"),/One More Request|Friday|21:/);
    assert.equal(run("completed.size"),0);
    continue;
   }
@@ -572,7 +572,7 @@ test('the iPhone home indicator keeps the phone raised on repeat taps',()=>{
 });
 test('the follow-up texts and simulated requests agree and the third miss closes the phone',()=>{
  const run=session();
- run("let show; const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>show=fn});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');show();press('approve');press('day23');press('event0');show();press('deny');show();press('read');press('leaving');show();show();press('read');press('channel');show()");
+ run("let show; const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>show=fn});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');show();press('approve');press('day23');press('event0');show();press('deny');show();press('read');press('leaving');show();show();press('read');press('channel');show()");
  for(const n of [67,24,58]){
   assert.equal(run("$('#phone-layer').hidden"),false);
   assert.doesNotMatch(run("$('#phone-app').innerHTML"),/Today|21:[0-9]{2}/);
@@ -628,7 +628,7 @@ test('IT can be called from Phone or Contacts throughout the incident, including
   for(const tab of ['recent','contacts','keypad']){
    const run=session();
    run(`let next;
-    const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>next=fn});
+    const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>next=fn});
     const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
     sim.start();tap('portal');tap('signin');next();tap('approve');tap('day23');tap('event0');next();
     ${actions}tap('spring')`);
@@ -749,7 +749,7 @@ test('retry clears the rejected sheet and a correct submission advances to the n
 test('locking the account leaves the login video and Authenticator in place',()=>{
  const run=session();
  run(`let lift;
- const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
+ const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
  const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
  const up=$('#login-pickup');
  up.play=()=>Promise.resolve();
@@ -764,7 +764,7 @@ test('locking the account leaves the login video and Authenticator in place',()=
 test('Monday pickup keeps the phone in hand through denial and messages',()=>{
  const run=session();
  run(`let lift, plays=[];
- const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
+ const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
  const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
  const up=$('#login-pickup'), down=$('#login-putdown');
  const second=$('#calendar-pickup');
@@ -797,7 +797,7 @@ test('Monday pickup keeps the phone in hand through denial and messages',()=>{
 test('sign-in blends the ready video over the login card and back to the calendar',()=>{
  const run=session();
  run(`let lift;
- const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
+ const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
  const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
  const up=$('#login-pickup'), down=$('#login-putdown');
  for(const clip of [up,down]){
@@ -830,7 +830,7 @@ test('reduced motion shows the held phone through incoming messages without play
  const clip=$('#calendar-pickup');
  clip.play=()=>{throw Error('Unexpected playback')};
  const options={$,icon,setStage,showBadges,later:(_,fn)=>lift=fn};
- const sim=createAfterHours({...options,reduceMotion:true});
+ const sim=createOneMoreRequest({...options,reduceMotion:true});
  const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
  sim.start();tap('portal');tap('signin');lift();tap('approve');tap('day23');tap('event0');lift();`);
  assert.ok(run("clip.hidden && $('#night').dataset.held==='calendar' && !$('#phone-layer').hidden"));

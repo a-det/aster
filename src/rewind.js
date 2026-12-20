@@ -52,7 +52,7 @@ function briefing(icon){
   <div class="rw-recipient"><div class="rw-thread"></div>${face('elena')}<b>${contactName('elena')}<small>Northstar</small></b></div>
   <div class="rw-contents"><div>${docIcon}${proposalName}</div><div>${docIcon}${notesName}</div></div>
  </div>
- <div class="rw-title"><h1>The Information Leak</h1>
+ <div class="rw-title"><h1>Rewind</h1>
  ${control('begin','Click to begin')}</div>`;
 }
 
