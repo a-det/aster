@@ -421,7 +421,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         root.dataset.device = ['spring', 'calling'].includes(page) ? page : phoneTabs.includes(page) ? 'tel' : auth() || denied() ? 'auth' : 'sms';
         root.dataset.match = String(s.step === 'verify' && !keepLogin);
         if (phoneUp) {
-            $('#phone-bar').innerHTML = time() + '<span><i class="ios-signal"></i> 5G <i class="ios-battery"></i></span>';
+            $('#phone-time').textContent = time();
             app.innerHTML = phoneContent();
             const indicator = $('#phone-indicator');
             const alert = $('#phone-alert');
@@ -553,7 +553,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         if (page === 'keypad' && (action.startsWith('digit') || action === 'erase' || action === 'dial')) {
             if (action === 'dial') {
                 if (digits === '101' && incidentSteps.includes(state.step)) return act('directory');
-                hint = 'Call unavailable';
+                hint = 'This number doesn’t exist. Try again or choose a number from Contacts.';
             } else if (action === 'erase') digits = digits.slice(0,-1);
             else if (digits.length < 12) digits += action.slice(5);
             app.querySelector('output').textContent = digits;
