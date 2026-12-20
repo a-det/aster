@@ -356,7 +356,9 @@ test('incoming phone events lift once and manual pickup cancels a pending lift',
  run("tap('deny');queue.shift()()");
  assert.equal(run("$('#phone-layer').hidden"),false);
  assert.match(run("$('#phone-alert').innerHTML"),/Sarah Mitchell/);
- run("tap('read')");
+ run(`const openings=[];
+ $('#phone-app').animate=(...args)=>openings.push(args);
+ tap('read')`);
  assert.equal(run('queue.length'),0);
  run("tap('leaving');queue.shift()()");
  const chat=()=>run("$('#phone-app').innerHTML");
@@ -372,6 +374,10 @@ test('incoming phone events lift once and manual pickup cancels a pending lift',
  assert.match(run("$('#phone-alert').innerHTML"),/Michael from IT/);
  run("tap('read')");
  assert.match(chat(),/Michael from IT/);
+ assert.equal(run('openings.length'),2);
+ run("tap('spring');tap('recent');tap('contacts');tap('spring');tap('request')");
+ assert.equal(run('openings.length'),6);
+ for(const animation of run('openings')) assert.deepEqual(animation,run('openings[0]'));
 });
 test('the offline chapter embeds every app icon and uses the simulated number match',()=>{
  const html=readFileSync('dist/index.html','utf8');

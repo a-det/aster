@@ -510,19 +510,21 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
             draw();
         });
     }
+    function openApp(destination) {
+        page = destination;
+        draw();
+        if (!reduceMotion) app.animate?.([
+            { transform: 'scale(1.09)', opacity: .2 },
+            { transform: 'none', opacity: 1 }
+        ], { duration: 220, easing: 'ease-out' });
+    }
     function act(action) {
         if (moving) return;
         hint = '';
         if (state.step === 'again' && phoneUp) {
             if (action !== 'read' || $('#phone-alert').hidden) return;
             state = nightMove(state, action);
-            page = 'messages';
-            draw();
-            if (!reduceMotion) app.animate?.([
-                { opacity: 0, transform: 'translateY(-8%) scale(.9)' },
-                { opacity: 1, transform: 'none' }
-            ], { duration: 260, easing: 'ease-out' });
-            return;
+            return openApp('messages');
         }
         if (page === 'calling') {
             if (action !== 'hangup') return;
@@ -539,10 +541,11 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         if (phoneTabs.includes(action)) {
             const previous = phoneTabs.indexOf(page);
             const delta = previous - phoneTabs.indexOf(action);
+            if (previous < 0) return openApp(action);
             if (!delta) return;
             page = action;
             draw();
-            if (previous >= 0 && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            if (!reduceMotion) {
                 const slide = (selector, offset) => app.querySelector(selector)?.animate?.(
                     [{transform:'translateX(' + offset + '%)'}, {transform:'translateX(0)'}], {duration:230, easing:'ease-out'});
                 slide('.phone-pane', -Math.sign(delta)*35);
@@ -564,13 +567,14 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
             const next = nightMove(state, action);
             if (next !== state) {
                 state = next;
+                if (action === 'read' || action === 'messages') return openApp('messages');
                 page = 'messages';
                 return draw(Object.hasOwn(dinnerReplies, action));
             }
         }
         if (['spring', 'messages', 'request'].includes(action)) {
             digits = '';
-            page = action;
+            return openApp(action);
         } else if (action === 'phone') {
             return openPhone();
         } else if (state.step === 'contact' && Object.hasOwn(replies, action)) {
@@ -605,7 +609,6 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
             if (!phoneUp) liftOnArrival();
             return;
         }
-        draw();
     }
     // Capture only horizontal drags, leaving taps and vertical scrolling intact.
     let drag;

@@ -428,8 +428,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 /* Let the dock animate behind the Home indicator. Reserve its row at rest. */
 #night[data-device=spring] #phone-app{grid-area:2/1/4/2;padding:10px 12px 32px}
 #night[data-device=spring] #phone-indicator{grid-area:3/1;z-index:1}
-.ios-home{display:flex;flex-direction:column;min-height:100%;gap:26px;animation:ios-open .22s ease-out}
-@keyframes ios-open{from{transform:scale(1.09);opacity:.2}}
+.ios-home{display:flex;flex-direction:column;min-height:100%;gap:26px}
 .ios-widgets{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px}
 .ios-widgets>div{background:#fffcf8f2;color:#15151a;border-radius:23px;padding:12%;aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;box-shadow:0 6px 12px #1112}
 .ios-widgets>div+div{background:linear-gradient(130deg,#263f58,#121727);color:white}
