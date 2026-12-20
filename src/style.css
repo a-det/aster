@@ -137,6 +137,16 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #pass0{left:21.1%;width:12.1%;--tilt:-3.2deg}
 #pass1{left:35.76%;--tilt:-.36deg}
 #pass2{left:50.14%;--tilt:2.4deg}
+.completion-stamp{
+ /* Keep letter edges stable while the glow behind the stamp fades. */
+ will-change:transform;
+ position:absolute;top:66%;left:7%;width:86%;transform:rotate(-8deg);
+ color:#115c49;background:#f6f1e4ed;border:.16cqw solid;border-radius:.2cqw;
+ box-shadow:inset 0 0 0 .11cqw #f6f1e4,inset 0 0 0 .16cqw currentColor;
+ font:900 1.18cqw/1.55 Arial,sans-serif;letter-spacing:.045em;pointer-events:none;
+}
+#pass1 .completion-stamp{transform:rotate(-5deg)}
+#pass2 .completion-stamp{transform:rotate(-10deg)}
 /* Diffuse the warm marble reflection around the card without tracing its edge. */
 .employee::before{
  content:"";position:absolute;inset:3%;border-radius:10%;pointer-events:none;

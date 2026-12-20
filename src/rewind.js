@@ -194,7 +194,7 @@ function accessPanel(state,menu){
  </section>`;
 }
 
-export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
+export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete}){
  const deck=$('#rewind'),intro=$('#briefing');
  let state=null,active=false,frame,previous,age;
  let menu='',notice='',dismissed='',cursor,lines,lastText,hold=0,press=null,outcome=null,after=0;
@@ -228,6 +228,7 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion}){
  };
  function enter(next){
   state=next;
+  if(state.scene==='won')onComplete();
   active=true;
   previous=performance.now();
   age=after=hold=0;

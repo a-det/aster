@@ -3,11 +3,11 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-function session(reduced=false){
+function session(reduced=false,localStorage){
  const elements=new Map();
  const element=()=>({animate(){},getAnimations(){return []},style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false;}},setAttribute(){},addEventListener(){},insertAdjacentHTML(){},append(child){elements.set('#'+child.id,child);},pause(){},focus(){},remove(){},querySelector(){return element();},querySelectorAll(){return []},innerHTML:'',textContent:'',hidden:false});
  const document={hidden:false,activeElement:null,querySelector(s){if(!elements.has(s))elements.set(s,element());return elements.get(s);},querySelectorAll(){return []},createElement:element,addEventListener(){},body:element()};
- const context=vm.createContext({document,getComputedStyle:()=>({opacity:'0.4'}),window:{matchMedia:query=>({matches:reduced&&query.includes(": reduce")}),addEventListener(key,fn){this[key]=fn;}},innerWidth:1920,innerHeight:1080,setTimeout(fn){return fn;},clearTimeout(){},setInterval(){},Date,console,location:{reload(){}}});
+ const context=vm.createContext({document,getComputedStyle:()=>({opacity:'0.4'}),window:{localStorage,matchMedia:query=>({matches:reduced&&query.includes(": reduce")}),addEventListener(key,fn){this[key]=fn;}},innerWidth:1920,innerHeight:1080,setTimeout(fn){return fn;},clearTimeout(){},setInterval(){},Date,console,location:{reload(){}}});
  const code=['engine','rewind','night','redactor'].map(n=>readFileSync('src/'+n+'.js','utf8')).join('\n').replace(/^import .*?;\n/gm,'').replace(/^export /gm,'')+'\n'+readFileSync('src/app.js','utf8').replace(/^import .*?;\n/gm,'');
  vm.runInContext(code,context);
  for(const id of ["#alex-badge","#sarah-badge","#daniel-badge"])elements.get(id).play=()=>Promise.resolve();
@@ -20,7 +20,7 @@ test('standalone artifact includes all code and no remote dependencies',()=>{
  for(const name of ['badges.jpg','reception.mp4','alex-badge.mp4','sarah-badge.mp4','sarah-office.mp4','daniel-badge.mp4']){
   assert.ok(html.includes(readFileSync('src/'+name).toString('base64')));
  }
- assert.doesNotMatch(html,/localStorage|sessionStorage|Reset progress|Continue The Information Leak/);
+ assert.doesNotMatch(html,/sessionStorage|Reset progress|Continue The Information Leak/);
  assert.ok(!html.includes('href="src/style.css"'));
  assert.ok(!/<(?:script|link)[^>]+(?:src|href)="https?:/.test(html));
  const script=html.match(/<script>([\s\S]*)<\/script>/)[1];
@@ -65,6 +65,43 @@ test('arrival plays once, waits for the clip and returns to a fresh opening on h
  run("reception.error=true;$('#play').onclick()");
  assert.equal(run("$('#entrance').hidden"),true);
  assert.equal(run("stage"),'lobby');
+});
+test('wins survive replay and browser history',()=>{
+ const run=session(true);
+ run("showBadges();showBadges()");
+ assert.ok(run("[0,1,2].every(i=>$('#stamp'+i).hidden)"));
+ run("completeStory('sarah');completeStory('sarah');showBadges()");
+ assert.ok(run("$('#stamp0').hidden&&!$('#stamp1').hidden&&$('#stamp2').hidden"));
+ assert.equal(run("badgeHeading.textContent"),'Choose your badge');
+ run("completeStory('alex');completeStory('daniel');showBadges()");
+ assert.equal(run("badgeHeading.textContent"),'All stories completed');
+ run("$('#pass0').onfocus();$('#pass0').onblur()");
+ assert.equal(run("badgeHeading.textContent"),'All stories completed');
+ run("window.pagehide({persisted:true});showBadges()");
+ assert.equal(run("badgeHeading.textContent"),'All stories completed');
+ assert.ok(run("[0,1,2].every(i=>!$('#stamp'+i).hidden)"));
+});
+test('reload restores only earned stamps even when leaving before reception',()=>{
+ const data=new Map([['legacy','untouched'],['business-as-usual.completed.alex','invalid']]);
+ const storage={getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value)};
+ session(true,storage)("completeStory('sarah')");
+ const run=session(true,storage);
+ assert.equal(run('stage'),'intro');
+ run("showBadges()");
+ assert.ok(run("$('#stamp0').hidden&&!$('#stamp1').hidden&&$('#stamp2').hidden"));
+ assert.equal(run("badgeHeading.textContent"),'Choose your badge');
+ run("completeStory('alex');completeStory('daniel')");
+ const reload=session(false,storage);
+ reload("for(let i=0;i<3;i++)$('#stamp'+i).animate=()=>{throw Error('Repeated award')};showBadges()");
+ assert.equal(reload('badgeHeading.textContent'),'All stories completed');
+ assert.ok(reload("[0,1,2].every(i=>!$('#stamp'+i).hidden)"));
+ assert.equal(data.get('legacy'),'untouched');
+});
+test('blocked storage keeps earned stamps in memory',()=>{
+ const blocked=()=>{throw Error('Storage disabled')};
+ const run=session(true,{getItem:blocked,setItem:blocked});
+ run("completeStory('alex');showBadges()");
+ assert.equal(run("$('#stamp0').hidden"),false);
 });
 test('badge previews only start short fades after the opening reveal',()=>{
  const run=session();
@@ -389,7 +426,7 @@ test('all three sign-in requests show number selection, only Alex’s own reques
 test('Michael gives the number before the Outlook sign-in appears',()=>{
  for(const choice of ['ask','channel']){
   const run=session();
-  run("let show; const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>show=fn});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');show();press('approve');press('day23');press('event0');show();press('deny');show();press('read');press('leaving');show();show();press('read')");
+  run("let show; const sim=createAfterHours({$,icon,setStage,showBadges,later:(_,fn)=>show=fn,onComplete:()=>completeStory('alex')});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');show();press('approve');press('day23');press('event0');show();press('deny');show();press('read');press('leaving');show();show();press('read')");
   assert.doesNotMatch(run("$('#phone-app').innerHTML"),/End conversation|Who can confirm|data-ah="request"/);
   run("press('spring');press('request')");
   assert.match(run("$('#phone-app').innerHTML"),/No pending requests/);
@@ -407,10 +444,12 @@ test('Michael gives the number before the Outlook sign-in appears',()=>{
    run("press('approve')");
    assert.equal(run("$('#phone-layer').hidden && $('#night-monitor').hidden && !$('#night-end').hidden"),true);
    assert.match(run("$('#night-end').innerHTML"),/Game over.*Account compromised.*Try again/);
+   assert.equal(run("completed.size"),0);
    continue;
   }
   run("press('spring');press('messages');press('spring');press('request');press('deny')");
   assert.equal(run("$('#phone-layer').hidden && $('#night-monitor').hidden && !$('#night-end').hidden"),true);
+  assert.ok(run("completed.has('alex')"));
   assert.match(run("$('#night-end').innerHTML"),/Account protected.*IT alerted automatically.*Other stories.*Play again/);
  }
 });
@@ -575,10 +614,13 @@ test('retry clears the rejected sheet and a correct submission advances to the n
   const result=view().split('role="status"').at(-1);
   const buttons=Array.from(result.matchAll(/data-red="(.*?)"/g),match=>match[1]);
   assert.deepEqual(buttons,index===2?['stories','again']:['next','stories']);
+  assert.equal(run("completed.has('daniel')"),index===2);
   if(index<2)run("clickRed('next')");
  }
  run("clickRed('again')");
  assert.match(run("$('#redactor').innerHTML"),/rd-intro/);
+ run("showBadges()");
+ assert.equal(run("$('#stamp2').hidden"),false);
 });
 
 test('Monday pickup keeps the phone in hand through denial and messages',()=>{

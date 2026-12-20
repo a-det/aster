@@ -106,7 +106,7 @@ export function nightMove(s, action) {
     }
     return s;
 }
-export function createAfterHours({ $, icon, setStage, showBadges, later, reduceMotion = false }) {
+export function createAfterHours({ $, icon, setStage, showBadges, later, reduceMotion = false, onComplete }) {
     let state = null, phoneUp = false, page = '', hint = '';
     const time = () => shiftTime(state);
     const root = $('#night'), screen = $('#night-screen'), layer = $('#phone-layer'), app = $('#phone-app');
@@ -380,6 +380,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         const ticket = ++notification;
 
         const s = state, done = closedSteps.includes(s.step);
+        if (s.step === 'protected') onComplete?.();
         if (s.step !== 'verify') pickup.hidden = true;
         if (s.step !== 'push') calendarPickup.hidden = true;
         // Keep the phone in the same position throughout the incident.

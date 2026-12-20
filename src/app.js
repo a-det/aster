@@ -25,17 +25,28 @@ function later(ms,fn,{readingTime=false}={}){
  const id=setTimeout(()=>{pending.delete(id);fn();},reduceMotion&&!readingTime?0:ms);
  pending.add(id);
 }
-const rewind=createRewind({$,icon,setStage,showBadges,reduceMotion});
-const night=createAfterHours({$,icon,setStage,showBadges,later,reduceMotion});
-const red=createRedactor({$,setStage,showBadges});
+const completed=new Set();
+const stampKey=id=>'business-as-usual.completed.'+id;
+function completeStory(id){
+ if(completed.has(id))return;
+ completed.add(id);
+ try{
+  window.localStorage.setItem(stampKey(id),'1');
+ }catch{
+  // Keep the award in memory when the browser blocks storage.
+ }
+}
+const rewind=createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete:()=>completeStory('sarah')});
+const night=createAfterHours({$,icon,setStage,showBadges,later,reduceMotion,onComplete:()=>completeStory('alex')});
+const red=createRedactor({$,setStage,showBadges,onComplete:()=>completeStory('daniel')});
 const alexBadge=$('#alex-badge');
 const sarahBadge=$('#sarah-badge');
 const danielBadge=$('#daniel-badge');
 let activeScan;
 const stories=[
- {name:'Alex Morgan',title:'After Hours',start:showNightIntro,video:alexBadge},
- {name:'Sarah Mitchell',title:'The Information Leak',start:rewind.start,video:sarahBadge},
- {name:'Daniel Brooks',title:'The Redactor',start:red.start,video:danielBadge}
+ {id:'alex',name:'Alex Morgan',title:'After Hours',start:showNightIntro,video:alexBadge},
+ {id:'sarah',name:'Sarah Mitchell',title:'The Information Leak',start:rewind.start,video:sarahBadge},
+ {id:'daniel',name:'Daniel Brooks',title:'The Redactor',start:red.start,video:danielBadge}
 ];
 const reception=$('#reception');
 const nightIntro=$('#night-intro');
@@ -47,7 +58,7 @@ function previewBadge(badge){
  if(stage!=='lobby')return;
  $('.employee.preview')?.classList.remove('preview');
  badge?.classList.add('preview');
- const heading=badge?.dataset.title??'Choose your badge';
+ const heading=badge?.dataset.title??(completed.size===stories.length?'All stories completed':'Choose your badge');
  if(badgeHeading.textContent===heading)return;
  badgeHeading.textContent=heading;
  // The opening reveal also covers any preview changes during its fade.
@@ -99,6 +110,17 @@ function playIntro(){
 }
 function showBadges(){
  setStage('lobby');
+ stories.forEach(({id,name,title},i)=>{
+  const pass=$('#pass'+i);
+  const stamp=$('#stamp'+i);
+  const earned=completed.has(id);
+  const fresh=earned&&stamp.hidden;
+  stamp.hidden=!earned;
+  pass.setAttribute('aria-label',name+' · '+title+(earned?' · Completed':''));
+  if(fresh&&!reduceMotion)stamp.animate([
+   {scale:1.55,opacity:0},{scale:.95,opacity:1,offset:.75},{scale:1,opacity:1}
+  ],{duration:320,delay:250,fill:'backwards'});
+ });
  hoveredBadge=focusedBadge=null;
  previewBadge(null);
 }
@@ -162,12 +184,23 @@ function scanBadge(video,proceed){
   if(error.name!=='AbortError')finishScan();
  });
 }
-stories.forEach(({name,title,start,video},i)=>{
+stories.forEach(({id,name,title,start,video},i)=>{
  const pass=document.createElement('button');
  pass.id='pass'+i;
  pass.className='employee';
  pass.dataset.title=title;
- pass.setAttribute('aria-label',name+' · '+title);
+ const stamp=document.createElement('span');
+ stamp.id='stamp'+i;
+ stamp.className='completion-stamp';
+ stamp.textContent='COMPLETED';
+ try{
+  if(window.localStorage.getItem(stampKey(id))==='1')completed.add(id);
+ }catch{
+  // Storage may be unavailable for an offline file.
+ }
+ // Restored stamps appear without replaying the award animation.
+ stamp.hidden=!completed.has(id);
+ pass.append(stamp);
  pass.onfocus=()=>{focusedBadge=pass;previewBadge(pass);};
  pass.onpointerenter=()=>{hoveredBadge=pass;previewBadge(pass);};
  pass.onblur=()=>{focusedBadge=null;previewBadge(hoveredBadge);};
@@ -183,6 +216,6 @@ document.addEventListener('keydown',e=>{
  if(['intro','arriving','lobby'].includes(stage))playIntro();
  else showBadges();
 });
-// A page kept in the browser's back/forward cache must also start fresh.
+// A page kept in the browser's back/forward cache returns to reception with its stamps.
 window.addEventListener('pagehide',e=>{if(e.persisted)playIntro();});
 playIntro();

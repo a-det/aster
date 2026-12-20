@@ -99,7 +99,7 @@ export function auditReview(index,ink){
  return {exposed,missing,ok:!exposed.length&&!missing.length};
 }
 
-export function createRedactor({$,setStage,showBadges}){
+export function createRedactor({$,setStage,showBadges,onComplete}){
  const root=$('#redactor');
  const fresh=index=>({index,ink:[],submitted:false});
  let idle,state=null,stroke=null;
@@ -130,7 +130,8 @@ export function createRedactor({$,setStage,showBadges}){
  }
  const action=(id,label)=>`<button data-red="${id}">${label}</button>`;
  function result(doc,{ok,exposed,missing}){
-  const done=ok&&state.index===2;
+  const done=ok&&state.index===auditFiles.length-1;
+  if(done)onComplete();
   const stories=action('stories','Other stories');
   const primary=done?stories:ok?action('next','Next document　→'):action('retry','Retry document');
   const title=done?'Audit complete':ok?'Copy accepted':exposed.length?'Private data disclosed':'Evidence missing';
