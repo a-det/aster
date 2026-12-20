@@ -125,7 +125,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
  font:400 clamp(14px,min(2.1dvh,2.6vw),32px)/1.4 "Avenir Next","Segoe UI",Lato,sans-serif;
  text-transform:uppercase;letter-spacing:.25em;color:#fff2da;text-shadow:0 1px 5px #000,0 0 16px #000;
  &::before,&::after{content:"";width:min(5em,10vw);height:1px;background:linear-gradient(90deg,transparent,var(--rule,#ecc48a))}
- &::after{transform:scaleX(-1)}
+ &::after{background:linear-gradient(90deg,var(--rule,#ecc48a),transparent)}
 }
 #play span{top:var(--prompt-y);animation:start-pulse 4.4s ease-in-out infinite}
 @keyframes start-pulse{0%,12%,100%{opacity:1}56%{opacity:.44}}
