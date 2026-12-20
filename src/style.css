@@ -415,13 +415,8 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #night #phone>#phone-indicator:empty{background:transparent;border:none;padding:0;box-shadow:none}
 #phone>#phone-indicator:empty:after{content:'';display:block;margin:auto;width:35%;height:5px;border-radius:4px;background:#ffffffe6}
 #phone>#phone-indicator:empty:hover:after{background:white}
-#phone-app .signin-banner{display:flex;align-items:center;text-align:left;gap:12px;padding:12px 14px;background:#35363bf7;color:white;box-shadow:0 6px 18px #0006;position:sticky;top:0;z-index:1;animation:notify-slide .45s both}
-.signin-banner span:not(.brand){flex:1;font-size:.92em}
-.signin-banner em{display:block;color:#e3e3ed;font-size:.94em;font-style:normal}
-.signin-banner .brand{width:34px;height:34px}
 @keyframes notify-slide{from{transform:translateY(-125%);opacity:0}to{transform:none;opacity:1}}
 @media(max-width:520px){
- #phone-app .signin-banner{padding:9px 10px}
  .sms-stamp{margin:8px 0}
  .sms-person i{height:44px;width:44px}
 }
@@ -456,7 +451,6 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #phone:has(.sms-person) #phone-bar,#phone-app .sms-person{background:#141416}
 #phone-app:has(>.sms-person){padding:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
 .sms-thread{overflow:auto;scrollbar-width:none;padding:0 5% 16px}
-.sms-thread:has(.signin-banner){padding-top:10px}
 #phone-app .sms-person{padding:0 0 10px;border-bottom:1px solid #ffffff24;font-size:13px}
 #phone-app .sms-person i{background:linear-gradient(#b1bbcc,#757e91)}
 @media(max-width:760px){
@@ -615,8 +609,8 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .rd-result h1{font:2.55em Georgia,serif;margin:.45em 0}
 .rd-result button{margin:1em .5em 0 0}
 
-/* A Messages notification over the pending Authenticator request. */
-#night #phone #sms-alert{
+/* Shared Messages and Authenticator notifications. */
+#night #phone #phone-alert{
  position:absolute;z-index:3;top:48px;left:8px;width:calc(100% - 16px);
  display:flex;align-items:center;gap:12px;padding:13px 14px;text-align:left;
  border-radius:24px;color:white;background:#323236e8;backdrop-filter:blur(20px);
@@ -624,16 +618,17 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
  font:15px/1.26 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
  animation:notify-slide .38s cubic-bezier(.18,.8,.25,1.08) both
 }
-#sms-alert b{display:block;margin-bottom:3px}
-#sms-alert time{float:right;color:#c5c5ca;font-size:13px}
-#sms-alert .sender-avatar{position:relative;flex:none;width:46px;height:46px;border-radius:50%;
+#phone-alert>span:last-child{flex:1}
+#phone-alert b{display:block;margin-bottom:3px}
+#phone-alert time{float:right;color:#c5c5ca;font-size:13px}
+#phone-alert .sender-avatar{position:relative;flex:none;width:46px;height:46px;border-radius:50%;
  background:radial-gradient(circle at 50% 35%,white 20%,transparent 22%),radial-gradient(ellipse 42% 34% at 50% 96%,white 94%,transparent 98%),linear-gradient(#b1bbcc,#757e91)}
-#sms-alert>.brand{width:44px;height:44px;flex:none;border-radius:10px}
-#sms-alert .sender-avatar.known{display:grid;place-items:center;background:linear-gradient(#a2acbb,#636c80);font-weight:600}
-#sms-alert .sender-avatar .brand{position:absolute;bottom:-2px;right:-3px;width:20px;height:20px}
-#phone:has(#sms-alert:not([hidden])) #phone-app{filter:brightness(.7);transition:filter .25s}
-#phone:has(#sms-alert:not([hidden])) .auth-box{margin-top:58px}
-@media(prefers-reduced-motion:reduce){#night #phone #sms-alert{animation:none}}
+#phone-alert>.brand{width:44px;height:44px;flex:none;border-radius:10px}
+#phone-alert .sender-avatar.known{display:grid;place-items:center;background:linear-gradient(#a2acbb,#636c80);font-weight:600}
+#phone-alert .sender-avatar .brand{position:absolute;bottom:-2px;right:-3px;width:20px;height:20px}
+#phone:has(#phone-alert:not([hidden])) #phone-app{filter:brightness(.7);transition:filter .25s}
+#phone:has(#phone-alert:not([hidden])) .auth-box{margin-top:58px}
+@media(prefers-reduced-motion:reduce){#night #phone #phone-alert{animation:none}}
 
 /* Inner display bounds in the 1920 × 1080 frames. Keep app sizing tied
    to the display height as the handset moves away from the camera. */

@@ -327,13 +327,12 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
             const followUps = rounds.slice(1, (s.round ?? 0) + 1).map((r, i) =>
                 sms(i ? `The new number is ${r.number}.` : `That didn’t work. The next one is ${r.number}.`)
             ).join('');
-            const sent = replies[s.sms], pending = s.step === 'decision';
-            const banner = button('request', icon('authenticator') + '<span><b>Authenticator</b><em>Outlook · New sign-in request</em></span>›', 'signin-banner');
+            const sent = replies[s.sms];
             return '<div class="sms-person"><i>?</i>' + sender + '</div>' +
-                '<div class="sms-thread">' + (pending ? banner : '') +
+                '<div class="sms-thread">' +
                 '<div class="sms-stamp">Text Message</div>' +
                 sms(firstText) +
-                (sent ? sms(sent[0], true) + sms(sent[1]) + sms(instruction) : pending ? '' :
+                (sent ? sms(sent[0], true) + sms(sent[1]) + sms(instruction) : s.step === 'decision' ? '' :
                     '<div class="sms-choices">Reply to this number</div>' + Object.entries(replies).map(([id, [text]]) => button(id, text, 'sms-reply')).join('')) +
                 followUps + '</div>';
         }
@@ -425,19 +424,22 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
             $('#phone-bar').innerHTML = time() + '<span><i class="ios-signal"></i> 5G <i class="ios-battery"></i></span>';
             app.innerHTML = phoneContent();
             const indicator = $('#phone-indicator');
-            const alert = $('#sms-alert');
+            const alert = $('#phone-alert');
             alert.hidden = true;
             indicator.inert = app.inert = s.step === 'again';
+            function showAlert(action, image, title, preview) {
+                if (ticket !== notification || root.hidden) return;
+                alert.dataset.ah = action;
+                alert.innerHTML = image + '<span><time>now</time><b>' + title + '</b>' + preview + '</span>';
+                alert.hidden = false;
+                alert.focus({ preventScroll: true });
+            }
             if (page !== 'calling' && (s.step === 'dinner' || s.step === 'again')) {
                 const sarah = s.step === 'dinner';
-                alert.innerHTML = (sarah ? '<span class="sender-avatar known">SM' : '<span class="sender-avatar">') +
-                    icon('messages') + '</span><span><time>now</time><b>' + (sarah ? 'Sarah Mitchell' : sender) +
-                    '</b>' + (sarah ? 'Are you seriously still at work?' : firstText) + '</span>';
-                later(sarah ? 850 : 1400, () => {
-                    if (ticket !== notification || root.hidden) return;
-                    alert.hidden = false;
-                    alert.focus({ preventScroll: true });
-                }, { readingTime: !sarah });
+                const avatar = (sarah ? '<span class="sender-avatar known">SM' : '<span class="sender-avatar">') +
+                    icon('messages') + '</span>';
+                later(sarah ? 850 : 1400, () => showAlert('read', avatar, sarah ? 'Sarah Mitchell' : sender,
+                    sarah ? 'Are you seriously still at work?' : firstText), { readingTime: !sarah });
                 if (!sarah) {
                     const chat = app.querySelector('.sms-thread');
                     chat.scrollTop = chat.scrollHeight;
@@ -472,10 +474,9 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
             }
             if (thread && ['warning', 'decision'].includes(s.step)) {
                 const latest = thread.querySelectorAll(s.round ? '.sms:last-child' : '.sms.mine ~ .sms');
-                const banner = s.round && thread.querySelector('.signin-banner');
+                const request = () => showAlert('request', icon('authenticator'), 'Authenticator', 'Outlook · New sign-in request');
                 const scroll = () => { thread.scrollTop = thread.scrollHeight; };
                 if (animateReply) {
-                    if (banner) banner.hidden = true;
                     latest.forEach(el => { el.hidden = true; });
                     let delay = 800;
                     const reveal = el => { el.hidden = false; scroll(); };
@@ -483,15 +484,13 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
                         later(delay, () => { if (thread.isConnected) reveal(el); });
                         delay += el.nextElementSibling?.matches('.sms') ? 1400 : 3500;
                     }
-                    if (banner) later(delay, () => {
-                        if (!thread.isConnected) return;
-                        reveal(banner);
-                        banner.focus({ preventScroll: true });
-                    });
+                    if (s.step === 'decision') later(delay, request);
+                } else if (s.step === 'decision') {
+                    request();
                 }
                 scroll();
             }
-            (app.querySelector('.phone-tabs [aria-current="page"]') || app.querySelector('button:not([hidden])'))?.focus({ preventScroll: true });
+            if (alert.hidden) (app.querySelector('.phone-tabs [aria-current="page"]') || app.querySelector('button:not([hidden])'))?.focus({ preventScroll: true });
         } else {
             screen.scrollTop = 0;
             (screen.querySelector('button[aria-pressed="true"]') || screen.querySelector('button') || $('#handset')).focus({ preventScroll: true });
@@ -515,7 +514,7 @@ export function createAfterHours({ $, icon, setStage, showBadges, later, reduceM
         if (moving) return;
         hint = '';
         if (state.step === 'again' && phoneUp) {
-            if (action !== 'read' || $('#sms-alert').hidden) return;
+            if (action !== 'read' || $('#phone-alert').hidden) return;
             state = nightMove(state, action);
             page = 'messages';
             draw();

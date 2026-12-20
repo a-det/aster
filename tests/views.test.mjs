@@ -355,7 +355,7 @@ test('incoming phone events lift once and manual pickup cancels a pending lift',
  }
  run("tap('deny');queue.shift()()");
  assert.equal(run("$('#phone-layer').hidden"),false);
- assert.match(run("$('#sms-alert').innerHTML"),/Sarah Mitchell/);
+ assert.match(run("$('#phone-alert').innerHTML"),/Sarah Mitchell/);
  run("tap('read')");
  assert.equal(run('queue.length'),0);
  run("tap('leaving');queue.shift()()");
@@ -364,12 +364,12 @@ test('incoming phone events lift once and manual pickup cancels a pending lift',
  assert.doesNotMatch(chat(),/sms-reply|Draft|Sarah is typing/);
  run('queue.shift()()');
  assert.match(chat(),/You said that twenty minutes ago!.*Sarah is typing/s);
- assert.equal(run("$('#sms-alert').hidden"),true);
+ assert.equal(run("$('#phone-alert').hidden"),true);
  run('queue.shift()()');
- assert.equal(run("$('#sms-alert').hidden"),false);
+ assert.equal(run("$('#phone-alert').hidden"),false);
  assert.match(chat(),/Sarah is typing/);
  assert.equal(chat().match(/sms mine/g).length,1);
- assert.match(run("$('#sms-alert').innerHTML"),/Michael from IT/);
+ assert.match(run("$('#phone-alert').innerHTML"),/Michael from IT/);
  run("tap('read')");
  assert.match(chat(),/Michael from IT/);
 });
@@ -447,7 +447,9 @@ test('Michael gives the number before the Outlook sign-in appears',()=>{
   assert.doesNotMatch(chat,/New sign-in request/);
   assert.equal(chat.includes('main line'),choice==='channel');
   run("show()");
-  assert.match(run("$('#phone-app').innerHTML"),/Outlook · New sign-in request/);
+  assert.doesNotMatch(run("$('#phone-app').innerHTML"),/New sign-in request/);
+  assert.match(run("$('#phone-alert').innerHTML"),/now.*Authenticator.*Outlook · New sign-in request/);
+  assert.equal(run("$('#phone-alert').dataset.ah"),'request');
   run("press('request')");
   assert.match(run("$('#phone-app').innerHTML"),/data-ah="approve"[^>]*>67<\/button>/);
   assert.doesNotMatch(run("$('#phone-app').innerHTML"),/Let it expire|data-ah=.ignore/);
@@ -484,7 +486,12 @@ test('the follow-up texts and simulated requests agree and the third miss closes
   assert.equal(run("$('#phone-layer').hidden"),false);
   assert.doesNotMatch(run("$('#phone-app').innerHTML"),/Today|21:[0-9]{2}/);
   assert.match(run("$('#phone-app').innerHTML"),new RegExp(n+'[^<]*</div></div>$'));
-  assert.equal(run("$('#phone-app').innerHTML.includes('New sign-in request')"),true);
+  if(n!==67){
+   assert.equal(run("$('#phone-alert').hidden"),true);
+   run("show()");
+  }
+  assert.equal(run("$('#phone-alert').hidden"),false);
+  assert.match(run("$('#phone-alert').innerHTML"),/New sign-in request/);
   run("press('spring');press('request')");
   assert.match(run("$('#phone-app').innerHTML"),new RegExp('data-ah="approve"[^>]*>'+n+'</button>'));
   run("press('miss')");
