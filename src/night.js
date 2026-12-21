@@ -121,11 +121,15 @@ export function createOneMoreRequest({ $, icon, setStage, showBadges, later, red
     const canPlay = clip => !reduceMotion && clip.play && !clip.error;
     function blendClip(clip) {
         const leaving = clip === putdown;
-        const blend = clip.animate?.([
+        // The appointment is already visible. Fade in only the surrounding desk.
+        const frames = clip === calendarPickup ? [
+            { '--desk-opacity': 0 }, { '--desk-opacity': 1 }
+        ] : [
             { opacity: 0, filter: 'blur(0px)' },
             { opacity: 0.5, filter: 'blur(1px)' },
             { opacity: 1, filter: 'blur(0px)' }
-        ], { duration: 180, easing: 'ease-in-out', direction: leaving ? 'reverse' : 'normal', fill: 'both' });
+        ];
+        const blend = clip.animate?.(frames, { duration: 180, easing: 'ease-in-out', direction: leaving ? 'reverse' : 'normal', fill: 'both' });
         if (!blend) {
             clip.hidden = leaving;
             return;
@@ -136,15 +140,36 @@ export function createOneMoreRequest({ $, icon, setStage, showBadges, later, red
             blend.cancel();
         };
     }
+    // Follow decoded frames so pausing or buffering also stops the mask.
+    function trackTaskbar(clip) {
+        const monitor = $('#night-monitor');
+        // Keep the taskbar over the blank desk display through the 180 ms blend.
+        // Hand off to the recorded bar before the hand reaches it at frame 10.
+        monitor.style.setProperty('--taskbar-opacity', '1');
+        function update(_, { mediaTime }) {
+            const frame = mediaTime * 24;
+            const bar = Math.max(0, Math.min(1, (9 - frame) / 4));
+            monitor.style.setProperty('--taskbar-opacity', String(bar));
+            if (bar > 0) id = clip.requestVideoFrameCallback(update);
+        }
+        let id = clip.requestVideoFrameCallback(update);
+        return () => {
+            clip.cancelVideoFrameCallback(id);
+            monitor.style.setProperty('--taskbar-opacity', '0');
+        };
+    }
     function playClip(clip, complete) {
         if (!canPlay(clip)) {
             clip.hidden = true;
             return complete(false);
         }
         moving = screen.inert = $('#handset').inert = true;
+        const stopTracking = clip === calendarPickup && clip.requestVideoFrameCallback
+            ? trackTaskbar(clip) : null;
         const ended = () => finish(true);
         const timeout = setTimeout(() => finish(false), 7000);
         cancelPlayback = () => {
+            stopTracking?.();
             clearTimeout(timeout);
             clip.onended = clip.onerror = null;
             moving = false;
@@ -163,6 +188,10 @@ export function createOneMoreRequest({ $, icon, setStage, showBadges, later, red
         clip.onerror = () => finish(false);
         if (clip.currentTime) clip.currentTime = 0;
         clip.hidden = false;
+        if (clip === calendarPickup) {
+            delete clip.dataset.preview;
+            if (stopTracking && clip.readyState >= 2) blendClip(clip);
+        }
         clip.play().catch(() => finish(false));
     }
     function openPhone() {
@@ -178,9 +207,12 @@ export function createOneMoreRequest({ $, icon, setStage, showBadges, later, red
     function liftOnArrival() {
         const ticket = ++notification;
         if (!phoneAvailable()) return;
-        // Hold the opening frame during the delay, then play the same video in place.
+        // Show the recorded appointment on click, then play the same clip in place.
         const clip = pickupClip();
-        if (canPlay(clip)) {
+        if (clip === calendarPickup && canPlay(clip) && clip.readyState >= 2 && !clip.seeking) {
+            clip.dataset.preview = 'true';
+            clip.hidden = false;
+        } else if (clip === pickup && canPlay(clip)) {
             if (clip.currentTime) clip.currentTime = 0;
             clip.hidden = false;
             if (clip.readyState >= 2) blendClip(clip);

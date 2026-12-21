@@ -656,6 +656,25 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #night:is([data-held=login],[data-held=calendar]) .mobile-head{font-size:.9em;gap:6px;margin-bottom:10px}
 #night:is([data-held=login],[data-held=calendar]) #phone-app .match-options button{padding:12px 0}
 
+/* The opening frame supplies the event details from the moment Monday is opened. */
+@property --desk-opacity{syntax:"<number>";inherits:false;initial-value:1}
+#calendar-pickup{
+ mask:linear-gradient(black,black) 22.6vw 10vh/54vw 49vh no-repeat,
+      linear-gradient(rgb(0 0 0 / var(--desk-opacity)) 0 100%)
+}
+#calendar-pickup[data-preview]{--desk-opacity:0}
+/* Keep the live header and month. Use the recorded appointment throughout the lift and held pose. */
+#night:has(#calendar-pickup[data-preview]:not([hidden])) #night-monitor{--bar:1}
+#night:has(#calendar-pickup:not([hidden])) #night-monitor,
+#night[data-held=calendar] #night-monitor{
+ z-index:1;pointer-events:none;
+ --bar:var(--taskbar-opacity,0);
+ mask:linear-gradient(transparent 80%,rgb(0 0 0 / var(--bar)) 90%),
+      linear-gradient(black 16%,transparent 18%),
+      linear-gradient(black 19%,transparent 21%) top left/70% 100% no-repeat,
+      linear-gradient(black 59%,transparent 78%) top left/44% 100% no-repeat
+}
+#night-end{z-index:3}
 #night[data-held=calendar] #phone-layer{background:url(calendar-held.jpg) center/100% 100% no-repeat}
 #night[data-held=calendar] #phone{
  left:48.542%;top:34.352%;width:12.656%;height:47.778%;zoom:calc(100vh / 1370px)
