@@ -1,6 +1,6 @@
 :root{font-family:Inter,Arial,sans-serif;color:#26313c;font-size:14px;font-synthesis:none;--accent:#e4b475;--ink:#26313c;--line:#e5e8eb}
 *{box-sizing:border-box}
-body{margin:0;background:#202329;background-image:radial-gradient(ellipse at 50% 40%,#454747 0,#24272d 58%,#171b21 100%);min-height:100vh}
+body{-webkit-user-select:none;user-select:none;margin:0;background:#202329;background-image:radial-gradient(ellipse at 50% 40%,#454747 0,#24272d 58%,#171b21 100%);min-height:100vh}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 button{border:0;background:transparent;color:inherit}
@@ -344,7 +344,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #night .tm-options .ah-primary{background:#6264b9;color:white}
 .match-code{color:#242424;font:600 2.6em/1.1 "Segoe UI",Arial,sans-serif}
 #night[data-match=true] article{margin-left:7%;width:48%}
-#phone{user-select:none;background:#050506;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#phone{background:#050506;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 #phone-app{padding:6px 5% 16px;scrollbar-width:none}
 .mobile-head,.contact-row{display:flex;align-items:center;gap:12px}
 .mobile-head{border-bottom:1px solid #ffffff24;font-weight:600;padding:5px 0 13px;margin-bottom:16px}
@@ -504,7 +504,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 
 /* The Redactor · paper desk */
 #redactor,.rd-scene,.rd-shade{position:absolute;inset:0;overflow:hidden}
-#redactor{background:#24221d url(audit-desk.png) center/100% 100% no-repeat;color:#201b19;animation:reveal .65s both;user-select:none}
+#redactor{background:#24221d url(audit-desk.png) center/100% 100% no-repeat;color:#201b19;animation:reveal .65s both}
 /* Except for the stamp, Redactor buttons sweep ink across the outgoing view, then uncover the next one. */
 ::view-transition-image-pair(root){background:linear-gradient(179deg,#171513,#080808 24%,#131210 92%,#211f1a)}
 ::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation:rd-cover .32s cubic-bezier(.55,.05,.35,1) both}
@@ -742,7 +742,7 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 #sarah-end{z-index:3}
 #sarah-end .rd-result{width:min(90vw,40em);font-size:clamp(16px,1vw,20px)}
 /* Sarah's Windows desktop */
-#rewind{position:relative;min-height:0;color:#242528;font:1.5vh/1.42 "Segoe UI",Arial,sans-serif;user-select:none;overflow:hidden}
+#rewind{position:relative;min-height:0;color:#242528;font:1.5vh/1.42 "Segoe UI",Arial,sans-serif;overflow:hidden}
 body[data-stage=rewind] .lights{opacity:.42}
 footer button:disabled{cursor:default}
 footer button:disabled:hover{background:transparent}
@@ -841,7 +841,7 @@ button.rw-row:active{background:#cfe8ff}
 .rw-ribbon>div:first-child svg{color:#c98924;font-size:1.4em}
 .rw-canvas{flex:1;background:#e6e8ec;overflow:auto;min-height:0;border-top:1px solid #ccd1d9;scrollbar-color:#bdbec5 transparent}
 .rw-paper{background:white;border:1px solid #ceced2;box-shadow:0 .12em .24em #14264118;
- width:48em;min-height:62em;margin:1.2em auto;padding:2.3em 4.35em;color:#212d3e;user-select:text;font:1.72vh/1.48 Calibri,"Segoe UI",Arial,sans-serif}
+ width:48em;min-height:62em;margin:1.2em auto;padding:2.3em 4.35em;color:#212d3e;font:1.72vh/1.48 Calibri,"Segoe UI",Arial,sans-serif}
 .rw-letterhead{display:flex;align-items:center;justify-content:space-between;color:#163e61;padding-bottom:.8em;border-bottom:.12em solid #216797}
 .rw-letterhead b{display:flex;align-items:center;gap:.46em;font:normal 1.25em Georgia,serif}
 .rw-letterhead span{font-size:.67em;text-transform:uppercase;letter-spacing:.085em;font-weight:bold;color:#4a6682}
@@ -926,7 +926,7 @@ button.rw-row:active{background:#cfe8ff}
 .rw-opening .rw-notifications[hidden]{display:flex!important;visibility:hidden;animation:none}
 .rw-prompt{position:absolute;bottom:0;left:50%;transform:translate(-50%,50%);animation:reveal .8s backwards}
 .rw-hold{--arc:0deg;position:relative;display:flex;align-items:center;gap:.85em;background:#0a1a31f7;color:#fff;box-shadow:0 .55em 1.5em #06193244;
- border-radius:3em;font-size:.95em;padding:.54em 1.5em .54em .6em;letter-spacing:.01em;font-weight:600;border:1px solid #fff5;touch-action:none;user-select:none}
+ border-radius:3em;font-size:.95em;padding:.54em 1.5em .54em .6em;letter-spacing:.01em;font-weight:600;border:1px solid #fff5;touch-action:none}
 .rw-hold:after{content:attr(data-time);position:absolute;bottom:112%;left:0;right:0;font-variant-numeric:tabular-nums}
 .rw-hold:hover{background:#122c4e}
 .rw-hold span{width:2.65em;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#11243f 58%,transparent 60%),conic-gradient(#ffce91 var(--arc),#667a96 0)}
