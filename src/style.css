@@ -219,8 +219,8 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
  transform-origin:top center;transform:perspective(100vh) rotateX(-1.25deg);
  display:grid;grid-template-rows:minmax(0,1fr) 3.4vh;font-size:clamp(13px,1vw,18px);background:#101529}
 /* Keep the LCD texture fixed to each display while its content scrolls. */
-#night-monitor{filter:blur(.48px) contrast(.99) saturate(.96)}
-#phone::after{z-index:4;opacity:.38}
+#night-monitor,#phone{filter:blur(.48px) contrast(.99) saturate(.96)}
+#phone::after{z-index:4}
 #night-monitor::after,#phone::after{content:"";position:absolute;inset:0;pointer-events:none;
  background:repeating-linear-gradient(0deg,#16263a05 0 1px,transparent 1px 3px),
             repeating-linear-gradient(90deg,#ffffff06 0 1px,transparent 1px 3px)}
