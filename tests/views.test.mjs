@@ -363,7 +363,7 @@ test('a leak returns to the notes and Rewind skips the email and clears permissi
  assert.ok(run("!completed.has('sarah')"));
  run("tap('retry','#sarah-end');advance(400);advance(400)");
  assert.ok(run("$('#sarah-end').hidden && !$('#rewind').inert && !document.hidden"));
- assert.match(run("$('#clock').textContent"),/^08:53/);
+ assert.equal(run("$('#clock').textContent"),'08:53\n19/11/2026');
  assert.doesNotMatch(run("$('#rewind').innerHTML"),/Hold to rewind/);
  run("tap('notes');tap('people')");
  assert.match(run("$('.rw-over').innerHTML"),/External Client.*Can view/s);
@@ -407,11 +407,13 @@ test('releasing early restores Outlook, a full hold starts a fresh morning and l
   press();
   advance(1250);
  `);
- assert.match(run("$('#clock').textContent"),/^09:30/);
+ assert.equal(run("$('#clock').textContent"),'09:30\n19/11/2026');
+ assert.equal(run("hold.dataset.time"),'09:30');
  run("$('#rewind').onpointerup({pointerId:1});advance(600)");
- assert.match(run("$('#clock').textContent"),/^10:07/);
+ assert.equal(run("$('#clock').textContent"),'10:07\n19/11/2026');
  run("press();advance(2500);advance(65000)");
- assert.match(run("$('#clock').textContent"),/^08:53/);
+ assert.equal(run("$('#clock').textContent"),'08:53\n19/11/2026');
+ assert.match(run("$('#rewind').innerHTML"),/Today, 08:41<.*Today, 08:53</s);
  run("showBadges();rewind.start()");
  assert.equal(run("stage"),'briefing');
  assert.equal(run("$('#rewind').innerHTML"),'');

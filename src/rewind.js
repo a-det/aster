@@ -133,7 +133,7 @@ function explorer(icon){
  <div class="rw-browser">
  <aside>${explorerTree(icon)}</aside>
  <section><div class="rw-row"><span>Name</span><span>Status</span><span>Date modified</span><span>Type</span><span>Size</span></div>
- ${files.map(([id,name,date,size])=>control(id,`<span>${docIcon}${name}</span><span>${glyph('cloud')}</span><span>Today, ${date} AM</span><span>Microsoft Word D…</span><span>${size} KB</span>`,'rw-row')).join('')}
+ ${files.map(([id,name,date,size])=>control(id,`<span>${docIcon}${name}</span><span>${glyph('cloud')}</span><span>Today, ${date}</span><span>Microsoft Word D…</span><span>${size} KB</span>`,'rw-row')).join('')}
  <p hidden>No items match your search.</p></section></div>
  <div class="rw-filebar"><span>2 items</span> <b>${glyph('list')}${glyph('thumbnail')}</b></div>
  </article>`;
@@ -336,7 +336,7 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
  function clock(fraction){
   const time=deskTime(fraction);
   if($('#clock').textContent.startsWith(time))return;
-  $('#clock').textContent=time+' AM\n19/11/2026';
+  $('#clock').textContent=time+'\n19/11/2026';
   $('#remaining').textContent=time==='10:07'?'Meeting in progress':'Call at 10:07';
  }
  function displayFile(name){
@@ -514,7 +514,7 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
   $('.rw-hold').style.setProperty('--arc',hold*360+'deg');
   const fraction=1-hold*hold*(3-2*hold);
   clock(fraction);
-  $('.rw-hold').dataset.time=hold?deskTime(fraction)+' AM':'';
+  $('.rw-hold').dataset.time=hold?deskTime(fraction):'';
   const progress=(start,span)=>Math.min(1,Math.max(0,(hold-start)/span));
   const slide=progress(.05,.25),shrink=progress(.42,.52);
   const mail=$('.rw-letter');
