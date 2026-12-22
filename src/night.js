@@ -342,13 +342,13 @@ export function createOneMoreRequest({ $, icon, setStage, showBadges, later, red
                     pair ? '' : '<div class="sms-choices">Reply to Sarah</div>' +
                     Object.entries(dinnerReplies).map(([id, [text]]) => button(id, text, 'sms-reply')).join('')) + '</div>';
         }
-        if (page === 'request' && !hasRequest()) return heading('authenticator', 'Microsoft Authenticator') + contact('AM', 'Alex Morgan', 'Aster &amp; Co.') + '<p>No pending requests.</p>';
+        if (page === 'request' && !hasRequest()) return heading('authenticator', 'Microsoft Authenticator') + contact('AM', 'Alex Morgan', time()) + '<p>No pending requests.</p>';
         if (auth()) {
             const options = { verify: [27, 42, 68], push: [53, 86, 14], decision: currentRound(s).choices }[s.step];
             const match = { verify: 42, push: 14, decision: currentRound(s).number }[s.step];
             return heading('authenticator', 'Microsoft Authenticator') +
                 '<div class="auth-box"><h1>Approve sign-in?</h1>' +
-                contact('AM', 'Alex Morgan', 'Aster &amp; Co. · ' + time()) + '<p>App　<strong>' + (s.step === 'decision' ? 'Outlook' : 'HR Portal') + '</strong></p>' +
+                contact('AM', 'Alex Morgan', time()) + '<p>App　<strong>' + (s.step === 'decision' ? 'Outlook' : 'HR Portal') + '</strong></p>' +
                 '<p>Select the number shown on your PC.</p><div class="match-options">' +
                 options.map(n => button(n === match ? 'approve' : s.step === 'verify' ? 'mismatch' : 'miss', n)).join('') + '</div>' +
                 (hint ? '<p role="status">' + hint + '</p>' : '') + button('deny', 'No, it’s not me') + '</div>';
@@ -503,7 +503,7 @@ export function createOneMoreRequest({ $, icon, setStage, showBadges, later, red
             }
             if (thread && ['warning', 'decision'].includes(s.step)) {
                 const latest = thread.querySelectorAll(s.round ? '.sms:last-child' : '.sms.mine ~ .sms');
-                const request = () => showAlert('request', icon('authenticator'), 'Authenticator', 'Outlook · New sign-in request');
+                const request = () => showAlert('request', icon('authenticator'), 'Authenticator', 'New sign-in request');
                 const scroll = () => { thread.scrollTop = thread.scrollHeight; };
                 if (animateReply) {
                     latest.forEach(el => { el.hidden = true; });

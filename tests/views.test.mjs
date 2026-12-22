@@ -463,7 +463,7 @@ test('the offline chapter embeds every app icon and uses the simulated number ma
  assert.match(run("$('#night-screen').innerHTML"),/Microsoft Teams.*Everyone else has gone home. I’m still here if you need anything.*so late, Alex.*HR calendar.*Open company portal/s);
  run("const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');showPhone()");
  assert.match(run("$('#night-screen').innerHTML"),/match-code">42/);
- assert.match(run("$('#phone-app').innerHTML"),/Microsoft Authenticator/);
+ assert.match(run("$('#phone-app').innerHTML"),/Microsoft Authenticator.*Alex Morgan<em>21:43<\/em>/s);
  run("press('mismatch')");
  assert.match(run("$('#phone-app').innerHTML"),/doesn’t match/);
  run("press('mismatch');press('mismatch')");
@@ -532,7 +532,7 @@ test('Michael gives the number before the Outlook sign-in appears',()=>{
   run("let show; const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>show=fn,onComplete:()=>completeStory('alex')});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');show();press('approve');press('day23');press('event0');show();press('deny');show();press('read');press('leaving');show();show();press('read')");
   assert.doesNotMatch(run("$('#phone-app').innerHTML"),/End conversation|Who can confirm|data-ah="request"/);
   run("press('spring');press('request')");
-  assert.match(run("$('#phone-app').innerHTML"),/No pending requests/);
+  assert.match(run("$('#phone-app').innerHTML"),/Alex Morgan<em>21:49<\/em>.*No pending requests/s);
   run(`press('spring');press('messages');press('${choice}')`);
   const chat=run("$('#phone-app').innerHTML");
   assert.match(chat,/Outlook.*Choose 67/);
@@ -540,7 +540,7 @@ test('Michael gives the number before the Outlook sign-in appears',()=>{
   assert.equal(chat.includes('main line'),choice==='channel');
   run("show()");
   assert.doesNotMatch(run("$('#phone-app').innerHTML"),/New sign-in request/);
-  assert.match(run("$('#phone-alert').innerHTML"),/now.*Authenticator.*Outlook · New sign-in request/);
+  assert.match(run("$('#phone-alert').innerHTML"),/now.*Authenticator<\/b>New sign-in request<\/span>$/);
   assert.equal(run("$('#phone-alert').dataset.ah"),'request');
   run("press('request')");
   assert.match(run("$('#phone-app').innerHTML"),/data-ah="approve"[^>]*>67<\/button>/);
