@@ -16,6 +16,22 @@ const shapes={
  home:'M2 11l10-9 10 9M5 9v12h5v-7h4v7h5V9',
  view:'M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  paste:'M8 5H4v16h16V5h-4M8 3h8v4H8ZM8 11h8M8 15h8',
+ forward:'M14 5l7 7-7 7M21 12H3',
+ up:'M5 10l7-7 7 7M12 3v18',
+ refresh:'M20 10a8.5 8.5 0 1 0 0 5M20 4v6h-6',
+ right:'M8 4l8 8-8 8',
+ down:'M4 8l8 8 8-8',
+ minimize:'M2 12h20',
+ maximize:'M3 3h18v18H3z',
+ close:'M3 3l18 18M21 3 3 21',
+ plus:'M3 12h18M12 3v18',
+ add:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12h10M12 7v10',
+ cut:'M8 15 20 2M16 15 4 2M10 18a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M21 18a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+ sort:'M7 21V3L3 7M7 3l4 4M17 3v18l-4-4M17 21l4-4',
+ thumbnail:'M2 4h20v16H2zM2 17l6-6 4 4 4-5 6 6M8 8h1',
+ list:'M3 6h18M3 12h18M3 18h18',
+ details:'M2 4h20v16H2zM15 4v16M5 8h7M5 12h7M5 16h7',
+ more:'M3 12h1m7.5 0h1m7.5 0h1',
  back:'M10 5l-7 7 7 7M3 12h18',
  rewind:'M2 12l9-7v14ZM12 12l9-7v14Z'
 };
@@ -61,24 +77,48 @@ function toast(icon,text,word=false){
  return `<aside class="rw-notice ${word?'rw-join':'rw-teams'}" role="status"><header>${icon(word?'document':'chat')} Microsoft ${word?'Word':'Teams'}<span>···</span>${control('dismiss','×')}</header>
  <div>${face(sender)}<div>${contactLine(sender)}<p>${text}</p></div></div></aside>`;
 }
-const systemButtons='<span class="rw-controls">─　　 □　　 ×</span>';
+const places={
+ Home:'<path fill="#85caf7" d="M4 10h16v12H4z"/><path fill="#e75542" d="M1 11 12 1l11 10-2 2-9-8-9 8z"/><path fill="#236da9" d="M10 15h5v7h-5z"/>',
+ Gallery:'<rect x="1" y="6" width="17" height="16" rx="2" fill="#9460da"/><rect x="5" y="2" width="18" height="16" rx="2" fill="#48b7f5"/><circle cx="10" cy="7" r="2" fill="white"/><path fill="#146bc8" d="m5 15 6-5 3 3 4-5 5 5v4H5z"/>',
+ Desktop:'<rect x="1" y="3" width="22" height="18" rx="2" fill="#1478cf"/><path fill="#63d3fa" d="M3 5h18v13H3z"/><path fill="#1e9ae9" d="M3 18 21 7v11z"/>',
+ Downloads:'<path fill="#149269" d="M10 1h4v11l4-4 2.5 2.5L12 19l-8.5-8.5L6 8l4 4zM4 20h16v3H4z"/>',
+ Documents:'<path fill="white" stroke="#69849e" stroke-width="1.5" d="M5 2h10l5 5v15H5z"/><path fill="none" stroke="#508cc6" stroke-width="1.6" d="M15 2v6h5M8 11h9M8 15h9M8 19h6"/>',
+ Pictures:'<rect x="1" y="3" width="22" height="18" rx="3" fill="#59c6f5"/><circle cx="7" cy="8" r="2" fill="white"/><path fill="#176bd0" d="m2 18 6-6 4 3 5-6 6 6v3q0 3-3 3H4z"/>',
+ Music:'<circle cx="12" cy="12" r="11" fill="#ed5266"/><path fill="white" d="M11 6l7-2v4l-5 1v7a3.5 3 0 1 1-2-2.8z"/>',
+ Videos:'<rect x="2" y="2" width="20" height="20" rx="4" fill="#8643cc"/><path fill="#bd75ee" d="M2 6q0-4 4-4h12q4 0 4 4v2H2z"/><path fill="white" d="M10 9v10l8-5z"/>',
+ 'This PC':'<path fill="#65798c" d="M10 16h4v4h5v2H5v-2h5z"/><rect x="1" y="3" width="22" height="15" rx="2" fill="#405565"/><path fill="#4ab7f4" d="M3 5h18v11H3z"/>',
+ Network:'<circle cx="15" cy="9" r="9" fill="#23a6d9"/><path fill="none" stroke="#baf4ff" d="M6 9h18M15 1q-7 8 0 16 7-8 0-16"/><path fill="#52667c" d="M1 9h15v11H1zM5 21h7v2H5z"/><path fill="#82d8fa" d="M3 11h11v7H3z"/>'
+};
+function explorerTree(icon){
+ const place=(name,arrow='',depth=0)=>{
+  const image=places[name]?`<svg aria-hidden="true" viewBox="0 0 24 24">${places[name]}</svg>`:
+   depth?icon('folder'):glyph('cloud');
+  return `<div class="rw-place${name==='Northstar'?' rw-here':''}" style="--depth:${depth}">
+   <span>${arrow?glyph(arrow):''}</span>${image}${name}</div>`;
+ };
+ return place('Home')+place('Gallery')+place('Sarah – Aster &amp; Co.','down')+
+  place('Commercial','down',1)+place('Northstar','',2)+'<hr>'+
+  ['Desktop','Downloads','Documents','Pictures','Music','Videos'].map(name=>place(name)).join('')+
+  '<hr>'+place('This PC','right')+place('Network','right');
+}
 function explorer(icon){
  const files=[['proposal',proposalName,'08:41','84'],['notes',notesName,'08:53','32']];
  return `<article class="rw-explorer rw-window">
- <header><span>${icon('folder')}Northstar <i>×</i></span> ＋ ${systemButtons}</header>
- <div class="rw-path">${glyph('back')} →　 ↑　 ⟳
-  <div>${glyph('cloud')} OneDrive – Aster &amp; Co.　 › Commercial　 › Northstar</div>
+ <header><span>${icon('folder')}Northstar ${glyph('close')}</span>${glyph('plus')}
+  <span class="rw-controls">${['minimize','maximize','close'].map(glyph).join('')}</span></header>
+ <div class="rw-path">${['back','forward','up','refresh'].map(glyph).join('')}
+  <div>${glyph('cloud')} OneDrive – Aster &amp; Co. ${glyph('right')} Commercial ${glyph('right')} Northstar</div>
   <label><input type="search" aria-label="Search Northstar" placeholder="Search Northstar">${glyph('search')}</label></div>
- <div class="rw-command">⊕  New ﹀ <i></i> ✂ ${['copy','paste','edit','share','trash'].map(glyph).join('')} <i></i> ⇅ Sort ﹀　 ☰ View ﹀ <i></i> ••• <span>▤　Details</span></div>
+ <div class="rw-command"><span>${glyph('add')} New ${glyph('down')}</span><i></i>
+  ${['cut','copy','paste','edit','share','trash'].map(glyph).join('')}<i></i>
+  <span>${glyph('sort')} Sort ${glyph('down')}</span><span>${glyph('list')} View ${glyph('down')}</span>
+  <i></i>${glyph('more')}<span>${glyph('details')} Details</span></div>
  <div class="rw-browser">
- <aside>${glyph('home')} Home<br> <span>▧</span> Gallery<br>
- <b>⌄ ${glyph('cloud')} Sarah – Aster &amp; Co.</b>
- <div>⌄ ${icon('folder')} Commercial<div class="rw-here">${icon('folder')} Northstar</div></div>
- <hr>▣　 Desktop<br> ↓　 Downloads<br> ${glyph('file')} Documents<br> ▧　 Pictures<br> ♫　 Music<br> ▷　 Videos<hr> ›　This PC<br> ›　Network</aside>
+ <aside>${explorerTree(icon)}</aside>
  <section><div class="rw-row"><span>Name</span><span>Status</span><span>Date modified</span><span>Type</span><span>Size</span></div>
  ${files.map(([id,name,date,size])=>control(id,`<span>${docIcon}${name}</span><span>${glyph('cloud')}</span><span>Today, ${date} AM</span><span>Microsoft Word D…</span><span>${size} KB</span>`,'rw-row')).join('')}
  <p hidden>No items match your search.</p></section></div>
- <div class="rw-filebar"><span>2 items</span> <b>☰　▧</b></div>
+ <div class="rw-filebar"><span>2 items</span> <b>${glyph('list')}${glyph('thumbnail')}</b></div>
  </article>`;
 }
 function opening(icon){
