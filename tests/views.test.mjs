@@ -276,17 +276,17 @@ test('Outlook introduces the leak before the first rewind',()=>{
  const first=run('opening(icon)');
  assert.match(first,/External Client.*maximum discount of 12%.*Microsoft Teams<\/header>.*Supervisor.*Aster &amp; Co..*strictly confidential.*Hold to rewind/s);
  assert.doesNotMatch(first,/Outlook\s*\/|10:07 AM|Inbox/);
- assert.doesNotMatch(first,/rw-inbox|rw-explorer|rw-command/);
+ assert.doesNotMatch(first,/rw-inbox|rw-explorer|rw-command|rw-controls| · /);
 });
 test('Word and Teams identify each sender by role and company',()=>{
  const run=session();
- assert.match(run("toast(icon,'Joined',true)"),/rw-join.*rw-elena">EC.*External Client.*Northstar.*Joined/s);
+ assert.match(run("toast(icon,'Joined',true)"),/rw-join.*rw-elena">EC.*External Client<\/strong>, Northstar.*Joined/s);
  assert.match(run("opening(icon)"),/rw-notifications rw-teams/);
  assert.doesNotMatch(run("toast(icon,'Joined',true)"),/rw-teams/);
  for(const text of ['greeting','finance','blocked']){
   assert.match(run('toast(icon,'+text+')'),/rw-notice rw-teams.*Microsoft Teams.*dismiss.*Supervisor/s);
  }
- assert.match(run("toast(icon,greeting)"),/rw-priya">S<.*Supervisor.*Aster &amp; Co./s);
+ assert.match(run("toast(icon,greeting)"),/rw-priya">S<.*Supervisor<\/strong>, Aster &amp; Co./s);
  for(const view of ["briefing(icon)","opening(icon)","accessPanel(newMorning(),'links')"])
   assert.doesNotMatch(run(view).replace(/<[^>]*>/g,''),/Elena|Priya/i);
 });

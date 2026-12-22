@@ -27,7 +27,7 @@ const contacts={
 };
 const face=name=>`<span aria-hidden="true" class="rw-face rw-${name}">${contacts[name].initials}</span>`;
 const contactName=name=>`<strong class="rw-name-${name}">${contacts[name].title}</strong>`;
-const contactLine=name=>`${contactName(name)} · ${contacts[name].org}`;
+const contactLine=name=>`${contactName(name)}, ${contacts[name].org}`;
 const control=(id,label,cls='')=>`<button data-rw="${id}" class="${cls}">${label}</button>`;
 const docIcon='<span class="rw-fileicon"><b>W</b></span>';
 const joinMessage='Joined this document';
@@ -84,7 +84,7 @@ function explorer(icon){
 function opening(icon){
  return `<div class="rw-opening">
  <article class="rw-letter">
- <header>${icon('mail')} Outlook ${systemButtons}</header>
+ <header>${icon('mail')} Outlook</header>
  <section>
  <h2>Re: Commercial proposal</h2>
  <div class="rw-sender">${face('elena')}<div>${contactName('elena')}<br>Northstar</div></div>
@@ -118,7 +118,7 @@ function sarahResult(won){
 function wordWindow(icon,notes){
  const rows=[['Implementation & configuration','€128,000'],['Training & onboarding','€36,000'],['Support & maintenance','€20,000'],['Total contract value','€184,000']];
  return `<article class="rw-word rw-window">
- <header>${icon('document')} AutoSave <i></i> ${glyph('save')} ↶　↷　 ${notes?notesName:proposalName}　 ·　Saved ${glyph('cloud')}
+ <header>${icon('document')} AutoSave <i></i> ${glyph('save')} ↶　↷　 ${notes?notesName:proposalName} <span>Saved</span> ${glyph('cloud')}
  <div>${glyph('search')} Search</div>${face('sarah')}
  <div class="rw-caption"><button data-rw="files" aria-label="Minimize">─</button><button data-rw="resize" aria-label="Restore or maximize">□</button><button data-rw="files" aria-label="Close document">×</button></div></header>
  <div class="rw-tabs">File <b>Home</b> Insert Draw Design Layout References Mailings Review View Help
