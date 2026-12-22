@@ -1,3 +1,4 @@
+import {keyTakeaway} from './takeaway.js';
 // Each printed word has a stable index, independent of screen size.
 export const auditFiles=[
  {
@@ -165,6 +166,7 @@ export function createRedactor({$,setStage,showBadges,onComplete}){
    ${done?'<small>MINIGAME COMPLETE</small>':''}
    <h1>${title}</h1>
    ${feedback.map(sentence=>'<p>'+sentence+'</p>').join('')}
+   ${done?keyTakeaway('Share only the information needed for a specific purpose. Protect personal and confidential details while keeping essential information usable.'):''}
    ${primary}
    ${done?action('again','Play again'):stories}</div></div>`;
  }

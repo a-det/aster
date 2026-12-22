@@ -1,3 +1,4 @@
+import {keyTakeaway} from './takeaway.js';
 import {newMorning,openFile,advanceNotes,noteText,deskTime,leakTiming,holdDuration} from './engine.js';
 
 const proposalName='Commercial Proposal.docx',notesName='Internal Negotiation Notes.docx';
@@ -169,6 +170,9 @@ function sarahResult(won){
  <h1 id="sarah-outcome">${heading}</h1>
  <strong>${subtitle}</strong><p>${reason}</p>
  ${won?'':'<p>In Word, look for a way to remove the client’s access to the internal notes.</p>'}
+ ${keyTakeaway(won?
+  'Give people access only to the files they need and only the permissions they need to do their work.':
+  'Anyone with viewing access can read future updates. Check who has access before adding confidential information to a shared document.')}
  ${won?stories+control('again','Play again'):control('retry','Rewind')+stories}</div>`;
 }
 

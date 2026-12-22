@@ -617,6 +617,9 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .rd-stamp.accepted{color:#08723e}
 .rd-stamp.rejected{color:#b21c22}
 .rd-result{width:34em;padding:2.6em;background:#14221fee;border:1px solid #eee3;box-shadow:0 2em 6em #0007;color:#fff6e8;font:1.15vw/1.55 Arial,sans-serif;border-radius:.6em}
+.key-takeaway{border-top:1px solid #f5cf9559;margin:1.2em 0 .4em;padding-top:1em}
+.key-takeaway small{display:block;text-transform:uppercase}
+.key-takeaway p{margin:.35em 0 0}
 .rd-result.rejected{background:#48282c}
 .rd-result h1{font:2.55em Georgia,serif;margin:.45em 0}
 .rd-result button{margin:1em .5em 0 0}

@@ -1,3 +1,4 @@
+import {keyTakeaway} from './takeaway.js';
 // The story clock advances only on decisions. All devices and sign-ins are fictional.
 const nightTimes = { intro: '21:42', login: '21:43', verify: '21:43', work: '21:45', push: '21:47', dinner: '21:47', chat: '21:47', warning: '21:50', again: '21:49', contact: '21:49', decision: '21:50', protected: '21:50', lost: '21:50', suspended: '21:52' };
 const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -370,27 +371,39 @@ export function createOneMoreRequest({ $, icon, setStage, showBadges, later, red
     }
     function ending(won) {
         const s = state;
-        let heading, subtitle, reason;
+        let heading, subtitle, reason, lesson;
         if (won) {
             heading = 'Account protected';
             if (s.calledAt) {
                 subtitle = 'You called the IT Service Desk';
-                reason = ['contact', 'warning', 'decision'].includes(s.calledDuring)
+                const sawText = ['contact', 'warning', 'decision'].includes(s.calledDuring);
+                lesson = sawText
+                    ? 'Anyone can claim to work for IT. Verify unexpected requests through a trusted channel, such as your company directory.'
+                    : 'Unexpected sign-in requests can be a warning sign. Report them promptly using your company’s official IT contact details.';
+                reason = sawText
                     ? 'IT blocked the sign-in and confirmed that the text from “Michael” was fake.'
                     : 'IT blocked the sign-in and confirmed your account is safe.';
             } else {
                 subtitle = 'IT alerted automatically';
+                lesson = 'Repeated requests can pressure you into approving a sign-in. Keep denying requests you didn’t start and report them to IT.';
                 reason = 'You denied another unexpected sign-in request, triggering a security alert.';
             }
         } else if (s.step === 'suspended') {
             heading = 'Account locked';
             subtitle = 'IT alerted';
-            reason = s.lockedDuring === 'verify'
+            const ownSignIn = s.lockedDuring === 'verify';
+            lesson = ownSignIn
+                ? 'When signing in, match the number shown on your own sign-in screen. If you’re unsure, stop and check before trying again.'
+                : 'Never guess a number to dismiss an unexpected sign-in request. Deny the request and report it to IT.';
+            reason = ownSignIn
                 ? 'You picked the wrong number three times. Your laptop showed 42.'
-                : 'You guessed three times on requests you didn’t start. Deny these requests instead.';
+                : 'You guessed three times on requests you didn’t start.';
         } else {
             heading = 'Account compromised';
             subtitle = 'Unauthorized sign-in approved';
+            lesson = s.lostAt
+                ? 'Only approve sign-in requests you initiated yourself. An unexpected approval can give someone else access to your account.'
+                : 'Selecting a matching number approves a sign-in. It cannot block an attacker, even if someone claiming to be IT says otherwise.';
             reason = s.lostAt
                 ? 'You approved a sign-in you didn’t start, giving someone else access to your account.'
                 : `You chose ${currentRound(s).number} from the fake IT text and gave the attacker access to your account.`;
@@ -398,7 +411,7 @@ export function createOneMoreRequest({ $, icon, setStage, showBadges, later, red
         const actions = won
             ? primary('stories', 'Other stories') + button('again-play', 'Play again')
             : primary('again-play', 'Try again') + button('stories', 'Other stories');
-        return `<small>${won ? 'Minigame complete' : 'Game over'}</small><h1 id="night-outcome">${heading}</h1><strong>${subtitle}</strong><p>${reason}</p>${actions}`;
+        return `<small>${won ? 'Minigame complete' : 'Game over'}</small><h1 id="night-outcome">${heading}</h1><strong>${subtitle}</strong><p>${reason}</p>${keyTakeaway(lesson)}${actions}`;
     }
     let laptopHTML;
     function draw(animateReply = false) {
