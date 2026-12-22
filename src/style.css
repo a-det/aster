@@ -888,7 +888,9 @@ button.rw-row:active{background:#cfe8ff}
 .rw-zoom i{display:grid;place-items:center;width:8em;height:1.8em;background:linear-gradient(#646c78,#646c78) center/100% 1px no-repeat}
 .rw-zoom i:before{content:'';width:.34em;height:1.15em;border-radius:.2em;background:#474f5a}
 .rw-over{position:absolute;top:5.25em;right:1em;z-index:4}
-.rw-pop{background:#fff;width:24em;box-shadow:0 .6em 2.8em #0d1b3c38,0 .1em .5em #0001;border-radius:.52em;padding:1.38em 1.6em 1.65em;animation:rw-arrive .15s both;border:1px solid #e6e6e6}
+/* The wrapper survives tab and permission changes. Animate only when it opens. */
+.rw-over:not(:empty){animation:rw-arrive .15s both}
+.rw-pop{background:#fff;width:24em;box-shadow:0 .6em 2.8em #0d1b3c38,0 .1em .5em #0001;border-radius:.52em;padding:1.38em 1.6em 1.65em;border:1px solid #e6e6e6}
 .rw-pop h3{display:flex;align-items:center;justify-content:space-between;font-size:1.2em;margin:0 0 1em;color:#222}
 .rw-pop button{padding:.55em .78em;border-radius:.28em;text-align:left}
 .rw-pop .rw-close{font-size:.72em;line-height:1;padding:.4em}
@@ -896,7 +898,7 @@ button.rw-row:active{background:#cfe8ff}
 .rw-pop .rw-blue{margin-top:1em;display:block}
 .rw-options{width:14em;padding:.35em}
 .rw-options button{display:flex;align-items:center;gap:.86em;width:100%;padding:.83em}
-.rw-panel{width:29em;padding-bottom:1.2em}
+.rw-panel{width:29em;min-height:26em;padding-bottom:1.2em}
 .rw-sections{display:flex;gap:1.2em;border-bottom:1px solid #ddd;margin:1.35em 0 .5em}
 .rw-sections button{padding-inline:.25em}
 .rw-sections .rw-tab{border-bottom:.21em solid #096ec7;font-weight:bold;border-radius:0}

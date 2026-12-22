@@ -233,7 +233,7 @@ function accessPanel(state,menu){
    ${role?control(name,roleLabels[role]+glyph('down')):'Owner'}${options}</div>`;
  };
  const tab=['groups','links'].includes(menu)?menu:'people';
- const tabs=['people','groups','links'].map(t=>control(t,t[0].toUpperCase()+t.slice(1),tab===t?'rw-tab':'')).join('');
+ const tabs=['people','groups','links'].map(t=>control('tab-'+t,t[0].toUpperCase()+t.slice(1),tab===t?'rw-tab':'')).join('');
  return `<section class="rw-pop rw-panel" role="dialog" aria-label="Manage Access">
  <h3>Manage Access ${close}</h3><div>${docIcon}${notesName}</div>
  <div class="rw-sections">${tabs}</div>
@@ -429,8 +429,13 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
   if(['files','notes','proposal'].includes(action))return displayFile(action);
   if(state.window==='files')return;
   if(action==='resize')return $('.rw-word').classList.toggle('rw-restored');
+  if(action.startsWith('tab-')){
+   const tab=action.slice(4);
+   if(tab!==menu)showMenu(tab);
+   return;
+  }
   if(action==='close'||action===menu)return showMenu('');
-  if(action==='comments'||state.window==='notes'&&['people','groups','links','priya','elena'].includes(action))
+  if(action==='comments'||state.window==='notes'&&['people','priya','elena'].includes(action))
    return showMenu(action);
   const [name,role]=action.split('-');
   if(state.window==='notes'&&['priya','elena'].includes(name)&&Object.hasOwn(roleLabels,role)){

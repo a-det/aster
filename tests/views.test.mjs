@@ -327,6 +327,19 @@ function startSarahMorning(reduced=false){
  `);
  return run;
 }
+test('Manage Access stays open when switching or reselecting tabs',()=>{
+ const run=startSarahMorning();
+ run("tap('people')");
+ for(const tab of ['people','groups','groups','links','links','people']){
+  run(`tap('tab-${tab}')`);
+  assert.match(run("$('.rw-over').innerHTML"),new RegExp(`data-rw="tab-${tab}" class="rw-tab"`));
+ }
+ run("tap('elena');tap('tab-people')");
+ assert.match(run("$('.rw-over').innerHTML"),/External Client/);
+ assert.doesNotMatch(run("$('.rw-over').innerHTML"),/rw-options/);
+ run("tap('people')");
+ assert.equal(run("$('.rw-over').innerHTML"),'');
+});
 test('Sarah sees the limit for 1.5 seconds before winning, including after restoring editing',()=>{
  for(const paused of [false,true]){
   const run=startSarahMorning();
