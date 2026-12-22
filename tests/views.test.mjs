@@ -268,13 +268,16 @@ test('Sarah can read Outlook with reduced motion or failed video playback',async
   await Promise.resolve();
   assert.equal(run('plays'),reduced?0:1);
   assert.equal(run('stage'),'rewind');
-  assert.match(run("$('#rewind').innerHTML"),/Re: Commercial proposal/);
+  assert.match(run("$('#rewind').innerHTML"),/Re: Request for a 12% discount/);
  }
 });
 test('Outlook introduces the leak before the first rewind',()=>{
  const run=session();
  const first=run('opening(icon)');
- assert.match(first,/External Client.*maximum discount of 12%.*Microsoft Teams<\/header>.*Supervisor.*Aster &amp; Co..*strictly confidential.*Hold to rewind/s);
+ const [mail,notification]=first.split("</article>");
+ assert.match(mail,/External Client.*We saw that you can offer us a discount of up to 12%.*full 12% discount before signing the contract/s);
+ assert.doesNotMatch(mail,/internal notes/i);
+ assert.match(notification,/Microsoft Teams.*Supervisor.*Aster &amp; Co.*get access to our internal notes.*confidential!.*Hold to rewind/s);
  assert.doesNotMatch(first,/Outlook\s*\/|10:07 AM|Inbox/);
  assert.doesNotMatch(first,/rw-inbox|rw-explorer|rw-command|rw-controls| · /);
 });
@@ -397,7 +400,7 @@ test('releasing early restores Outlook, a full hold starts a fresh morning and l
  assert.equal(run("$('#sarah-stories').hidden"),true);
  assert.equal(run("advance(600);$('.rw-fade').style.opacity"),.5);
  run("advance(600)");
- assert.match(run("$('#rewind').innerHTML"),/Re: Commercial proposal/);
+ assert.match(run("$('#rewind').innerHTML"),/Re: Request for a 12% discount/);
  assert.equal(run("$('#sarah-stories').hidden"),false);
  run(`
   advance(7000);

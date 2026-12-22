@@ -86,17 +86,17 @@ function opening(icon){
  <article class="rw-letter">
  <header>${icon('mail')} Outlook</header>
  <section>
- <h2>Re: Commercial proposal</h2>
+ <h2>Re: Request for a 12% discount</h2>
  <div class="rw-sender">${face('elena')}<div>${contactName('elena')}<br>Northstar</div></div>
  <p>Hi Sarah,</p>
- <p>I noticed your team has approved a maximum discount of 12%.</p>
- <p>If you can apply that discount, we're ready to sign today.</p>
+ <p>We saw that you can offer us a discount of up to 12%.</p>
+ <p>We'd like to receive the full 12% discount before signing the contract.</p>
  <p>Best,<br>Northstar</p>
  </section></article>
  <aside class="rw-notifications rw-teams" role="status" hidden>
  <header>${icon('chat')} Microsoft Teams</header>
  <div>${contactLine('priya')}
- <p>Sarah, how did Northstar find out? That was strictly confidential.</p></div></aside>
+ <p>Sarah, how did the client get access to our internal notes? They were supposed to be confidential!</p></div></aside>
  <div class="rw-prompt" hidden>${control('hold','<span>'+glyph('rewind')+'</span>Hold to rewind','rw-hold')}</div>
  </div>`;
 }
