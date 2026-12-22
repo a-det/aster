@@ -692,7 +692,9 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .rw-office{animation:rd-appear 1.2s 25.4s both;pointer-events:none}
 #sarah-office{display:block;width:100%;height:100%;object-fit:fill;opacity:.36;transition:opacity .35s}
 .rw-copy{display:grid;place-items:center;transition:opacity .35s}
-.rotating #sarah-office{opacity:1}
+body[data-stage=rewind] #briefing{z-index:1;pointer-events:none}
+body[data-stage=rewind] .rw-copy{display:none}
+.rotating #sarah-office,body[data-stage=rewind] #sarah-office{opacity:1}
 .rotating .rw-copy{opacity:0}
 .rw-narrative{position:absolute;inset:14% 0 47%;display:grid;place-items:center}
 .rw-narrative p{margin:0;grid-area:1/1;font:normal 3.35em/1.16 Georgia,serif;letter-spacing:-.033em;animation:rw-caption 5s both}

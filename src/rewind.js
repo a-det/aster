@@ -284,6 +284,17 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
   end.innerHTML='';
   deck.inert=$('#sarah-stories').inert=false;
  }
+ const glass=$('.glass');
+ function fadeOffice(){
+  // Blend the paused final frame over the desktop as the monitor lights up.
+  const blend=Math.min(1,age/400);
+  const power=Math.min(1,age/1200);
+  intro.hidden=blend===1;
+  intro.style.opacity=blend===1?'':1-blend*blend*(3-2*blend);
+  const brightness=power*power*(3-2*power);
+  glass.style.opacity=brightness;
+  $('.rw-fade').style.opacity=1-brightness;
+ }
  function enter(next){
   clearResult();
   state=next;
@@ -298,6 +309,7 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
    $('#sarah-stories').hidden=true;
    $('footer').inert=true;
    deck.innerHTML='<div class="rw-fade"></div>';
+   fadeOffice();
   }else if(state.scene==='opening'){
    deck.innerHTML=opening(icon);
    $('footer').inert=true;
@@ -312,6 +324,7 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
  function stop(){
   clearResult();
   active=false;
+  intro.style.opacity=glass.style.opacity='';
   cancelAnimationFrame(frame);
   state=press=cursor=lines=lastText=null;
   deck.innerHTML='';
@@ -541,9 +554,8 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
   if(document.hidden)return;
   age+=ms;
   if(state.scene==='fade'){
-   const progress=age/1200;
-   if(progress>=1)return enter({scene:'opening'});
-   $('.rw-fade').style.opacity=1-progress*progress*(3-2*progress);
+   fadeOffice();
+   if(age>=1200)return enter({scene:'opening'});
    return;
   }
   if(state.scene==='opening')return rewindMail(ms);

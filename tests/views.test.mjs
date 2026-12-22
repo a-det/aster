@@ -413,7 +413,11 @@ test('releasing early restores Outlook, a full hold starts a fresh morning and l
  `);
  assert.match(run("$('#rewind').innerHTML"),/rw-fade/);
  assert.equal(run("$('#sarah-stories').hidden"),true);
- assert.equal(run("advance(600);$('.rw-fade').style.opacity"),.5);
+ assert.ok(run("!$('#briefing').hidden && $('.glass').style.opacity===0"));
+ assert.equal(run("advance(200);$('#briefing').style.opacity"),.5);
+ assert.equal(run("advance(200);$('#briefing').hidden"),true);
+ assert.equal(run("advance(200);$('.rw-fade').style.opacity"),.5);
+ assert.equal(run("$('.glass').style.opacity"),.5);
  run("advance(600)");
  assert.match(run("$('#rewind').innerHTML"),/Re: Request for a 12% discount/);
  assert.equal(run("$('#sarah-stories').hidden"),false);
