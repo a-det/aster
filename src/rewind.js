@@ -16,6 +16,23 @@ const shapes={
  home:'M2 11l10-9 10 9M5 9v12h5v-7h4v7h5V9',
  view:'M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  paste:'M8 5H4v16h16V5h-4M8 3h8v4H8ZM8 11h8M8 15h8',
+ restore:'M7 6V3h14v14h-3M3 7h14v14H3z',
+ undo:'M3 4v7h7M3 11l5-5a8 8 0 1 1 1 13',
+ redo:'M21 4v7h-7M21 11l-5-5a8 8 0 1 0-1 13',
+ check:'M3 12l6 6L21 5',
+ brush:'M3 3h18v9H3zM3 9h18M10 12v8a2 2 0 0 0 4 0v-8M7 3v3M10 3v2',
+ grow:'M2 19 8 5l6 14M4 14h8M14 8l4-4 4 4',
+ shrink:'M2 19 8 5l6 14M4 14h8M14 4l4 4 4-4',
+ highlight:'M7 14 17 4l4 4-10 10zM7 14l-4 5h7l1-1M14 7l4 4',
+ bullets:'M3 5h1M3 12h1M3 19h1M9 5h12M9 12h12M9 19h12',
+ numbering:'M2 4l2-1v6M2 15c0-3 5-3 4 0l-4 5h4M10 5h12M10 12h12M10 19h12',
+ align:'M3 4h18M3 9h12M3 14h18M3 19h12',
+ spacing:'M5 3v18M2 6l3-3 3 3M2 18l3 3 3-3M11 4h11M11 9h11M11 14h11M11 19h11',
+ paragraph:'M19 3H9a5 5 0 0 0 0 10h2M11 3v18M16 3v18',
+ mic:'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6',
+ editor:'M3 16l1-5L14 1l4 4L8 15ZM11 4l4 4M3 21h18M12 16h9M17 11h4',
+ book:'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
+ webPage:'M10 19H2V4h20v7M2 8h20M12 17a5 5 0 1 0 10 0 5 5 0 1 0-10 0M12 17h10M17 12q-4 5 0 10 4-5 0-10',
  forward:'M14 5l7 7-7 7M21 12H3',
  up:'M5 10l7-7 7 7M12 3v18',
  refresh:'M20 10a8.5 8.5 0 1 0 0 5M20 4v6h-6',
@@ -158,18 +175,26 @@ function sarahResult(won){
 function wordWindow(icon,notes){
  const rows=[['Implementation & configuration','€128,000'],['Training & onboarding','€36,000'],['Support & maintenance','€20,000'],['Total contract value','€184,000']];
  return `<article class="rw-word rw-window">
- <header>${icon('document')} AutoSave <i></i> ${glyph('save')} ↶　↷　 ${notes?notesName:proposalName} <span>Saved</span> ${glyph('cloud')}
- <div>${glyph('search')} Search</div>${face('sarah')}
- <div class="rw-caption"><button data-rw="files" aria-label="Minimize">─</button><button data-rw="resize" aria-label="Restore or maximize">□</button><button data-rw="files" aria-label="Close document">×</button></div></header>
+ <header>${icon('document')} AutoSave <i></i> ${glyph('save')}${glyph('undo')}${glyph('redo')}
+ <span class="rw-filename">${notes?notesName:proposalName} ${glyph('down')}</span> Saved ${glyph('cloud')}
+ <div class="rw-search">${glyph('search')} Search</div>${face('sarah')}
+ <div class="rw-caption">
+  <button data-rw="files" aria-label="Minimize">${glyph('minimize')}</button>
+  <button data-rw="resize" aria-label="Restore or maximize">${glyph('restore')}${glyph('maximize')}</button>
+  <button data-rw="files" aria-label="Close document">${glyph('close')}</button>
+ </div></header>
  <div class="rw-tabs">File <b>Home</b> Insert Draw Design Layout References Mailings Review View Help
- <div class="rw-presence"></div>${control('comments',glyph('comment')+' Comments')}<span>${glyph(notes?'edit':'view')} ${notes?'Editing':'Viewing'} ﹀</span>
+ <div class="rw-presence"></div>${control('comments',glyph('comment')+' Comments')}<span>${glyph(notes?'edit':'view')} ${notes?'Editing':'Viewing'} ${glyph('down')}</span>
  ${notes?control('people',glyph('share')+' Share','rw-blue') :''}</div>
- <div class="rw-ribbon">
- <div>${glyph('paste')} Paste ﹀</div><div>✂　${glyph('copy')}　 ♧</div>
- <div><span>Aptos　　　　　　　　　 ﹀</span> <span>12　﹀</span> A⁺ A⁻</div>
- <div><b>B</b>　<em>I</em>　<u>U</u>　<s>ab</s>　 <mark>ab</mark>　 <strong>A</strong> ﹀</div>
- <div>☷ ﹀　☰ ﹀　 ≡　 ¶　 ⇅ ﹀</div>
- <div><span>Normal　　 ﹀</span></div><div>${glyph('search')} Find ﹀</div><div>♩ Dictate</div><div>${glyph('edit')} Editor</div> ···
+ <div class="rw-ribbon" aria-hidden="true">
+  <div><i>${glyph('paste')} Paste ${glyph('down')}</i>${glyph('cut')}${glyph('copy')}${glyph('brush')}</div>
+  <div><span class="rw-font">Aptos ${glyph('down')}</span><span>12 ${glyph('down')}</span>${glyph('grow')}${glyph('shrink')}</div>
+  <div><b>B</b><em>I</em><u>U</u><s>ab</s><i><mark>${glyph('highlight')}</mark>${glyph('down')}</i><i><strong>A</strong>${glyph('down')}</i></div>
+  <div>${['bullets','numbering','align','spacing'].map(name=>`<i>${glyph(name)}${glyph('down')}</i>`).join('')}${glyph('paragraph')}</div>
+  <div><span class="rw-style">Normal ${glyph('down')}</span></div>
+  <div><i>${glyph('search')} Find ${glyph('down')}</i></div>
+  <div><i>${glyph('mic')} Dictate</i></div>
+  <div><i>${glyph('editor')} Editor</i></div>${glyph('more')}
  </div>
  <div class="rw-canvas">
  <div class="rw-paper">
@@ -188,21 +213,24 @@ function wordWindow(icon,notes){
  <p>Implementation begins on 23 November 2026. We will deliver the completed system by 4 January 2027, six weeks after the start date.</p>
  <h2>Payment terms</h2><p>Payment is due within 30 days of the invoice date. This offer is valid until 30 November 2026.</p>`}
  </div></div>
- <div class="rw-status">Page 1 of 1　　 English (United Kingdom)　　 Accessibility: Good to go<span>▣　　 ▤　　 − ━━━●━━━━ ＋　　 100%</span></div>
+ <div class="rw-status">Page 1 of 1<span>English (United Kingdom)</span>Accessibility: Good to go
+  <div>${glyph('book')}${glyph('file')}${glyph('webPage')}</div>
+  <div class="rw-zoom">${glyph('minimize')}<i></i>${glyph('plus')} 100%</div>
+ </div>
  <div class="rw-over"></div></article>`;
 }
 
 const roleLabels={view:'Can view',edit:'Can edit',none:'Access removed'};
 function accessPanel(state,menu){
- const close=control('close','×','rw-close');
+ const close='<button data-rw="close" class="rw-close" aria-label="Close">'+glyph('close')+'</button>';
  if(menu==='comments')return `<div class="rw-pop"><h3>Comments ${close}</h3>No comments yet.</div>`;
  const person=name=>{
   const role=state[name];
   const options=menu===name?`<div class="rw-options">${['edit','view','none'].map(r=>control(name+'-'+r,
-   glyph({edit:'edit',view:'view',none:'trash'}[r])+(r==='none'?'Remove access':roleLabels[r])+(r===role?'　✓':''))).join('')}</div>`:'';
+   glyph({edit:'edit',view:'view',none:'trash'}[r])+(r==='none'?'Remove access':roleLabels[r])+(r===role?glyph('check'):''))).join('')}</div>`:'';
   return `<div class="rw-person">${face(name)}<div>${contactName(name)}<small>${contacts[name].org}</small>
    ${name==='elena'&&role!=='none'?'<small>Access through Northstar folder</small>':''}</div>
-   ${role?control(name,roleLabels[role]+' ﹀'):'Owner'}${options}</div>`;
+   ${role?control(name,roleLabels[role]+glyph('down')):'Owner'}${options}</div>`;
  };
  const tab=['groups','links'].includes(menu)?menu:'people';
  const tabs=['people','groups','links'].map(t=>control(t,t[0].toUpperCase()+t.slice(1),tab===t?'rw-tab':'')).join('');
