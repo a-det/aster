@@ -107,7 +107,7 @@ export function nightMove(s, action) {
     }
     return s;
 }
-export function createOneMoreRequest({ $, icon, setStage, showBadges, later, reduceMotion = false, onComplete }) {
+export function createOneMoreRequest({ timers, $, icon, setStage, showBadges, later, reduceMotion = false, onComplete }) {
     let state = null, phoneUp = false, page = '', hint = '';
     const time = () => shiftTime(state);
     const root = $('#night'), screen = $('#night-screen'), layer = $('#phone-layer'), app = $('#phone-app');
@@ -168,10 +168,10 @@ export function createOneMoreRequest({ $, icon, setStage, showBadges, later, red
         const stopTracking = clip === calendarPickup && clip.requestVideoFrameCallback
             ? trackTaskbar(clip) : null;
         const ended = () => finish(true);
-        const timeout = setTimeout(() => finish(false), 7000);
+        const cancelTimeout = timers.after(7000, () => finish(false));
         cancelPlayback = () => {
             stopTracking?.();
-            clearTimeout(timeout);
+            cancelTimeout();
             clip.onended = clip.onerror = null;
             moving = false;
             cancelPlayback = null;
@@ -193,7 +193,9 @@ export function createOneMoreRequest({ $, icon, setStage, showBadges, later, red
             delete clip.dataset.preview;
             if (stopTracking && clip.readyState >= 2) blendClip(clip);
         }
-        clip.play().catch(() => finish(false));
+        clip.play().catch(error => {
+            if (error.name !== 'AbortError') finish(false);
+        });
     }
     function openPhone() {
         notification++;

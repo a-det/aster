@@ -6,7 +6,7 @@ const css=readFileSync('src/style.css','utf8').replace(/url\(([^()]+)\.(png|svg|
  const data=readFileSync('src/'+name+'.'+ext).toString('base64');
  return 'url(data:image/'+mime+';base64,'+data+')';
 });
-const engine=['takeaway','engine','rewind','night','redactor'].map(name=>readFileSync('src/'+name+'.js','utf8')).join('\n').replace(/^import .*?;\n/gm,'').replace(/^export /gm,'');
+const engine=['window','takeaway','engine','rewind','night','redactor'].map(name=>readFileSync('src/'+name+'.js','utf8')).join('\n').replace(/^import .*?;\n/gm,'').replace(/^export /gm,'');
 const app=readFileSync('src/app.js','utf8').replace(/^import .*?;\n/gm,'');
 const output=html.replace('<head>','<head><!-- Fluent UI System Icons\n'+readFileSync('src/icons/LICENSE.txt','utf8')+'-->').replace('<link rel="stylesheet" href="src/style.css">',()=>`<style>${css}</style>`).replace(/<script type="module">[\s\S]*?<\/script>/,()=>`<script>(()=>{\n${engine}\n${app}\n})();</script>`);
 mkdirSync('dist',{recursive:true});

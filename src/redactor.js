@@ -126,12 +126,12 @@ export function auditReview(index,ink){
  return {ok,feedback};
 }
 
-export function createRedactor({$,setStage,showBadges,onComplete}){
+export function createRedactor({timers,$,setStage,showBadges,onComplete}){
  const root=$('#redactor');
  const fresh=index=>({index,ink:[],submitted:false});
  let idle,state=null,stroke=null;
  function stop(){
-  clearTimeout(idle);
+  idle?.();
   state=stroke=null;
   root.innerHTML='';
  }
@@ -171,7 +171,7 @@ export function createRedactor({$,setStage,showBadges,onComplete}){
    ${done?action('again','Play again'):stories}</div></div>`;
  }
  function draw(stamp=false){
-  clearTimeout(idle);
+  idle?.();
   const doc=auditFiles[state.index];
   const review=state.submitted&&auditReview(state.index,state.ink);
   root.innerHTML=`<div class="rd-scene${stamp?' rd-delivered':''}">
@@ -204,9 +204,9 @@ export function createRedactor({$,setStage,showBadges,onComplete}){
   }
   const move=e=>{
    hand.hidden=false;
-   clearTimeout(idle);
+   idle?.();
    hand.classList.remove('idle');
-   idle=setTimeout(()=>{if(!stroke)hand.classList.add('idle');},1100);
+   idle=timers.after(1100,()=>{if(!stroke)hand.classList.add('idle');});
    pose(e.clientX,e.clientY);
    if(!stroke||stroke.id!==e.pointerId)return;
    const dx=e.clientX-stroke.x,dy=e.clientY-stroke.y;
@@ -229,8 +229,8 @@ export function createRedactor({$,setStage,showBadges,onComplete}){
   };
   page.onlostpointercapture=()=>{
    stroke=null;
-   clearTimeout(idle);
-   idle=setTimeout(()=>hand.classList.add('idle'),1100);
+   idle?.();
+   idle=timers.after(1100,()=>hand.classList.add('idle'));
   };
  }
  let changing=false;

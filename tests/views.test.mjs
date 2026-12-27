@@ -7,8 +7,8 @@ function session(reduced=false,localStorage){
  const elements=new Map();
  const element=()=>({animate(){},getAnimations(){return []},style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false;}},setAttribute(){},addEventListener(){},insertAdjacentHTML(){},append(child){elements.set('#'+child.id,child);},pause(){},focus(){},remove(){},querySelector(){return element();},querySelectorAll(){return []},innerHTML:'',textContent:'',hidden:false});
  const document={hidden:false,activeElement:null,querySelector(s){if(!elements.has(s))elements.set(s,element());return elements.get(s);},querySelectorAll(){return []},createElement:element,addEventListener(){},body:element()};
- const context=vm.createContext({document,getComputedStyle:()=>({opacity:'0.4'}),window:{localStorage,matchMedia:query=>({matches:reduced&&query.includes(": reduce")}),addEventListener(key,fn){this[key]=fn;}},innerWidth:1920,innerHeight:1080,setTimeout(fn){return fn;},clearTimeout(){},setInterval(){},Date,console,location:{reload(){}}});
- const code=['takeaway','engine','rewind','night','redactor'].map(n=>readFileSync('src/'+n+'.js','utf8')).join('\n').replace(/^import .*?;\n/gm,'').replace(/^export /gm,'')+'\n'+readFileSync('src/app.js','utf8').replace(/^import .*?;\n/gm,'');
+ const context=vm.createContext({document,performance,getComputedStyle:()=>({opacity:'0.4'}),window:{localStorage,matchMedia:query=>({matches:reduced&&query.includes(": reduce")}),addEventListener(key,fn){this[key]=fn;}},innerWidth:1920,innerHeight:1080,setTimeout(fn){return fn;},clearTimeout(){},setInterval(){},Date,console,location:{reload(){}}});
+ const code=['window','takeaway','engine','rewind','night','redactor'].map(n=>readFileSync('src/'+n+'.js','utf8')).join('\n').replace(/^import .*?;\n/gm,'').replace(/^export /gm,'')+'\n'+readFileSync('src/app.js','utf8').replace(/^import .*?;\n/gm,'');
  vm.runInContext(code,context);
  for(const id of ["#alex-badge","#sarah-badge","#daniel-badge"])elements.get(id).play=()=>Promise.resolve();
  return expression=>vm.runInContext(expression,context);
@@ -454,7 +454,7 @@ test('releasing early restores Outlook, a full hold starts a fresh morning and l
 test('incoming phone events lift once and manual pickup cancels a pending lift',()=>{
  const run=session();
  run(`let queue=[];
- const demo=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,callback)=>queue.push(callback)});
+ const demo=createOneMoreRequest({timers,$,icon,setStage,showBadges,later:(_,callback)=>queue.push(callback)});
  const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
  demo.start();tap('portal');tap('signin');`);
  for(const actions of [[],['approve','day23','event0']]){
@@ -496,7 +496,7 @@ test('the offline chapter embeds every app icon and uses the simulated number ma
   assert.ok(html.includes(readFileSync('src/icons/'+name+'.jpg').toString('base64')));
  }
  const run=session();
- run("let showPhone; const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>showPhone=fn});sim.start()");
+ run("let showPhone; const sim=createOneMoreRequest({timers,$,icon,setStage,showBadges,later:(_,fn)=>showPhone=fn});sim.start()");
  assert.match(run("$('#night-screen').innerHTML"),/Microsoft Teams.*Everyone else has gone home. I’m still here if you need anything.*so late, Alex.*HR calendar.*Open company portal/s);
  run("const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');showPhone()");
  assert.match(run("$('#night-screen').innerHTML"),/match-code">42/);
@@ -522,7 +522,7 @@ test('HR sign-in keeps the Windows taskbar and hides the portal header',()=>{
 test('raising and using the phone keeps the laptop login panel mounted',()=>{
  const run=session();
  run(`let lift, writes=0;
- const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
+ const sim=createOneMoreRequest({timers,$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
  const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
  sim.start();tap('portal');tap('signin');
  const laptop=$('#night-screen');
@@ -537,7 +537,7 @@ test('raising and using the phone keeps the laptop login panel mounted',()=>{
 });
 test('all three sign-in requests show number selection, only Alex’s own request has a PC number',()=>{
  const run=session();
- run("let show; const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>show=fn});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin')");
+ run("let show; const sim=createOneMoreRequest({timers,$,icon,setStage,showBadges,later:(_,fn)=>show=fn});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin')");
  for(const [index,actions] of [[],['approve','day23','event0'],['deny']].entries()){
   for(const a of actions)run(`press('${a}')`);
   run(index===2 ? "show();press('read');press('leaving');show();show();press('read');press('ask');show();press('request')" : 'show()');
@@ -556,7 +556,7 @@ test('any number on the first unexpected request explains the unauthorized sign-
  for(const action of ['approve','miss']){
   const run=session();
   run(`let lift;
-   const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
+   const sim=createOneMoreRequest({timers,$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
    const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
    sim.start();tap('portal');tap('signin');lift();tap('approve');tap('day23');tap('event0');lift();tap('${action}')`);
   const end=run("$('#night-end').innerHTML");
@@ -568,7 +568,7 @@ test('any number on the first unexpected request explains the unauthorized sign-
 test('Michael gives the number before the Outlook sign-in appears',()=>{
  for(const choice of ['ask','channel']){
   const run=session();
-  run("let show; const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>show=fn,onComplete:()=>completeStory('alex')});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');show();press('approve');press('day23');press('event0');show();press('deny');show();press('read');press('leaving');show();show();press('read')");
+  run("let show; const sim=createOneMoreRequest({timers,$,icon,setStage,showBadges,later:(_,fn)=>show=fn,onComplete:()=>completeStory('alex')});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');show();press('approve');press('day23');press('event0');show();press('deny');show();press('read');press('leaving');show();show();press('read')");
   assert.doesNotMatch(run("$('#phone-app').innerHTML"),/End conversation|Who can confirm|data-ah="request"/);
   run("press('spring');press('request')");
   assert.match(run("$('#phone-app').innerHTML"),/Alex Morgan<em>21:49<\/em>.*No pending requests/s);
@@ -615,7 +615,7 @@ test('the iPhone home indicator keeps the phone raised on repeat taps',()=>{
 });
 test('the follow-up texts and simulated requests agree and the third miss closes the phone',()=>{
  const run=session();
- run("let show; const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>show=fn});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');show();press('approve');press('day23');press('event0');show();press('deny');show();press('read');press('leaving');show();show();press('read');press('channel');show()");
+ run("let show; const sim=createOneMoreRequest({timers,$,icon,setStage,showBadges,later:(_,fn)=>show=fn});sim.start();const press=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});press('portal');press('signin');show();press('approve');press('day23');press('event0');show();press('deny');show();press('read');press('leaving');show();show();press('read');press('channel');show()");
  for(const n of [67,24,58]){
   assert.equal(run("$('#phone-layer').hidden"),false);
   assert.doesNotMatch(run("$('#phone-app').innerHTML"),/Today|21:[0-9]{2}/);
@@ -689,7 +689,7 @@ test('IT can be called from Phone or Contacts throughout the incident, including
   for(const tab of ['recent','contacts','keypad']){
    const run=session();
    run(`let next;
-    const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>next=fn});
+    const sim=createOneMoreRequest({timers,$,icon,setStage,showBadges,later:(_,fn)=>next=fn});
     const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
     sim.start();tap('portal');tap('signin');next();tap('approve');tap('day23');tap('event0');next();
     ${actions}tap('spring')`);
@@ -814,7 +814,7 @@ test('retry clears the rejected sheet and a correct submission advances to the n
 test('locking the account leaves the login video and Authenticator in place',()=>{
  const run=session();
  run(`let lift;
- const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
+ const sim=createOneMoreRequest({timers,$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
  const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
  const up=$('#login-pickup');
  up.play=()=>Promise.resolve();
@@ -829,7 +829,7 @@ test('locking the account leaves the login video and Authenticator in place',()=
 test('Monday pickup keeps the phone in hand through denial and messages',()=>{
  const run=session();
  run(`let lift, plays=[];
- const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
+ const sim=createOneMoreRequest({timers,$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
  const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
  const up=$('#login-pickup'), down=$('#login-putdown');
  const second=$('#calendar-pickup');
@@ -875,7 +875,7 @@ test('Monday pickup keeps the phone in hand through denial and messages',()=>{
 test('sign-in blends the ready video over the login card and back to the calendar',()=>{
  const run=session();
  run(`let lift;
- const sim=createOneMoreRequest({$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
+ const sim=createOneMoreRequest({timers,$,icon,setStage,showBadges,later:(_,fn)=>lift=fn});
  const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
  const up=$('#login-pickup'), down=$('#login-putdown');
  for(const clip of [up,down]){
@@ -907,7 +907,7 @@ test('reduced motion shows the held phone through incoming messages without play
  run(`let lift;
  const clip=$('#calendar-pickup');
  clip.play=()=>{throw Error('Unexpected playback')};
- const options={$,icon,setStage,showBadges,later:(_,fn)=>lift=fn};
+ const options={timers,$,icon,setStage,showBadges,later:(_,fn)=>lift=fn};
  const sim=createOneMoreRequest({...options,reduceMotion:true});
  const tap=ah=>$('#night').onclick({target:{closest:()=>({dataset:{ah}})}});
  sim.start();tap('portal');tap('signin');lift();tap('approve');tap('day23');tap('event0');lift();`);
@@ -915,4 +915,53 @@ test('reduced motion shows the held phone through incoming messages without play
  run("tap('deny');lift();tap('read')");
  assert.ok(run("clip.hidden && $('#night').dataset.held==='calendar' && !$('#phone-layer').hidden"));
  assert.match(run("$('#phone-app').innerHTML"),/Sarah Mitchell/);
+});
+
+test('window size check allows browser bars and full screen',()=>{
+ const run=session();
+ run('const desktop={availWidth:1920,availHeight:1040}');
+ assert.ok(run('windowFits(1920,925,desktop,false)'));
+ assert.ok(run('windowFits(1536,740,desktop,false,1920,1040)'));
+ assert.ok(run('windowFits(1920,1080,desktop,true)'));
+ assert.ok(!run('windowFits(960,925,desktop,false)'));
+ assert.ok(!run('windowFits(1920,510,desktop,false)'));
+});
+test('resizing twice preserves the remaining game time and cancelled callbacks',()=>{
+ const run=session();
+ run(`let ms=0,delay,fire;
+ const performance={now:()=>ms};
+ setTimeout=(fn,duration)=>{delay=duration;fire=fn;};
+ const cancel=timers.after(100,()=>{throw Error('Cancelled timer ran');});
+ let calls=0;
+ timers.after(700,()=>calls++);
+ ms=200;timers.pause();cancel();ms=3200;timers.resume();`);
+ assert.equal(run('delay'),500);
+ assert.equal(run('ms=3300;timers.pause();ms=8300;timers.resume();delay'),400);
+ assert.equal(run('ms=8700;fire();calls'),1);
+ assert.equal(run('timers.now()'),700);
+});
+
+test('the window prompt pauses the deadline in Sarah’s notes',()=>{
+ const run=startSarahMorning();
+ run("advance(5000);$('#window-size').open=true;rewind.suspend()");
+ const text=run("$('#rw-sentence').textContent");
+ run("advance(60000);$('#window-size').open=false;rewind.suspend();advance(0)");
+ assert.equal(run("$('#rw-sentence').textContent"),text);
+ run("advance(5000)");
+ assert.notEqual(run("$('#rw-sentence').textContent"),text);
+});
+
+test('phone detection survives rotation and ignores narrow windows on computers',()=>{
+ const run=session();
+ run(`const device=(width,height,coarse,userAgent='',mobile=false)=>({
+  screen:{width,height},navigator:{userAgent,userAgentData:{mobile}},
+  matchMedia:()=>({matches:coarse})
+ })`);
+ for(const args of ["390,844,true","844,390,true","800,800,true,'iPhone'","800,800,true,'Android Mobile'","800,800,false,'',true"]){
+  assert.ok(run('isPhone(device('+args+'))'));
+ }
+ run('innerWidth=360');
+ assert.ok(!run('isPhone(device(1920,1080,true))'));
+ assert.ok(!run('isPhone(device(820,1180,true,"Android"))'));
+ assert.ok(!run('isPhone(device(480,850,false))'));
 });

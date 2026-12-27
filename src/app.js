@@ -1,3 +1,4 @@
+import {gameTimers,watchWindow} from './window.js';
 import {createRedactor} from './redactor.js';
 import {createRewind} from './rewind.js';
 import {createOneMoreRequest} from './night.js';
@@ -19,11 +20,13 @@ if(window.matchMedia?.('(pointer:fine) and (prefers-reduced-motion:no-preference
 
 $('#dock').insertAdjacentHTML('beforeend',['drive','mail','chat','document','calendar'].map(app=>`<button data-app="${app}" aria-label="${appNames[app]||app}" disabled>${icon(app)}</button>`).join(''));
 const reduceMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const timers=gameTimers();
 const pending=new Set();
 let stage='intro';
 function later(ms,fn,{readingTime=false}={}){
- const id=setTimeout(()=>{pending.delete(id);fn();},reduceMotion&&!readingTime?0:ms);
- pending.add(id);
+ const run=()=>{pending.delete(run);fn();};
+ run.cancel=timers.after(reduceMotion&&!readingTime?0:ms,run);
+ pending.add(run);
 }
 const completed=new Set();
 const stampKey=id=>'aster.completed.'+id;
@@ -37,8 +40,8 @@ function completeStory(id){
  }
 }
 const rewind=createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete:()=>completeStory('sarah')});
-const night=createOneMoreRequest({$,icon,setStage,showBadges,later,reduceMotion,onComplete:()=>completeStory('alex')});
-const red=createRedactor({$,setStage,showBadges,onComplete:()=>completeStory('daniel')});
+const night=createOneMoreRequest({timers,$,icon,setStage,showBadges,later,reduceMotion,onComplete:()=>completeStory('alex')});
+const red=createRedactor({timers,$,setStage,showBadges,onComplete:()=>completeStory('daniel')});
 const alexBadge=$('#alex-badge');
 const sarahBadge=$('#sarah-badge');
 const danielBadge=$('#daniel-badge');
@@ -77,7 +80,7 @@ function setStage(next){
   activeScan=null;
  }
  if(stage==='arriving')reception.pause();
- for(const id of pending)clearTimeout(id);
+ for(const run of pending)run.cancel();
  pending.clear();
  // Leave the title behind the laptop while the room fades in.
  if(stage==='night-intro'&&next==='night'){
@@ -133,7 +136,7 @@ $('#play').onclick=()=>{
  if(reduceMotion||reception.error)return showBadges();
  setStage('arriving');
  later(9000,finishArrival);
- reception.play().catch(finishArrival);
+ reception.play().catch(error=>{if(error.name!=='AbortError')finishArrival();});
 };
 function showNightIntro(){
  setStage('night-intro');
@@ -143,9 +146,9 @@ function showNightIntro(){
  const elapsed=(hour-17)*60+minute;
  nightClock.textContent='17:00';
  later(800,()=>{
-  const start=performance.now();
+  const start=timers.now();
   function tick(){
-   const t=Math.min(1,(performance.now()-start)/5500);
+   const t=Math.min(1,(timers.now()-start)/5500);
    const minutes=17*60+Math.round(elapsed*t*t*(3-2*t));
    nightClock.textContent=Math.floor(minutes/60)+':'+String(minutes%60).padStart(2,'0');
    if(t<1)later(32,tick);
@@ -208,7 +211,7 @@ stories.forEach(({id,name,title,start,video},i)=>{
  $('#passes').append(pass);
 });
 document.addEventListener('keydown',e=>{
- if(e.key!=='Escape'||e.repeat)return;
+ if($('#window-size').open||e.key!=='Escape'||e.repeat)return;
  if(stage==='night'&&night.phoneOpen()){e.preventDefault();return;}
  if(['intro','arriving','lobby'].includes(stage))playIntro();
  else showBadges();
@@ -216,3 +219,4 @@ document.addEventListener('keydown',e=>{
 // A page kept in the browser's back/forward cache returns to reception with its stamps.
 window.addEventListener('pagehide',e=>{if(e.persisted)playIntro();});
 playIntro();
+watchWindow($('#window-size'),timers,rewind,reduceMotion);

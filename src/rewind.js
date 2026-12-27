@@ -270,7 +270,7 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
    enter({scene:office.ended?'fade':'opening'});
   };
   office.onended=office.onerror=finish;
-  office.play().catch(finish);
+  office.play().catch(error=>{if(error.name!=='AbortError')finish();});
  }
  intro.onclick=e=>{
   if(copy.inert||!e.target.closest('[data-rw="begin"]'))return;
@@ -331,7 +331,7 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
  }
  function suspend(){
   if(office.onended){
-   if(document.hidden)office.pause();
+   if(document.hidden||$('#window-size').open)office.pause();
    else playOffice();
   }
   if(!active)return;
@@ -551,7 +551,7 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
  function sync(now){
   const ms=Math.max(0,now-previous);
   previous=now;
-  if(document.hidden)return;
+  if(document.hidden||$('#window-size').open)return;
   age+=ms;
   if(state.scene==='fade'){
    fadeOffice();
@@ -593,5 +593,5 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
   if(scene!==state.scene||!end.hidden)return;
   frame=requestAnimationFrame(tick);
  }
- return {start,stop,cancelOffice,time:()=>deskTime(1)};
+ return {start,stop,suspend,cancelOffice,time:()=>deskTime(1)};
 }
