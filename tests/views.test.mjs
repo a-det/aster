@@ -735,7 +735,7 @@ test('leaving an audit always brings back the introduction on reentry',()=>{
  run("clickRed('begin')");
  assert.match(view(),/data-word=/);
  assert.match(view(),/class="rd-tool" data-red="submit" aria-label="Stamp and submit this document" title="Stamp and submit"/);
- assert.match(view(),/<p>Once you're done, stamp each copy and hand it over to the auditor.<\/p>/);
+ assert.match(view(),/<p>Once you're done, use the wooden stamp on your right to submit each copy to the auditor.<\/p>/);
  assert.doesNotMatch(view(),/Hand in|Delivery is final|Click a word/);
  run("clickRed('stories');red.start()");
  assert.match(view(),/data-red="begin"/);

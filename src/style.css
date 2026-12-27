@@ -595,21 +595,34 @@ footer button:hover,#start-panel button:hover{background:var(--hover);filter:non
 .rd-shade{background:#0d0e0caf;backdrop-filter:blur(5px);display:grid;place-items:center;animation:reveal .4s both}
 /* Both the rubber pad and the imprint are anchored to the rotated sheet. */
 .rd-scroll{--press-x:73%;--press-y:87.6%}
-.rd-tool{--rest-angle:calc(9deg - var(--sheet-angle));position:absolute;left:127%;top:80%;width:16vw;aspect-ratio:540/314;padding:0;
+.rd-tool{
+ --rest-y:56.5%; /* Center the handle and base despite the 79% press anchor. */
+ --lift:translateY(-.55vw) scale(1.04);
+ --lift-shadow:drop-shadow(.55vw 1.1vw .65vw #100800b5) brightness(1.09);
+ --rest-angle:calc(9deg - var(--sheet-angle));position:absolute;left:127%;top:var(--rest-y);width:16vw;aspect-ratio:540/314;padding:0;
  background:url(audit-stamp.png) center/contain no-repeat;translate:-50% -79%;rotate:var(--rest-angle);
- transform-origin:50% 79%;filter:drop-shadow(.04vw .16vw .1vw #090400cf) drop-shadow(.48vw .65vw .42vw #10080099);
+ transform-origin:50% 79%;--rest-shadow:drop-shadow(.04vw .16vw .1vw #090400cf) drop-shadow(.48vw .65vw .42vw #10080099);
+ filter:var(--rest-shadow);
  transition:transform .18s,filter .18s}
-.rd-tool:is(:hover,:focus-visible){transform:translateY(-.55vw) scale(1.04);
- filter:drop-shadow(.55vw 1.1vw .65vw #100800b5) brightness(1.09)}
+.rd-tool:is(:hover,:focus-visible){transform:var(--lift);filter:var(--lift-shadow)}
+@media(prefers-reduced-motion:no-preference){
+ .rd-scene:not(.rd-delivered) .rd-page:not(:active) ~ .rd-tool:not(:hover,:focus-visible){
+  animation:rd-reminder 7s ease-out 7s infinite;
+ }
+}
+@keyframes rd-reminder{
+ 2.57%,9.71%{transform:var(--lift);filter:var(--lift-shadow)}
+ 12.28%,100%{transform:none;filter:var(--rest-shadow)}
+}
 .rd-delivered .rd-tool{animation:rd-press 1.5s both}
 @keyframes rd-press{
- 0%{transform:translateY(-.55vw) scale(1.04)}
- 14%{left:125%;top:74%;rotate:7deg;transform:scale(1.12);filter:drop-shadow(1vw 2vw 1vw #140c0566)}
+ 0%{transform:var(--lift)}
+ 14%{left:125%;top:calc(var(--rest-y) - 6%);rotate:7deg;transform:scale(1.12);filter:drop-shadow(1vw 2vw 1vw #140c0566)}
  38%{left:var(--press-x);top:calc(var(--press-y) - 4vw);rotate:-7deg;transform:scale(1.1);filter:drop-shadow(.8vw 1.7vw .9vw #140c0566);animation-timing-function:ease-in}
  46%,54%{left:var(--press-x);top:var(--press-y);rotate:-7deg;transform:scale(1);filter:drop-shadow(.1vw .16vw .12vw #140c0577)}
  67%{left:calc(var(--press-x) + 1vw);top:calc(var(--press-y) - 5vw);rotate:-5deg;transform:scale(1.12);filter:drop-shadow(1vw 2vw 1vw #140c0566)}
- 91%{left:127%;top:76%;rotate:var(--rest-angle);transform:scale(1.06)}
- 100%{left:127%;top:80%;rotate:var(--rest-angle);transform:scale(1)}
+ 91%{left:127%;top:calc(var(--rest-y) - 4%);rotate:var(--rest-angle);transform:scale(1.06)}
+ 100%{left:127%;top:var(--rest-y);rotate:var(--rest-angle);transform:scale(1)}
 }
 .rd-delivered + .rd-shade{animation:rd-appear .4s 1.62s both}
 .rd-stamp{position:absolute;left:var(--press-x);top:var(--press-y);translate:-50% -50%;rotate:-7deg;pointer-events:none;

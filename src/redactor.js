@@ -177,7 +177,7 @@ export function createRedactor({$,setStage,showBadges,onComplete}){
   root.innerHTML=`<div class="rd-scene${stamp?' rd-delivered':''}">
    <aside class="rd-letter"><b>Aster &amp; Co.</b><br>Internal Memorandum<hr>
    <p>Daniel,</p><p>Our external auditor is here today. Before handing over each copy, remove personal details and confidential internal information. Leave enough to verify the figures.</p>
-   <p>Once you're done, stamp each copy and hand it over to the auditor.</p></aside>
+   <p>Once you're done, use the wooden stamp on your right to submit each copy to the auditor.</p></aside>
    <div class="rd-scroll"><article class="rd-page">${printAudit(doc).html}
    </article>
     ${stamp?`<strong class="rd-stamp ${review.ok?'accepted':'rejected'}">SUBMITTED</strong>`:''}
