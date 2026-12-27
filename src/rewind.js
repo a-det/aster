@@ -384,7 +384,7 @@ export function createRewind({$,icon,setStage,showBadges,reduceMotion,onComplete
    }
   }
   if(cursor.parentElement!==lines[line])lines[line].append(cursor);
-  const inactive=elapsed<leakTiming.start||state.priya!=='edit'||elapsed>=leakTiming.limit;
+  const inactive=state.priya!=='edit'||elapsed>=leakTiming.limit;
   if(cursor.hidden!==inactive)cursor.hidden=inactive;
   const presence=$('.rw-presence');
   const joined=state.elena!=='none'&&elapsed>=leakTiming.join;

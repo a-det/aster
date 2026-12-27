@@ -327,6 +327,19 @@ function startSarahMorning(reduced=false){
  `);
  return run;
 }
+test('the supervisor keeps writing and sends updates while Sarah is away from the notes',()=>{
+ const run=startSarahMorning();
+ assert.equal(run("$('#rw-sentence').textContent"),'We should start by review');
+ run("advance(500);tap('files');advance(9500)");
+ assert.match(run("$('.rw-notifications').innerHTML"),/External Client/);
+ run("tap('proposal');advance(25000)");
+ assert.match(run("$('.rw-notifications').innerHTML"),/Finance just got back/);
+ run("tap('files');tap('notes')");
+ assert.match(run("$('#rw-sentence').textContent"),/discussing the final price\.$/);
+ assert.equal(run("$('#rw-heading').textContent"),'');
+ run("advance(8000)");
+ assert.equal(run("$('#rw-heading').textContent"),'Maximum discount');
+});
 test('Manage Access stays open when switching or reselecting tabs',()=>{
  const run=startSarahMorning();
  run("tap('people')");

@@ -19,28 +19,17 @@ test('exploration is untimed until the first opening of the notes',()=>{
  assert.deepEqual([0,.5,1].map(deskTime),['08:53','09:30','10:07']);
 });
 
-test('the five-second reading pause survives switching files',()=>{
- const state=newMorning();
- openFile(state,'notes');
- advanceNotes(state,3000);
- openFile(state,'proposal');
- advanceNotes(state,1999);
- openFile(state,'notes');
- assert.equal(state.elapsed,4999);
- assert.deepEqual(noteText(state.elapsed),['','','']);
- advanceNotes(state,251);
- assert.equal(noteText(state.elapsed)[0],'W');
-});
-
 test('The external client arrives during typing and the complete limit appears only at the deadline',()=>{
  const {join,flight,dock,finance,limit}=leakTiming;
  assert.equal(flight-join,5250);
  assert.equal(dock-flight,1050);
- assert.deepEqual(noteText(5000),['','','']);
- assert.ok(noteText(join)[0].length>0);
+ assert.deepEqual(noteText(0),['We should start by review','','']);
+ assert.ok(noteText(join)[0].length>noteText(0)[0].length);
  assert.ok(noteText(dock)[0].length>noteText(join)[0].length);
- assert.match(noteText(15000)[0],/keep the original price\.$/);
- assert.equal(noteText(finance)[1],'Maximum discount');
+ assert.equal(finance,35000);
+ assert.match(noteText(finance)[0],/reviewing the proposal.*discussing the final price\.$/);
+ assert.equal(noteText(40000)[1],'');
+ assert.equal(noteText(43000)[1],'Maximum discount');
  assert.equal(noteText(50000)[2],'');
  assert.equal(noteText(limit-1)[2],'Maximum approved discount: 12');
  assert.equal(noteText(limit)[2],'Maximum approved discount: 12%');
@@ -70,7 +59,7 @@ test('restoring supervisor access allows typing to finish without waiting throug
 });
 
 test('removing the client finishes the notes within 3.5 seconds without erasing any text',()=>{
- for(const elapsed of [0,4999,8000,16000,22000,23000,25000,49000,50500,53000,54999]){
+ for(const elapsed of [0,4999,8000,16000,35000,41000,43000,49000,50500,53000,54999]){
   const state={...newMorning(),window:'notes',elapsed,elena:'none'};
   const duration=Math.min(3500,leakTiming.limit-elapsed);
   const original=noteText(elapsed);
